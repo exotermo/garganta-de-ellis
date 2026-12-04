@@ -1,0 +1,138 @@
+# Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), com versionamento semântico. O replay exige a versão exata do motor: toda versão nova invalida os manifestos de replay das anteriores.
+
+As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto foi desenvolvido sem controle de versão até 2026-12-04, e essa história não foi recriada como commits com datas falsas. As entradas abaixo foram reconstruídas a partir de [docs/CONTEXTO.md](docs/CONTEXTO.md) e dos registros em [docs/pesquisa/](docs/pesquisa/), que guardam os testes de cada entrega.
+
+## [Não lançado]
+
+Nada ainda.
+
+## [0.9.1] — 2026-12-04
+
+Primeira versão publicada no repositório. O motor é o mesmo de 2026-10-19; a publicação acrescentou o repositório, a documentação em formato de livro e o CI.
+
+### Publicação (2026-12-04)
+- Repositório público `exotermo/garganta-de-ellis`, licença MIT OR Apache-2.0, Git Flow e commits assinadas.
+- README reescrito como manual em formato de livro, `CONTRIBUTING.md` e este `CHANGELOG.md`.
+- CI no GitHub Actions: formatação, Clippy, testes, suíte gráfica com Vulkan por software (lavapipe), verificador documental e build release. Workflow de release por tag.
+- `scripts/verify-docs.py`: verificador documental estável e somente leitura.
+  - confere âncoras `#seção` em Markdown;
+  - tolerância só relativa nos exemplos numéricos;
+  - contagem de famílias calculada, não fixa.
+- Ordem da tabela de versões corrigida em `docs/CONTEXTO.md`.
+
+### Adicionado no motor (2026-10-19, anterior ao repositório)
+- A Terra no tecido do espaço-tempo:
+  - potencial de esfera uniforme com o mesmo centro da balística central;
+  - rotação;
+  - relógios contra o infinito;
+  - curvatura da esfera no mapa;
+  - estimativa pós-newtoniana do disparo e queda da luz;
+  - diferença de potencial entre as bocas (`MouthGravity`).
+
+### Corrigido no motor
+- Cancelamento numérico em diferenças do potencial da Terra: passou a usar uma forma estável.
+- O verificador da entrega passou a usar tolerância só relativa. A tolerância absoluta anterior deixava passar valores pequenos sem conferi-los.
+
+Registro: [terra-espaco-tempo-2026-10-19](docs/pesquisa/terra-espaco-tempo-2026-10-19/README.md).
+
+## [0.9.0] — 2026-10-19 (anterior ao repositório)
+
+### Adicionado
+- `spacetime::view`:
+  - campo fraco linearizado das massas da cena, com `E/c²`;
+  - relógios, raio de Schwarzschild e desvio da luz;
+  - garganta de Ellis: densidade de energia negativa, pressões, condição de energia nula e integral `−πc⁴b/(2G)`;
+  - diagrama de imersão.
+- Página web sem dependências externas, servidor SSE `--spacetime-web` e comando `spacetime` na CLI.
+- Família MathML 50.
+
+Registro: [tecido-espaco-tempo-2026-10-19](docs/pesquisa/tecido-espaco-tempo-2026-10-19/README.md).
+
+## [0.8.1] — 2026-10-18 (anterior ao repositório)
+
+### Adicionado
+- Modelo 3D da arma: caixas orientadas no shader, empunhadura de pistola, câmara de carga e tela superior com a imagem da CLI e mipmaps.
+- Câmera de inspeção (`I`).
+
+### Alterado
+- Pegada padrão `(0,10; −0,14; 0,62)` m.
+
+Registro: [modelo-arma-2026-10-18](docs/pesquisa/modelo-arma-2026-10-18/README.md).
+
+## [0.8.0] — 2026-10-18 (anterior ao repositório)
+
+### Adicionado
+- Dispositivo na mão:
+  - `Command::Aim`;
+  - tela de 300×300;
+  - telêmetro 4×4;
+  - ajuste de tiro por Newton;
+  - nivelamento com a saída;
+  - propulsão por CO₂ (Span–Wagner) ou mola;
+  - comando `aim` na CLI.
+- Famílias 47–49.
+
+Registro: [dispositivo-mao-2026-10-18](docs/pesquisa/dispositivo-mao-2026-10-18/README.md).
+
+## [0.7.3] — 2026-10-18 (anterior ao repositório)
+
+### Alterado
+- Bocas unilaterais: visão, distorção e travessia só pela frente. O verso fica opaco e sólido.
+
+### Corrigido
+- Imagem invertida ao olhar o verso do portal (deformação indevida do interior da passagem).
+
+Registros: [verso-portal-2026-10-18](docs/pesquisa/verso-portal-2026-10-18/README.md), [unilateral-2026-10-18](docs/pesquisa/unilateral-2026-10-18/README.md).
+
+## [0.7.2] (anterior ao repositório)
+
+### Adicionado
+- Navegação pelo mouse no desktop: caminhada por botão mantido, olhar por arrasto absoluto (sem captura, compatível com RDP), roda e disparo pelo botão do meio.
+
+## [0.7.1] (anterior ao repositório)
+
+### Adicionado
+- Painel por toque/clique para celular e RDP, imagem vertical e alternativa por tecla lógica.
+
+## [0.7.0] (anterior ao repositório)
+
+### Adicionado
+- Cápsula humana, câmera móvel, colisões, postura e travessia bidirecional. Famílias 44–46.
+
+## [0.6.0] (anterior ao repositório)
+
+### Adicionado
+- Destinos locais e WGS84, poses das bocas, par conectado, plano energético e registro de energia do campo.
+
+## [0.5.0] (anterior ao repositório)
+
+### Adicionado
+- Campo compacto de distorção externa e abertura inicial em fenda.
+
+## [0.4.0] (anterior ao repositório)
+
+### Adicionado
+- Superfície e material do fluido na GPU, portal crescente, carga oposta, HDR e bloom.
+
+## [0.3.0] (anterior ao repositório)
+
+### Adicionado
+- Partículas PBF visuais e referência na CPU da superfície e do material.
+
+## [0.2.0] (anterior ao repositório)
+
+### Adicionado
+- Temperatura, atmosfera, vento e rajadas, clima, visibilidade, obstáculos, distância e envelope de disparo.
+
+## [0.1.0] (anterior ao repositório)
+
+### Adicionado
+- Fundação em Rust:
+  - CLI e configuração validada;
+  - unidades, balística RK4, recursos e estados;
+  - replay, HUD e óptica estática de Ellis.
+
+[Não lançado]: https://github.com/exotermo/garganta-de-ellis/compare/v0.9.1...develop
+[0.9.1]: https://github.com/exotermo/garganta-de-ellis/releases/tag/v0.9.1
