@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tecido do espaço-tempo</title>
+<style>
+:root{--bg:#070b10;--panel:#0d141c;--line:#1d2a36;--text:#d8e4ec;--muted:#7f93a3;--weak:#38d6c8;--throat:#d46bff;--warm:#ffb347;--earth:#6aa8ff;--bad:#ff6b6b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+#stage{position:relative;min-height:320px}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+aside{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 24px}
+h1{font-size:17px;margin:0 0 2px}
+h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.sub{color:var(--muted);font-size:12px;margin:0 0 10px}
+.status{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.live .dot{background:var(--weak);box-shadow:0 0 8px var(--weak)}
+.pill{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+td{padding:3px 0;border-bottom:1px solid #121c26;vertical-align:top}
+td:last-child{text-align:right;padding-left:8px;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;background:#0a1118}
+.card b{font-weight:600}
+.earth{color:var(--earth)}#earthChart{width:100%;height:150px;display:block;cursor:default;margin:4px 0}
+.weak{color:var(--weak)}.throat{color:var(--throat)}.warm{color:var(--warm)}.bad{color:var(--bad)}
+.note{color:var(--muted);font-size:12px}
+.overlay{position:absolute;left:12px;top:10px;right:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
+.overlay>*{pointer-events:auto;background:rgba(7,11,16,.82);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+label{display:flex;gap:6px;align-items:center;cursor:pointer}
+button{background:#132030;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:3px 9px;font:inherit;cursor:pointer}
+#focusBox{position:absolute;right:12px;bottom:34px;width:300px;background:rgba(7,11,16,.88);border:1px solid var(--line);border-radius:8px;padding:6px 8px 4px;font-size:11.5px}
+#focusBox canvas{height:190px;cursor:default}
+#focusTitle{color:var(--warm);font-weight:600}
+.legend{position:absolute;left:12px;bottom:10px;right:12px;font-size:11.5px;color:var(--muted);pointer-events:none}
+@media (max-width:820px){#focusBox{width:220px}#focusBox canvas{height:140px}main{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<main>
+<div id="stage">
+<canvas id="view" aria-label="Superfície do espaço-tempo vista em perspectiva"></canvas>
+<div class="overlay">
+<div>
+<label><input type="checkbox" id="layerEarth" checked> <span class="earth">Terra</span>&nbsp;(curvatura do planeta sob a cena)</label>
+<label><input type="checkbox" id="layerWeak" checked> <span class="weak">Campo fraco</span>&nbsp;(massas reais, exagero log)</label>
+<label><input type="checkbox" id="layerThroat" checked> <span class="throat">Garganta de Ellis</span>&nbsp;(escala real)</label>
+</div>
+<div><button id="reset" type="button">Recentrar</button> <button id="top" type="button">Planta</button></div>
+</div>
+<div id="focusBox" hidden><div id="focusTitle"></div><canvas id="focus" aria-label="Poço do disparo ampliado"></canvas><div class="note" id="focusNote"></div></div>
+<div class="legend" id="legend"></div>
+</div>
+<aside>
+<h1>Tecido do espaço-tempo</h1>
+<p class="sub">Relatividade geral aplicada ao estado atual do portal-sim</p>
+<div class="status" id="status"><span class="dot"></span><span id="conn">sem dados</span><span class="pill" id="state">—</span><span class="pill" id="clock">—</span></div>
+
+<h2>A Terra (fonte dominante)</h2>
+<div id="earthCard"></div>
+
+<h2>Massas da cena (campo fraco)</h2>
+<p class="note">Einstein linearizado: g₀₀ = −(1+2Φ/c²), gᵢⱼ = (1−2Φ/c²)δᵢⱼ. A energia fictícia do campo entra como massa E/c².</p>
+<div id="sources"></div>
+
+<h2>Relógios</h2>
+<div id="clocks"></div>
+
+<h2>Garganta do portal (Ellis)</h2>
+<p class="note">ds² = −c²dt² + dℓ² + (ℓ²+b²)dΩ². Equações de Einstein lidas ao contrário: a geometria dita a matéria que seria necessária.</p>
+<div id="throats"></div>
+
+<h2>Como ler</h2>
+<p class="note">A superfície é o plano do chão visto de cima, com a parede, as bocas e as fontes. <span class="earth">Azul</span>: a Terra, que é de longe a fonte mais forte. O chão plano se afasta da esfera nas bordas, então o potencial sobe em volta da origem. <span class="weak">Ciano</span>: poço do potencial Φ/c² das massas, com profundidade proporcional a log₁₀|Φ/c²| em 1,5 década abaixo do poço mais forte. Os valores reais são de ~10⁻²⁵ e seriam invisíveis. <span class="warm">Laranja</span> (quadro de zoom): o poço só do disparo, num quadrado de 1 m. Ele é centenas de vezes mais raso que o do corpo, por isso some no mapa. <span class="throat">Magenta</span>: diagrama de imersão da fatia equatorial da garganta, z = b·arccosh(r/b), em metros reais, a partir do anel r = 4b. O tubo tracejado indica que as duas bocas são a mesma garganta (ligação topológica, fora de escala).</p>
+<p class="note">Portal, campo e energia do disparo são hipóteses do projeto. Os números da garganta dizem o que a relatividade geral exigiria, não que o portal seja possível.</p>
+</aside>
+</main>
+<script>
+"use strict";
+const INITIAL = /*SPACETIME_DATA*/null;
+const C2 = 299792458 ** 2, YEAR_S = 365.25 * 86400;
+const M_EARTH = 5.9722e24, M_JUPITER = 1.89813e27, M_SUN = 1.98847e30;
+const SUP = {"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};
+function sci(x, digits = 3) {
+  if (x === 0) return "0";
+  if (!isFinite(x)) return "—";
+  const [m, e] = x.toExponential(digits - 1).split("e");
+  const exp = parseInt(e, 10);
+  if (exp >= -2 && exp <= 4) return Number(x.toPrecision(digits)).toLocaleString("pt-BR");
+  return m.replace(".", ",") + "×10" + String(exp).split("").map(ch => SUP[ch] || ch).join("");
+}
+function fixed(x, d = 2) { return x.toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d}); }
+const NAMES = {corpo: "Corpo (avatar)", arma: "Arma + fluido + capacitor", dose: "Dose em voo", campo: "Campo na abertura"};
+// The weak layer spans one and a half decades below the strongest well on the map.
+const LOG_SPAN = 1.5;
+let logMax = -24;
+
+const canvas = document.getElementById("view"), ctx = canvas.getContext("2d");
+let data = null, heights = null, target = null;
+const cam = {yaw: 0.55, pitch: 0.62, zoom: 1};
+function resetCam() { cam.yaw = 0.55; cam.pitch = 0.62; cam.zoom = 1; }
+document.getElementById("reset").onclick = resetCam;
+document.getElementById("top").onclick = () => { cam.yaw = 0; cam.pitch = 1.5; cam.zoom = 1; };
+const layerWeak = document.getElementById("layerWeak"), layerThroat = document.getElementById("layerThroat");
+const layerEarth = document.getElementById("layerEarth");
+let weakBend = null;
+
+function heightField(d) {
+  const g = d.grid, n = g.cells, size = g.cell_m * n, out = new Float32Array(n * n);
+  const amplitude = 0.07 * size, earthAmplitude = 0.05 * size;
+  let earthLo = Infinity, earthHi = -Infinity;
+  for (const e of g.earth_potential) { earthLo = Math.min(earthLo, e); earthHi = Math.max(earthHi, e); }
+  const earthSpan = Math.max(earthHi - earthLo, 1e-300);
+  weakBend = new Uint8Array(n * n);
+  let strongest = 0;
+  for (const p of g.potential) strongest = Math.max(strongest, Math.abs(p));
+  logMax = strongest > 0 ? Math.log10(strongest) : -24;
+  for (let i = 0; i < n * n; i++) {
+    let h = 0;
+    if (layerWeak.checked) {
+      const p = Math.abs(g.potential[i]);
+      const w = p > 0 ? amplitude * Math.min(Math.max((Math.log10(p) - logMax + LOG_SPAN) / LOG_SPAN, 0), 1) : 0;
+      h -= w;
+      weakBend[i] = w > 1e-3 ? 1 : 0;
+    }
+    // Earth: linear bowl, deepest where the floor is closest to the planet's centre.
+    if (layerEarth.checked) h -= earthAmplitude * (earthHi - g.earth_potential[i]) / earthSpan;
+    if (layerThroat.checked) h += g.embedding_m[i];
+    out[i] = h;
+  }
+  return out;
+}
+function cellHeight(x, z) {
+  if (!data || !heights) return 0;
+  const g = data.grid, n = g.cells;
+  const col = Math.min(n - 1, Math.max(0, Math.floor((x - g.x0_m) / g.cell_m)));
+  const row = Math.min(n - 1, Math.max(0, Math.floor((z - g.z0_m) / g.cell_m)));
+  return heights[row * n + col];
+}
+function receive(d) {
+  data = d;
+  target = heightField(d);
+  if (!heights || heights.length !== target.length) heights = target.slice();
+  renderPanel(d);
+}
+layerWeak.onchange = layerThroat.onchange = layerEarth.onchange = () => { if (data) target = heightField(data); };
+
+// Orbit camera with the simulator's convention: right = Y × forward, so +x is on the right
+// when looking along +z, as in the first-person view.
+function project(x, y, z, w, h) {
+  const g = data.grid, size = g.cell_m * g.cells;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const F = [Math.sin(cam.yaw) * cp, -sp, Math.cos(cam.yaw) * cp];
+  const rn = Math.hypot(F[2], F[0]), R = [F[2] / rn, 0, -F[0] / rn];
+  const U = [F[1] * R[2] - F[2] * R[1], F[2] * R[0] - F[0] * R[2], F[0] * R[1] - F[1] * R[0]];
+  const dist = size * 1.25 / cam.zoom, f = Math.min(w, h) * 1.05;
+  const v = [x - (g.x0_m + size / 2) + F[0] * dist, y + F[1] * dist, z - (g.z0_m + size / 2) + F[2] * dist];
+  const depth = v[0] * F[0] + v[1] * F[1] + v[2] * F[2];
+  if (depth < 0.05) return null;
+  const sx = v[0] * R[0] + v[2] * R[2], sy = v[0] * U[0] + v[1] * U[1] + v[2] * U[2];
+  return [w / 2 + sx * f / depth, h * 0.56 - sy * f / depth, depth];
+}
+function line(points, color, width = 1, dash = null) {
+  ctx.strokeStyle = color; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+  ctx.beginPath();
+  let pen = false;
+  for (const p of points) {
+    if (!p) { pen = false; continue; }
+    if (pen) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]);
+    pen = true;
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function draw() {
+  requestAnimationFrame(draw);
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = "#070b10"; ctx.fillRect(0, 0, w, h);
+  if (!data) {
+    ctx.fillStyle = "#7f93a3"; ctx.font = "14px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("Aguardando a simulação…", w / 2, h / 2); return;
+  }
+  for (let i = 0; i < heights.length; i++) heights[i] += (target[i] - heights[i]) * 0.2;
+  const g = data.grid, n = g.cells;
+  const at = (row, col) => {
+    const x = g.x0_m + (col + 0.5) * g.cell_m, z = g.z0_m + (row + 0.5) * g.cell_m;
+    return project(x, heights[row * n + col], z, w, h);
+  };
+  // Mesh: each segment is coloured by the layer that bends it, batched in three paths.
+  const points = new Array(n * n), kind = new Uint8Array(n * n);
+  for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+    const i = row * n + col;
+    points[i] = at(row, col);
+    kind[i] = layerThroat.checked && g.embedding_m[i] < -1e-3 ? 2 : weakBend && weakBend[i] ? 1 : 0;
+  }
+  const paths = [new Path2D(), new Path2D(), new Path2D()];
+  const segment = (i, j) => {
+    const a = points[i], b = points[j];
+    if (!a || !b) return;
+    const path = paths[Math.max(kind[i], kind[j])];
+    path.moveTo(a[0], a[1]); path.lineTo(b[0], b[1]);
+  };
+  for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+    const i = row * n + col;
+    if (col + 1 < n) segment(i, i + 1);
+    if (row + 1 < n) segment(i, i + n);
+  }
+  ctx.lineWidth = 1;
+  [layerEarth.checked ? "rgba(106,168,255,.32)" : "rgba(120,150,170,.22)", "rgba(56,214,200,.55)", "rgba(212,107,255,.6)"].forEach((color, k) => { ctx.strokeStyle = color; ctx.stroke(paths[k]); });
+  // Wall and openings on the floor plane.
+  const [wa, wb] = data.wall_m;
+  line([project(wa.x, cellHeight(wa.x, wa.z), wa.z, w, h), project(wb.x, cellHeight(wb.x, wb.z), wb.z, w, h)], "#9fb3c2", 2.5);
+  const rings = [];
+  for (const t of data.throats) {
+    if (!t.on_map) continue;
+    const r = {x: t.normal.z, z: -t.normal.x};
+    const a = {x: t.center_m.x - r.x * t.half_width_m, z: t.center_m.z - r.z * t.half_width_m};
+    const b = {x: t.center_m.x + r.x * t.half_width_m, z: t.center_m.z + r.z * t.half_width_m};
+    line([project(a.x, 0.02, a.z, w, h), project(b.x, 0.02, b.z, w, h)], "#d46bff", 3);
+    if (!layerThroat.checked) continue;
+    const ring = [];
+    for (let k = 0; k <= 48; k++) {
+      const u = k / 48 * Math.PI * 2;
+      ring.push(project(t.center_m.x + Math.cos(u) * t.throat_radius_m, -t.embedding_depth_m, t.center_m.z + Math.sin(u) * t.throat_radius_m, w, h));
+    }
+    line(ring, "#e9a6ff", 2);
+    rings.push(t);
+  }
+  if (rings.length === 2) {
+    const [a, b] = rings, depth = Math.max(a.embedding_depth_m, b.embedding_depth_m);
+    const tube = [];
+    for (let k = 0; k <= 40; k++) {
+      const s = k / 40, x = a.center_m.x + (b.center_m.x - a.center_m.x) * s, z = a.center_m.z + (b.center_m.z - a.center_m.z) * s;
+      tube.push(project(x, -depth - Math.sin(Math.PI * s) * depth * 1.4, z, w, h));
+    }
+    line(tube, "rgba(212,107,255,.75)", 2, [6, 5]);
+  }
+  // Sources: markers on the sheet, labels and velocity.
+  ctx.font = "12px system-ui"; ctx.textAlign = "left";
+  for (const s of data.sources) {
+    const y = cellHeight(s.position_m.x, s.position_m.z);
+    const p = project(s.position_m.x, y, s.position_m.z, w, h);
+    if (!p) continue;
+    ctx.fillStyle = s.name === "dose" ? "#ffb347" : s.name === "campo" ? "#d46bff" : "#38d6c8";
+    ctx.beginPath(); ctx.arc(p[0], p[1], s.name === "dose" ? 5 : 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#d8e4ec";
+    ctx.fillText(NAMES[s.name] || s.name, p[0] + (s.name === "campo" ? -150 : 8), p[1] + (s.name === "campo" ? 20 : -6));
+    const v = s.velocity_m_s, speed = Math.hypot(v.x, v.z);
+    if (speed > 0.05) {
+      const k = 0.06;
+      line([p, project(s.position_m.x + v.x * k, y, s.position_m.z + v.z * k, w, h)], "#ffb347", 2);
+    }
+  }
+  drawFocus();
+  for (const t of data.throats) {
+    const p = project(t.center_m.x, -t.embedding_depth_m, t.center_m.z, w, h);
+    if (!p || !t.on_map) continue;
+    ctx.fillStyle = "#e9a6ff"; ctx.fillText(t.name === "entrada" ? "Boca de entrada" : "Boca de saída", p[0] + 10, p[1] + 16);
+  }
+}
+
+// Close-up of the shot: one source alone, linear depth normalised to its deepest cell.
+const focusCanvas = document.getElementById("focus"), fctx = focusCanvas.getContext("2d");
+let focusHeights = null;
+function drawFocus() {
+  const box = document.getElementById("focusBox"), f = data && data.focus;
+  box.hidden = !f;
+  if (!f) return;
+  const dpr = window.devicePixelRatio || 1, w = focusCanvas.clientWidth, h = focusCanvas.clientHeight;
+  if (focusCanvas.width !== Math.round(w * dpr) || focusCanvas.height !== Math.round(h * dpr)) {
+    focusCanvas.width = Math.round(w * dpr); focusCanvas.height = Math.round(h * dpr);
+  }
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fctx.clearRect(0, 0, w, h);
+  const n = f.cells, size = f.cell_m * n;
+  let deepest = 0;
+  for (const p of f.potential) deepest = Math.min(deepest, p);
+  const target = f.potential.map(p => deepest < 0 ? -0.35 * size * p / deepest : 0);
+  if (!focusHeights || focusHeights.length !== target.length) focusHeights = target.slice();
+  for (let i = 0; i < target.length; i++) focusHeights[i] += (target[i] - focusHeights[i]) * 0.2;
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const F = [Math.sin(cam.yaw) * cp, -sp, Math.cos(cam.yaw) * cp];
+  const rn = Math.hypot(F[2], F[0]), R = [F[2] / rn, 0, -F[0] / rn];
+  const U = [F[1] * R[2] - F[2] * R[1], F[2] * R[0] - F[0] * R[2], F[0] * R[1] - F[1] * R[0]];
+  const dist = size * 1.6, fl = Math.min(w, h) * 1.25;
+  const proj = (x, y, z) => {
+    const v = [x + F[0] * dist, y + F[1] * dist, z + F[2] * dist];
+    const depth = v[0] * F[0] + v[1] * F[1] + v[2] * F[2];
+    return [w / 2 + (v[0] * R[0] + v[2] * R[2]) * fl / depth, h * 0.5 - (v[0] * U[0] + v[1] * U[1] + v[2] * U[2]) * fl / depth];
+  };
+  const pts = [];
+  for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+    pts.push(proj(-size / 2 + (col + 0.5) * f.cell_m, focusHeights[row * n + col], -size / 2 + (row + 0.5) * f.cell_m));
+  }
+  const path = new Path2D();
+  for (let row = 0; row < n; row++) for (let col = 0; col < n; col++) {
+    const i = row * n + col;
+    if (col + 1 < n) { path.moveTo(...pts[i]); path.lineTo(...pts[i + 1]); }
+    if (row + 1 < n) { path.moveTo(...pts[i]); path.lineTo(...pts[i + n]); }
+  }
+  fctx.strokeStyle = "rgba(255,179,71,.6)"; fctx.lineWidth = 1; fctx.stroke(path);
+  const source = data.sources.find(s => s.name === f.source);
+  if (source) {
+    const v = source.velocity_m_s, speed = Math.hypot(v.x, v.z);
+    if (speed > 0.05) {
+      const a = proj(0, 0, 0), b = proj(v.x / speed * size * 0.4, 0, v.z / speed * size * 0.4);
+      fctx.strokeStyle = "#ffb347"; fctx.lineWidth = 2; fctx.beginPath(); fctx.moveTo(...a); fctx.lineTo(...b); fctx.stroke();
+    }
+  }
+  document.getElementById("focusTitle").textContent = "Zoom do disparo: " + (f.source === "dose" ? "dose em voo" : "arma com a carga");
+  document.getElementById("focusNote").textContent =
+    `1 × 1 m, só esta fonte, profundidade linear; fundo Φ/c² = ${sci(deepest)}. No mapa ele some sob o poço do corpo.`;
+}
+
+function drawEarthChart(e) {
+  const cv = document.getElementById("earthChart");
+  if (!cv) return;
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const lo = Math.min(...e.profile.map(p => p[1])), left = 64, bottom = h - 18;
+  const X = r => left + (w - left - 8) * r / 5, Y = v => 8 + (bottom - 8) * v / lo;
+  g.strokeStyle = "#1d2a36"; g.beginPath(); g.moveTo(left, Y(0)); g.lineTo(w - 8, Y(0)); g.moveTo(X(1), 8); g.lineTo(X(1), bottom); g.stroke();
+  g.fillStyle = "#7f93a3"; g.font = "10.5px system-ui"; g.textAlign = "right";
+  for (const v of [0, lo / 2, lo]) g.fillText(sci(v, 2), left - 4, Y(v) + 3);
+  g.textAlign = "center";
+  for (const r of [0, 1, 2, 3, 4, 5]) g.fillText(r + "R", X(r), h - 4);
+  g.strokeStyle = "#6aa8ff"; g.lineWidth = 2; g.beginPath();
+  e.profile.forEach((p, k) => k ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+  const label = {centro: "centro", superficie: "cena (superfície)", ISS: "ISS", GPS: "GPS"};
+  g.textAlign = "left";
+  for (const [name, r, v] of e.markers) {
+    g.fillStyle = name === "superficie" ? "#ffb347" : "#d8e4ec";
+    g.beginPath(); g.arc(X(r), Y(v), name === "superficie" ? 4 : 3, 0, Math.PI * 2); g.fill();
+    g.fillText(label[name] || name, X(r) + 6, Y(v) + (name === "centro" ? -6 : 12));
+  }
+}
+
+function renderPanel(d) {
+  document.getElementById("state").textContent = d.state + (d.destination ? " · " + d.destination : "");
+  document.getElementById("clock").textContent = "t = " + fixed(d.time_s, 2) + " s";
+  let html = "";
+  for (const s of d.sources) {
+    html += `<div class="card"><b class="${s.name === "dose" ? "warm" : s.name === "campo" ? "throat" : "weak"}">${NAMES[s.name] || s.name}</b><table>
+<tr><td>Massa (repouso + E/c²)</td><td>${sci(s.mass_kg)} kg</td></tr>
+${s.field_energy_j > 0 ? `<tr><td>Energia fictícia carregada</td><td>${sci(s.field_energy_j)} J → ${sci(s.field_energy_j / C2)} kg</td></tr>` : ""}
+<tr><td>Raio de Schwarzschild 2GM/c²</td><td>${sci(s.schwarzschild_radius_m)} m</td></tr>
+<tr><td>Φ/c² na superfície (esfera de ${fixed(s.radius_m * 100, 1)} cm)</td><td>${sci(s.surface_potential)}</td></tr>
+<tr><td>Desvio de luz rasante 4GM/(c²b)</td><td>${sci(s.grazing_deflection_rad)} rad</td></tr>
+${Math.hypot(s.velocity_m_s.x, s.velocity_m_s.y, s.velocity_m_s.z) > 0.01 ? `<tr><td>Velocidade</td><td>${fixed(Math.hypot(s.velocity_m_s.x, s.velocity_m_s.y, s.velocity_m_s.z), 2)} m/s</td></tr>` : ""}
+</table></div>`;
+  }
+  document.getElementById("sources").innerHTML = html;
+  const E = d.earth, body = d.sources.find(s => s.name === "corpo") || d.sources[0];
+  document.getElementById("earthCard").innerHTML = `<div class="card"><b class="earth">Poço da Terra, Φ/c² do centro a 5 raios</b>
+<canvas id="earthChart" aria-label="Potencial da Terra em função da distância ao centro"></canvas>
+<table>
+<tr><td>Massa e raio</td><td>${sci(E.mass_kg)} kg · ${sci(E.radius_m / 1000)} km</td></tr>
+<tr><td>Raio de Schwarzschild 2GM/c²</td><td>${fixed(E.schwarzschild_radius_m * 1000, 2)} mm</td></tr>
+<tr><td>Φ/c² na superfície −GM/(c²R)</td><td>${sci(E.surface_potential)}</td></tr>
+<tr><td>Rotação −½ω²(R cos φ)²/c² (lat. ${fixed(E.origin_latitude_degrees, 1)}°)</td><td>${sci(E.rotation_potential)}</td></tr>
+<tr><td>Relógio da cena × relógio distante</td><td>${sci(E.surface_clock_vs_infinity)} = ${fixed(E.surface_clock_us_per_year / 1000, 1)} ms/ano</td></tr>
+<tr><td>Curvatura da esfera no chão do mapa</td><td>${sci(E.map_curvature_span)} ≈ ${sci(E.map_curvature_span / Math.abs(body.surface_potential), 2)}× o poço do corpo</td></tr>
+<tr><td>Queda newtoniana da dose até a parede</td><td>${fixed(E.shot_drop_m * 100, 2)} cm</td></tr>
+<tr><td>Correção pós-newtoniana (4GM/(Rc²)+v²/c² = ${sci(E.post_newtonian_relative, 2)})</td><td>${sci(E.shot_post_newtonian_m, 2)} m</td></tr>
+<tr><td>Queda da luz no caminho do telêmetro gL²/c²</td><td>${sci(E.light_sag_m, 2)} m</td></tr>
+</table><p class="note">A dose cai porque o tempo passa mais devagar perto da Terra: no limite de campo fraco, a geodésica de g₀₀ = −(1+2Φ/c²) dá a = −∇Φ. A balística do simulador integra exatamente esse termo. O que fica de fora são as correções pós-newtonianas, menores que um átomo nesta escala. No mapa, a camada <span class="earth">azul</span> mostra a bacia que o chão plano faz em relação à esfera: o fundo fica sob a origem e as bordas sobem, com profundidade só ilustrativa.</p></div>`;
+  drawEarthChart(E);
+  const e = d.earth;
+  let clocks = `<div class="card"><table>
+<tr><td>Terra: Φ/c² na superfície −GM/(c²R)</td><td>${sci(e.surface_potential)}</td></tr>
+<tr><td>Ganho por metro de altura g/c²</td><td>${sci(e.rate_per_metre)} /m</td></tr>
+<tr><td>Olhos × pés do avatar</td><td>${sci(e.eye_over_feet)} = ${fixed(e.eye_over_feet * YEAR_S * 1e9, 1)} ns/ano</td></tr>`;
+  for (const s of d.sources) {
+    clocks += `<tr><td>Relógio: ${NAMES[s.name] || s.name}</td><td>chão ${s.clock_rate_offset >= 0 ? "+" : ""}${fixed(s.clock_rate_offset * YEAR_S * 1e9, 2)} ns/ano<br>infinito ${fixed(s.clock_rate_vs_infinity * YEAR_S * 1e3, 3)} ms/ano</td></tr>`;
+  }
+  clocks += `</table><p class="note">Ritmo de cada relógio comparado a um relógio parado no chão: gh/c² + Φ das outras fontes/c² − v²/(2c²). Relógios ópticos já medem diferenças de altura de centímetros (Chou et al., 2010; Bothwell et al., 2022). O movimento da dose atrasa o relógio dela mais do que a altura adianta.</p></div>`;
+  document.getElementById("clocks").innerHTML = clocks;
+  let th = "";
+  if (!d.throats.length) {
+    th = `<div class="card note">Sem abertura agora (estado ${d.state}). A garganta aparece em OPENING, STABLE e COLLAPSING, com raio b = b₀·√abertura.</div>`;
+  } else {
+    const t = d.throats[0], mass = Math.abs(t.proper_energy_j) / C2;
+    const where = d.throats.map(x => (x.name === "entrada" ? "entrada" : "saída") + (x.on_map ? "" : " (fora do mapa)")).join(" e ");
+    th = `<div class="card"><b class="throat">Bocas: ${where}</b><table>
+<tr><td>Abertura</td><td>${fixed(t.aperture * 100, 0)} %</td></tr>
+<tr><td>Raio da garganta b</td><td>${fixed(t.throat_radius_m, 3)} m</td></tr>
+<tr><td>Densidade de energia ρc² = −c⁴/(8πGb²)</td><td class="bad">${sci(t.energy_density_j_m3)} J/m³</td></tr>
+<tr><td>Pressão radial p_r (tração)</td><td>${sci(t.radial_pressure_pa)} Pa</td></tr>
+<tr><td>Pressão tangencial p_t</td><td>${sci(t.tangential_pressure_pa)} Pa</td></tr>
+<tr><td>Condição de energia nula ρc² + p_r</td><td class="bad">${sci(t.null_energy_sum_pa)} Pa &lt; 0 (violada)</td></tr>
+<tr><td>∫ρc² dV próprio = −πc⁴b/(2G)</td><td class="bad">${sci(t.proper_energy_j)} J</td></tr>
+<tr><td>… em massa |E|/c²</td><td>${sci(mass)} kg ≈ ${fixed(mass / M_JUPITER, 2)} Júpiter</td></tr>
+<tr><td>Profundidade de imersão b·arccosh(4)</td><td>${fixed(t.embedding_depth_m, 2)} m</td></tr>
+<tr><td>Energia fictícia do campo (simulação)</td><td>${sci(t.field_budget_j)} J</td></tr>
+<tr><td>Fração do que a garganta exige</td><td class="warm">${sci(t.budget_fraction)}</td></tr>
+</table>${d.mouth_gravity ? (() => { const m = d.mouth_gravity; return `<p><b class="earth">As bocas no poço da Terra</b></p><table>
+<tr><td>(Φ_saída − Φ_entrada)/c²</td><td>${sci(m.delta_potential)}</td></tr>
+<tr><td>Deriva entre os relógios das bocas</td><td>${sci(m.clock_drift_s_per_day)} s/dia</td></tr>
+<tr><td>Energia para o corpo atravessar m·ΔΦ</td><td>${sci(m.body_energy_j)} J</td></tr>
+<tr><td>Energia para a dose atravessar</td><td>${sci(m.dose_energy_j)} J</td></tr>
+</table><p class="note">Cada boca fica num ponto diferente do poço da Terra. Quem atravessa sobe ou desce no potencial sem percorrer o caminho, e o portal teria de absorver ou fornecer m·ΔΦ. Os relógios das duas bocas também se afastam com o tempo (Frolov e Novikov, 1990). Mesmo na mesma altura, a curvatura da esfera separa bocas distantes. O simulador transporta o corpo de forma rígida e ainda não cobra essa energia.</p>`; })() : ""}<p class="note">A massa ADM do Ellis é zero. O número acima é a integral da densidade negativa, que dá a escala do "material exótico" exigido. Para comparar: a Terra tem ${sci(M_EARTH)} kg e o Sol ${sci(M_SUN)} kg. A pressão no núcleo de uma estrela de nêutrons é de ~10³⁴ Pa.</p></div>`;
+  }
+  document.getElementById("throats").innerHTML = th;
+  const size = d.grid.cell_m * d.grid.cells;
+  document.getElementById("legend").textContent =
+    `Mapa ${fixed(size, 1)} × ${fixed(size, 1)} m, ${d.grid.cells}×${d.grid.cells} células · ciano: log₁₀|Φ/c²| de ${sci(10 ** (logMax - LOG_SPAN), 2)} a ${sci(10 ** logMax, 2)} (profundidade só ilustrativa) · magenta: metros reais · arraste para girar, roda/pinça para aproximar`;
+}
+
+// Orbit with mouse or touch; pinch or wheel zooms.
+const pointers = new Map(); let pinch = 0;
+canvas.addEventListener("pointerdown", e => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, [e.clientX, e.clientY]); });
+canvas.addEventListener("pointerup", e => { pointers.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener("pointercancel", e => { pointers.delete(e.pointerId); pinch = 0; });
+canvas.addEventListener("pointermove", e => {
+  if (!pointers.has(e.pointerId)) return;
+  const [px, py] = pointers.get(e.pointerId);
+  pointers.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()], dist = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) cam.zoom = Math.min(6, Math.max(0.4, cam.zoom * dist / pinch));
+    pinch = dist; return;
+  }
+  cam.yaw += (e.clientX - px) * 0.008;
+  cam.pitch = Math.min(1.55, Math.max(0.08, cam.pitch + (e.clientY - py) * 0.006));
+});
+canvas.addEventListener("wheel", e => { e.preventDefault(); cam.zoom = Math.min(6, Math.max(0.4, cam.zoom * Math.exp(-e.deltaY * 0.0012))); }, {passive: false});
+
+const conn = document.getElementById("conn"), status = document.getElementById("status");
+if (INITIAL) receive(INITIAL);
+if (location.protocol.startsWith("http")) {
+  const source = new EventSource("/events");
+  source.onopen = () => { status.classList.add("live"); conn.textContent = "ao vivo"; };
+  source.onmessage = m => receive(JSON.parse(m.data));
+  source.onerror = () => { status.classList.remove("live"); conn.textContent = "reconectando…"; };
+} else {
+  conn.textContent = INITIAL ? "arquivo (instantâneo)" : "sem dados";
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

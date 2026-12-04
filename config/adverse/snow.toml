@@ -1,0 +1,10 @@
+# Synthetic: cold and snow; humidity remains referenced to liquid water.
+[environment]
+air_density_model = "moist_ideal_gas"
+temperature_c = -15.0
+relative_humidity = 0.8
+weather = "snow"
+precipitation_mm_h = 2.0
+visibility_m = 80.0
+[firing]
+enabled = true

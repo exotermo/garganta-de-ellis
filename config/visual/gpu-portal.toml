@@ -1,0 +1,19 @@
+# Cinematic GPU view of the complete charge -> shot -> opening sequence.
+[render]
+width = 960
+height = 640
+fps = 30
+[render.liquid]
+view = "surface"
+max_particles = 1024
+particles_per_shot = 384
+solver_iterations = 4
+smoothing_passes = 3
+index_of_refraction = 1.333
+absorption_m_inv = { x = 120.0, y = 8.0, z = 48.0 } # Artistic colored liquid, unmeasured.
+roughness = 0.13
+camera_position_m = { x = 0.85, y = 1.65, z = -1.15 }
+camera_target_m = { x = -0.03, y = 1.22, z = 2.0 }
+fov_y_degrees = 49.0
+[device]
+initial_energy_j = 0.0

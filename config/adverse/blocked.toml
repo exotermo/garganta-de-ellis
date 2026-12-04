@@ -1,0 +1,7 @@
+# Synthetic: a solid box blocks the target at 4 m; first solid is at 2 m.
+[firing]
+enabled = true
+[[world.obstacles]]
+id = "barrier"
+min_m = {x = -0.4, y = 0.0, z = 2.0}
+max_m = {x = 0.4, y = 2.5, z = 2.2}

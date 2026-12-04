@@ -1,0 +1,8 @@
+# Synthetic: temperature exceeds the provisional firing envelope.
+[environment]
+air_density_model = "moist_ideal_gas"
+temperature_c = 50.0
+relative_humidity = 0.2
+pressure_pa = 100000.0
+[firing]
+enabled = true

@@ -1,0 +1,4 @@
+[firing]
+enabled = true
+[world]
+wall_solid = false

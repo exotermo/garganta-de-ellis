@@ -1,0 +1,16 @@
+# Synthetic scenario: moderate rain and a deterministic crosswind gust.
+[environment]
+air_density_model = "moist_ideal_gas"
+temperature_c = 24.0
+relative_humidity = 0.85
+pressure_pa = 100500.0
+weather = "rain"
+precipitation_mm_h = 3.0
+visibility_m = 500.0
+gust_amplitude_m_s = {x = 6.0, y = 0.0, z = 0.0}
+gust_period_s = 3.0
+gust_phase_rad = 0.3
+[earth]
+wind_m_s = {x = 3.0, y = 0.0, z = -2.0}
+[firing]
+enabled = true
