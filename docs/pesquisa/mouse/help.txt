@@ -1,0 +1,24 @@
+Rust portal simulator; Vulkan/GLES fluid surface, portal and HDR effects
+
+Usage: portal-desktop [OPTIONS]
+
+Options:
+      --mouse-controls           Desktop mouse navigation: hold left to walk, right-drag to look, wheel to step
+      --touch-controls           Large tap buttons for phones/RDP; enables walking without keyboard or cursor grab
+      --walk                     Enable the human capsule and first-person controls (GPU renderer required)
+      --walk-demo                Scripted round-trip traversal with GPU frames and movement trace; no window
+      --config <CONFIG>          [default: config/default.toml]
+      --backend <BACKEND>        [default: auto] [possible values: auto, vulkan, gl]
+      --fallback                 Explicitly request a fallback/software adapter, useful for headless diagnostics
+      --list-adapters            Enumerate adapters without creating a window
+      --gpu-probe                Render offscreen and compare GPU pixels with CPU input; no window is created
+      --gpu-render               Export an actual GPU frame without a window, after observing every physics tick
+      --gpu-demo                 Export a GPU sequence covering charge, discharge, impact and portal growth
+      --at <AT>                  [default: 3.8]
+      --output <OUTPUT>          [default: output/previews/gpu-probe.png]
+      --no-optics                
+      --cpu-renderer             Use the CPU reference renderer and legacy GPU framebuffer presenter
+      --fluid-view               Start in the enlarged liquid scene; F cycles scene/particles/HUD
+      --time-scale <TIME_SCALE>  [default: 1]
+  -h, --help                     Print help
+  -V, --version                  Print version

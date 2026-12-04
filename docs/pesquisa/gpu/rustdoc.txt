@@ -1,0 +1,3 @@
+ Documenting portal-desktop v0.4.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.63s
+   Generated /home/xande/projects/mijo toxico/portal-sim/target/doc/portal_sim/index.html and 3 other files

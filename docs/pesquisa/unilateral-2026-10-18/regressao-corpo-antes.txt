@@ -1,0 +1,27 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling syn v3.0.9
+   Compiling serde_derive v1.0.229
+   Compiling serde v1.0.229
+   Compiling portal-core v0.7.2 (/home/xande/projects/portal-sim/crates/portal-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.82s
+     Running tests/player.rs (target/debug/deps/player-cf18643ced65ae99)
+
+running 1 test
+test portal_back_faces_block_approach_without_teleporting ... FAILED
+
+failures:
+
+---- portal_back_faces_block_approach_without_teleporting stdout ----
+
+thread 'portal_back_faces_block_approach_without_teleporting' (428) panicked at crates/portal-core/tests/player.rs:265:13:
+back face teleported: [Traversal { tick: 935, pair_id: 1, from_exit: false, source_feet_m: Vec3 { x: 0.0, y: 0.0, z: 4.0000000004153495 }, destination_feet_m: Vec3 { x: 0.0, y: -3.8191672047105385e-12, z: 20.0 }, velocity_before_m_s: Vec3 { x: 0.0, y: 0.0, z: -3.0 }, velocity_after_m_s: Vec3 { x: 0.0, y: 0.0, z: -3.0 }, kinetic_energy_j: 337.5 }]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    portal_back_faces_block_approach_without_teleporting
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p portal-core --test player`

@@ -1,0 +1,150 @@
+portal-sim: inventário de ambiente; origem deve ser identificada pelo operador
+
+$ date -u +%Y-%m-%dT%H:%M:%SZ
+2026-10-16T17:30:36Z
+[exit=0]
+
+$ uname -srmo
+Linux 7.1.4-104.fc43.x86_64 x86_64 GNU/Linux
+[exit=0]
+
+$ cat /etc/os-release
+NAME="Fedora Linux"
+VERSION="43 (KDE Plasma Desktop Edition)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=43
+VERSION_CODENAME=""
+PRETTY_NAME="Fedora Linux 43 (KDE Plasma Desktop Edition)"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+CPE_NAME="cpe:/o:fedoraproject:fedora:43"
+DEFAULT_HOSTNAME="fedora"
+HOME_URL="https://fedoraproject.org/"
+DOCUMENTATION_URL="https://docs.fedoraproject.org/en-US/fedora/f43/"
+SUPPORT_URL="https://ask.fedoraproject.org/"
+BUG_REPORT_URL="https://bugzilla.redhat.com/"
+REDHAT_BUGZILLA_PRODUCT="Fedora"
+REDHAT_BUGZILLA_PRODUCT_VERSION=43
+REDHAT_SUPPORT_PRODUCT="Fedora"
+REDHAT_SUPPORT_PRODUCT_VERSION=43
+SUPPORT_END=2026-12-02
+VARIANT="KDE Plasma Desktop Edition"
+VARIANT_ID=kde
+[exit=0]
+
+$ getconf LONG_BIT
+64
+[exit=0]
+
+$ getconf GNU_LIBC_VERSION
+glibc 2.42
+[exit=0]
+
+CPU (campos selecionados de /proc/cpuinfo):
+vendor_id	: GenuineIntel
+cpu family	: 6
+model		: 140
+model name	: 11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz
+stepping	: 1
+siblings	: 8
+cpu cores	: 4
+
+Memória (kB):
+MemTotal:       16140344 kB
+MemAvailable:    3361784 kB
+SwapTotal:       8388604 kB
+
+$ df -h .
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  475G  379G   87G  82% /home/xande/projects/mijo toxico/portal-sim
+[exit=0]
+
+Dispositivos DRM visíveis:
+/dev/dri não visível
+
+GPU/driver PCI (não comprova contexto gráfico utilizável):
+0000:00:02.0 VGA compatible controller [0300]: Intel Corporation TigerLake-LP GT2 [Iris Xe Graphics] [8086:9a49] (rev 01)
+	Subsystem: Lenovo Device [17aa:3a5b]
+	Kernel driver in use: i915
+	Kernel modules: i915, xe
+0000:01:00.0 3D controller [0302]: NVIDIA Corporation TU117M [GeForce GTX 1650 Mobile / Max-Q] [10de:1f9d] (rev a1)
+	Subsystem: Lenovo Device [17aa:3a5b]
+	Kernel driver in use: nvidia
+	Kernel modules: nouveau, nvidia_drm, nvidia
+
+Presença de variáveis da sessão (sem conteúdo):
+DISPLAY=definida
+WAYLAND_DISPLAY=definida
+XDG_RUNTIME_DIR=definida
+rustc: indisponível no PATH
+cargo: indisponível no PATH
+rustup: indisponível no PATH
+cc: /usr/bin/cc
+pkg-config: /usr/bin/pkg-config
+glxinfo: /usr/bin/glxinfo
+eglinfo: /usr/bin/eglinfo
+vulkaninfo: /usr/bin/vulkaninfo
+
+$ rustc -Vv
+INDISPONÍVEL NO PATH: rustc
+
+$ cargo -V
+INDISPONÍVEL NO PATH: cargo
+
+$ cc --version
+cc (GCC) 15.2.1 20260123 (Red Hat 15.2.1-7)
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+[exit=0]
+
+$ pkg-config --version
+2.3.0
+[exit=0]
+
+$ rpm -q mesa-dri-drivers mesa-vulkan-drivers vulkan-tools glx-utils
+mesa-dri-drivers-25.3.6-3.fc43.x86_64
+mesa-dri-drivers-25.3.6-3.fc43.i686
+mesa-vulkan-drivers-25.3.6-3.fc43.x86_64
+mesa-vulkan-drivers-25.3.6-3.fc43.i686
+vulkan-tools-1.4.341.0-1.fc43.x86_64
+glx-utils-9.0.0-10.fc43.x86_64
+[exit=0]
+
+Manifestos Vulkan (presença não comprova aceleração):
+
+$ ls /usr/share/vulkan/icd.d
+asahi_icd.i686.json
+asahi_icd.x86_64.json
+broadcom_icd.i686.json
+broadcom_icd.x86_64.json
+dzn_icd.i686.json
+dzn_icd.x86_64.json
+freedreno_icd.i686.json
+freedreno_icd.x86_64.json
+intel_hasvk_icd.i686.json
+intel_hasvk_icd.x86_64.json
+intel_icd.i686.json
+intel_icd.x86_64.json
+lvp_icd.i686.json
+lvp_icd.x86_64.json
+nouveau_icd.i686.json
+nouveau_icd.x86_64.json
+nvidia_icd.i686.json
+nvidia_icd.x86_64.json
+panfrost_icd.i686.json
+panfrost_icd.x86_64.json
+powervr_mesa_icd.i686.json
+powervr_mesa_icd.x86_64.json
+radeon_icd.i686.json
+radeon_icd.x86_64.json
+virtio_icd.i686.json
+virtio_icd.x86_64.json
+[exit=0]
+
+$ ls /etc/vulkan/icd.d
+[exit=0]
+
+Consultas glxinfo/vulkaninfo não executadas; usar --graphics na sessão local.

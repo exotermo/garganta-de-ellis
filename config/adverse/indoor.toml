@@ -1,0 +1,9 @@
+# Synthetic indoor room: no wind is a specified condition, not an automatic consequence of "indoor".
+[environment]
+setting = "indoor"
+air_density_model = "moist_ideal_gas"
+temperature_c = 22.0
+relative_humidity = 0.5
+visibility_m = 20.0
+[firing]
+enabled = true

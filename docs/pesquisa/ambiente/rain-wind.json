@@ -1,0 +1,52 @@
+{
+  "time_s": 0.3,
+  "policy_enabled": true,
+  "conditions_met": true,
+  "permitted": true,
+  "environment": {
+    "temperature_c": 24.0,
+    "pressure_pa": 100500.0,
+    "relative_humidity": 0.85,
+    "density_model": "moist_ideal_gas",
+    "air_density_kg_m3": 1.1670247931608713,
+    "setting": "outdoor",
+    "weather": "rain",
+    "precipitation_mm_h": 3.0,
+    "visibility_m": 500.0,
+    "wind_m_s": {
+      "x": 7.803681411930721,
+      "y": 0.0,
+      "z": -2.0
+    },
+    "wind_upper_bound_m_s": 9.60555127546399
+  },
+  "first_solid": {
+    "surface": {
+      "type": "target_wall"
+    },
+    "distance_m": 4.0,
+    "position_m": {
+      "x": 0.0,
+      "y": 1.3,
+      "z": 4.0
+    }
+  },
+  "predicted_impact": {
+    "flight_s": 0.10256238688404361,
+    "body": {
+      "position": {
+        "x": 0.01962368475971242,
+        "y": 1.2492370607374292,
+        "z": 3.9999999989636863
+      },
+      "velocity": {
+        "x": 0.3820176272391441,
+        "y": -0.9822128635490144,
+        "z": 38.03171754178754
+      }
+    }
+  },
+  "prediction_error": null,
+  "reasons": [],
+  "distance_source": "known_virtual_geometry"
+}

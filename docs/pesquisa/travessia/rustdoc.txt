@@ -1,0 +1,8 @@
+    Checking portal-core v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+ Documenting portal-core v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+    Checking portal-render v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+ Documenting portal-cli v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+ Documenting portal-desktop v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+ Documenting portal-render v0.7.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.31s
+   Generated /home/xande/projects/mijo toxico/portal-sim/target/doc/portal_sim/index.html and 3 other files

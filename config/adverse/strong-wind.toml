@@ -1,0 +1,7 @@
+[environment]
+air_density_model = "moist_ideal_gas"
+gust_amplitude_m_s = {x = 12.0, y = 0.0, z = 0.0}
+[earth]
+wind_m_s = {x = 8.0, y = 0.0, z = 0.0}
+[firing]
+enabled = true

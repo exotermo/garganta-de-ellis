@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "engine_version": "0.1.0",
+  "profile": "release",
+  "architecture": "x86_64",
+  "config": {
+    "schema_version": 1,
+    "simulation": {
+      "step_s": 0.004166666666666667,
+      "max_flight_s": 3.0
+    },
+    "earth": {
+      "gravity_m_s2": 9.80665,
+      "mass_kg": 5.9722e+24,
+      "radius_m": 6371000.0,
+      "air_density_kg_m3": 1.225,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "gravity_model": "uniform"
+    },
+    "fluid": {
+      "capsule_ml": 120.0,
+      "shot_ml": 15.0,
+      "density_kg_m3": 1200.0,
+      "muzzle_speed_m_s": 40.0,
+      "drag_coefficient": 0.47,
+      "consistency_pa_sn": 0.8,
+      "flow_index": 1.6
+    },
+    "device": {
+      "initial_energy_j": 0.0,
+      "capacity_j": 300000000.0,
+      "reactor_power_w": 5000000.0,
+      "efficiency": 1.0,
+      "auxiliary_power_w": 0.0,
+      "fire_threshold_j": 10000000.0,
+      "firing_cost_j": 500000.0,
+      "opening_cost_j": 1000000.0,
+      "drain_power_w": 100000.0
+    },
+    "portal": {
+      "height_m": 1.9,
+      "width_m": 0.9,
+      "stability_s": 60.0,
+      "opening_s": 1.5,
+      "collapse_s": 2.0,
+      "destinations": [
+        "ALPHA",
+        "BETA",
+        "GAMMA"
+      ]
+    },
+    "world": {
+      "emitter_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 0.0
+      },
+      "aim": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "wall_center_m": {
+        "x": 0.0,
+        "y": 1.5,
+        "z": 4.0
+      },
+      "wall_normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.0
+      },
+      "wall_width_m": 4.0,
+      "wall_height_m": 3.0,
+      "ground_y_m": 0.0
+    },
+    "render": {
+      "width": 320,
+      "height": 240,
+      "fps": 30,
+      "optical_width": 96,
+      "optical_height": 96,
+      "throat_radius_m": 0.95,
+      "camera_distance_m": 2.85,
+      "fov_y_degrees": 60.0,
+      "ray_step": 0.02,
+      "ray_cutoff": 40.0,
+      "max_ray_steps": 16000
+    }
+  },
+  "config_toml": "# Schema 1. SI except fields explicitly named _ml or _degrees.\n# Physical values are assumptions unless identified as conventional constants.\nschema_version = 1\n\n[simulation]\nstep_s = 0.004166666666666667\nmax_flight_s = 3.0\n\n[earth]\ngravity_model = \"uniform\"\ngravity_m_s2 = 9.80665 # standard conventional gravity, not local measurement\nmass_kg = 5.9722e24\nradius_m = 6.371e6\nair_density_kg_m3 = 1.225 # nominal assumption\nwind_m_s = { x = 0.0, y = 0.0, z = 0.0 }\n\n[fluid] # uncalibrated effective projectile and constitutive parameters\ncapsule_ml = 120.0\nshot_ml = 15.0\ndensity_kg_m3 = 1200.0\nmuzzle_speed_m_s = 40.0\ndrag_coefficient = 0.47\nconsistency_pa_sn = 0.8\nflow_index = 1.6\n\n[device] # fictional source; bookkeeping obeys the stated energy budget\ninitial_energy_j = 0.0\ncapacity_j = 3e8\nreactor_power_w = 5e6\nefficiency = 1.0\nauxiliary_power_w = 0.0\nfire_threshold_j = 1e7 # 2 seconds from zero at 5 MW\nfiring_cost_j = 5e5\nopening_cost_j = 1e6\ndrain_power_w = 1e5 # only during STABLE; no reactor replenishment then\n\n[portal] # artistic/fictitious rules, distinct from Ellis throat\nheight_m = 1.90\nwidth_m = 0.90\nstability_s = 60.0\nopening_s = 1.5\ncollapse_s = 2.0\ndestinations = [\"ALPHA\", \"BETA\", \"GAMMA\"]\n\n[world] # known virtual geometry, not sensor measurements\nemitter_m = { x = 0.0, y = 1.3, z = 0.0 }\naim = { x = 0.0, y = 0.0, z = 1.0 }\nwall_center_m = { x = 0.0, y = 1.5, z = 4.0 }\nwall_normal = { x = 0.0, y = 0.0, z = -1.0 }\nwall_width_m = 4.0\nwall_height_m = 3.0\nground_y_m = 0.0\n\n[render]\nwidth = 320\nheight = 240\nfps = 30\noptical_width = 96\noptical_height = 96\nthroat_radius_m = 0.95\ncamera_distance_m = 2.85\nfov_y_degrees = 60.0\nray_step = 0.02 # normalized affine spatial step, not seconds\nray_cutoff = 40.0 # |ell| / b\nmax_ray_steps = 16000 # unresolved rays retain their classification\n",
+  "ticks": 16800,
+  "scenario": {
+    "schema_version": 1,
+    "commands": [
+      {
+        "tick": 0,
+        "command": {
+          "type": "select_destination",
+          "index": 0
+        }
+      },
+      {
+        "tick": 0,
+        "command": {
+          "type": "fire"
+        }
+      }
+    ]
+  },
+  "expected_final": {
+    "aperture": 0.0,
+    "capacity_j": 300000000.0,
+    "charge_fraction": 0.24999999999981895,
+    "destination": 0,
+    "destination_name": "ALPHA",
+    "energy_j": 2499999.9999981895,
+    "flight_s": 0.10238949752723173,
+    "fluid_ml": 104.99999999999997,
+    "last_impact": {
+      "flight_s": 0.10238949752723173,
+      "position": {
+        "x": 0.0,
+        "y": 1.2493921242709962,
+        "z": 4.000000000524932
+      }
+    },
+    "projectile": null,
+    "remaining_s": 0.0,
+    "shots_fired": 1,
+    "stability_percent": 24.999999999981895,
+    "state": "IDLE",
+    "state_entered_s": 65.60238949752724,
+    "tick": 16800,
+    "time_s": 70.0
+  },
+  "expected_events": [
+    {
+      "tick": 1,
+      "sequence": 1,
+      "time_s": 0.0,
+      "kind": {
+        "type": "destination_selected",
+        "index": 0
+      }
+    },
+    {
+      "tick": 1,
+      "sequence": 2,
+      "time_s": 0.0,
+      "kind": {
+        "type": "state_changed",
+        "from": "IDLE",
+        "to": "CHARGING"
+      }
+    },
+    {
+      "tick": 480,
+      "sequence": 3,
+      "time_s": 1.999999999999996,
+      "kind": {
+        "type": "state_changed",
+        "from": "CHARGING",
+        "to": "FIRING"
+      }
+    },
+    {
+      "tick": 481,
+      "sequence": 4,
+      "time_s": 2.0,
+      "kind": {
+        "type": "shot_fired",
+        "mass_kg": 0.018,
+        "volume_ml": 15.0
+      }
+    },
+    {
+      "tick": 481,
+      "sequence": 5,
+      "time_s": 2.0,
+      "kind": {
+        "type": "state_changed",
+        "from": "FIRING",
+        "to": "IN_FLIGHT"
+      }
+    },
+    {
+      "tick": 505,
+      "sequence": 6,
+      "time_s": 2.102389497527232,
+      "kind": {
+        "type": "impact",
+        "position": {
+          "x": 0.0,
+          "y": 1.2493921242709962,
+          "z": 4.000000000524932
+        },
+        "flight_s": 0.10238949752723173
+      }
+    },
+    {
+      "tick": 505,
+      "sequence": 7,
+      "time_s": 2.102389497527232,
+      "kind": {
+        "type": "state_changed",
+        "from": "IN_FLIGHT",
+        "to": "OPENING"
+      }
+    },
+    {
+      "tick": 865,
+      "sequence": 8,
+      "time_s": 3.602389497527232,
+      "kind": {
+        "type": "state_changed",
+        "from": "OPENING",
+        "to": "STABLE"
+      }
+    },
+    {
+      "tick": 865,
+      "sequence": 9,
+      "time_s": 3.602389497527232,
+      "kind": {
+        "type": "portal_opened",
+        "destination": 0
+      }
+    },
+    {
+      "tick": 15265,
+      "sequence": 10,
+      "time_s": 63.602389497527234,
+      "kind": {
+        "type": "portal_closing",
+        "reason": "duration_elapsed"
+      }
+    },
+    {
+      "tick": 15265,
+      "sequence": 11,
+      "time_s": 63.602389497527234,
+      "kind": {
+        "type": "state_changed",
+        "from": "STABLE",
+        "to": "COLLAPSING"
+      }
+    },
+    {
+      "tick": 15745,
+      "sequence": 12,
+      "time_s": 65.60238949752724,
+      "kind": {
+        "type": "portal_closed",
+        "reason": "duration_elapsed"
+      }
+    },
+    {
+      "tick": 15745,
+      "sequence": 13,
+      "time_s": 65.60238949752724,
+      "kind": {
+        "type": "state_changed",
+        "from": "COLLAPSING",
+        "to": "IDLE"
+      }
+    }
+  ]
+}

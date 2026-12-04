@@ -1,0 +1,13 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-85e88c8e8e7b1d16)
+
+running 5 tests
+test gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque ... ok
+test gpu::tests::gpu_render_graph_handles_growth_charge_occlusion_pause_and_bgra_readback ... ok
+test gpu::tests::human_camera_crosses_and_sees_the_entry_again_from_the_exit ... ok
+test gpu::tests::paired_exit_changes_the_view_and_respects_exit_orientation ... ok
+test gpu::tests::rift_bends_background_outside_aperture_without_moving_foreground_or_distant_pixels ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 15.08s
+
+exit=0

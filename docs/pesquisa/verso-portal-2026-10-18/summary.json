@@ -1,0 +1,23 @@
+{
+  "version": "0.7.2",
+  "regular_tests_passed": 72,
+  "gpu_tests_passed": 5,
+  "regression_failed_before": true,
+  "regression_passed_after": true,
+  "build_release_passed": true,
+  "adapter": {
+    "name": "llvmpipe (LLVM 22.1.8, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu",
+    "driver_info": "Mesa 26.1.4 (LLVM 22.1.8)"
+  },
+  "frame_repeat_matches": true,
+  "window_retested_after_fix": false,
+  "physical_device_tested": false,
+  "changed_sources": [
+    "crates/portal-desktop/src/gpu.rs",
+    "crates/portal-desktop/src/rift.wgsl"
+  ],
+  "two_sided_portals_preserved": true,
+  "back_face_preference_pending": true
+}

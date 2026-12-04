@@ -1,0 +1,5 @@
+   Compiling portal-core v0.2.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+   Compiling portal-render v0.2.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+   Compiling portal-desktop v0.2.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+   Compiling portal-cli v0.2.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+    Finished `release` profile [optimized] target(s) in 47.90s

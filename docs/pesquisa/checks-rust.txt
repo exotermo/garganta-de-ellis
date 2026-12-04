@@ -1,0 +1,85 @@
+    Checking portal-core v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+    Checking portal-render v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+    Checking portal-desktop v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Checking portal-cli v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.09s
+   Compiling portal-core v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+   Compiling portal-render v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+   Compiling portal-cli v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+   Compiling portal-desktop v0.1.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.86s
+     Running unittests src/main.rs (target/debug/deps/portal_sim-00a0bc5ccbce12d2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/workflow.rs (target/debug/deps/workflow-bddf6640e17252e2)
+
+running 1 test
+test cli_exports_replays_detects_tampering_and_preserves_existing_run ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running unittests src/lib.rs (target/debug/deps/portal_core-eedfe109bcf71544)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (target/debug/deps/engine-2e37f4e5c73f4dd1)
+
+running 17 tests
+test clock_preserves_backlog_without_enlarging_ticks ... ok
+test cancellation_busy_commands_and_invalid_destinations_are_explicit ... ok
+test drag_uses_wind_relative_velocity_and_dissipates_energy ... ok
+test cancellation_during_opening_preserves_aperture_and_does_not_refund_dose ... ok
+test first_order_covariance_and_impact_prediction_match_independent_references ... ok
+test physical_helpers_match_reference_values_and_validate_inputs ... ok
+test free_fall_and_horizontal_launch_match_analytic_solution ... ok
+test physics_ticks_are_independent_of_presentation_rate ... ok
+test misses_and_unstable_numeric_parameters_do_not_open_portals ... ok
+test rk4_drag_converges_and_collision_is_refined ... ok
+test replay_matches_and_destination_is_recorded ... ok
+test surface_too_small_and_energy_depletion_have_distinct_reasons ... ok
+test ninth_shot_is_refused_without_consuming_resources ... ok
+test default_file_roundtrips_and_rejects_unknown_or_inconsistent_parameters ... ok
+test ellis_radial_transmitted_reflected_and_null_constraint ... ok
+test ellis_reference_converges_with_step_and_distant_cutoff_away_from_critical_ray ... ok
+test full_cycle_obeys_energy_volume_timing_and_event_order ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-70fd0bc6a6c7cd8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/portal_render-f23b7a40acb6a3bf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/render.rs (target/debug/deps/render-560a9a451c0dfc9b)
+
+running 3 tests
+test png_roundtrip_preserves_frame_dimensions_orientation_and_pixels ... ok
+test stable_hud_differs_from_idle_and_remains_fully_opaque ... ok
+test optical_map_classifies_both_skies_and_preserves_finite_directions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests portal_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests portal_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

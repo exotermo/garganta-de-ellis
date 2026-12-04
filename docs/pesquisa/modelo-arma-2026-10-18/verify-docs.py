@@ -1,0 +1,151 @@
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import xml.etree.ElementTree as ET
+import math, re, json
+
+root=Path.cwd(); base=root/'docs'; ns='http://www.w3.org/1998/Math/MathML'; html='http://www.w3.org/1999/xhtml'
+errors=[]; links=0
+mds=[root/'README.md',*sorted(base.rglob('*.md')),*sorted((root/'calibration').rglob('*.md'))]
+for p in mds:
+    for line in p.read_text().splitlines():
+        if line.rstrip()!=line:errors.append(f'{p.relative_to(root)}: trailing whitespace')
+    for target in re.findall(r'\[[^\]]*\]\(([^\s)]+)\)',p.read_text()):
+        parts=urlsplit(target.strip('<>'))
+        if parts.scheme or parts.netloc:continue
+        links+=1;dest=(p.parent/unquote(parts.path)).resolve() if parts.path else p
+        if not dest.exists():errors.append(f'{p.relative_to(root)}: missing {target}')
+        if dest.suffix=='.xhtml' and parts.fragment and dest.exists():
+            if not any(e.get('id')==parts.fragment for e in ET.parse(dest).iter()):errors.append(f'{p}: missing anchor {target}')
+folders=sorted(p for p in (base/'matematica').iterdir() if p.is_dir());assert len(folders)==49
+allowed={'math','semantics','annotation','mtable','mtr','mtd','mrow','mi','mn','mo','mfrac','msup','msub','msqrt','mroot','mover'}
+arity={'mfrac':2,'msup':2,'msub':2,'mroot':2,'mover':2};rows=0
+def signature(e):return e.tag,tuple(sorted(e.attrib.items())),(e.text or '').strip(),tuple(signature(c) for c in e)
+viewer=ET.parse(base/'matematica/index.xhtml');sections={e.get('id'):e for e in viewer.iter('{'+html+'}section')};assert len(sections)==49
+for folder in folders:
+    path=folder/'equacoes.mml';node=ET.parse(path).getroot()
+    assert node.tag=='{'+ns+'}math' and node.get('alttext')
+    assert (folder/'README.md').is_file()
+    assert any(e.tag=='{'+ns+'}annotation' for e in node.iter())
+    for e in node.iter():
+        assert e.tag.startswith('{'+ns+'}');tag=e.tag.removeprefix('{'+ns+'}')
+        assert tag in allowed,(path,tag)
+        if tag in arity:assert len(e)==arity[tag],(path,tag)
+        if tag in {'mi','mn','mo','annotation'}:assert len(e)==0 and e.text
+        if tag=='mtr':rows+=1;assert all(c.tag=='{'+ns+'}mtd' for c in e)
+    embedded=list(sections[folder.name].iter('{'+ns+'}math'))
+    assert len(embedded)==1 and signature(embedded[0])==signature(node),folder
+for e in viewer.iter():
+    target=e.get('href')
+    if not target:continue
+    parts=urlsplit(target)
+    if parts.scheme or parts.netloc:continue
+    links+=1;dest=(base/'matematica'/unquote(parts.path)).resolve() if parts.path else base/'matematica/index.xhtml'
+    if not dest.exists():errors.append(f'XHTML: missing {target}')
+    if parts.fragment and dest.exists() and not any(e.get('id')==parts.fragment for e in ET.parse(dest).iter()):errors.append(f'XHTML: missing anchor {target}')
+checks={}
+def check(name,value,expected):
+    checks[name]={'value':value,'expected':expected,'passed':math.isclose(value,expected,rel_tol=1e-9,abs_tol=1e-12)}
+    if not checks[name]['passed']:errors.append(name)
+check('standardized_residual',(1.003-1)/.002,1.5)
+check('least_squares_cost',.5*1.5**2,1.125)
+check('huber_cost',1.5*(3-.75),3.375)
+check('huber_weight',1.5/3,.5)
+check('lm_scalar_step',-8/16.016,-.4995004995004995)
+check('normalized_speed',45/199,.22613065326633167)
+volumes=[17.97,18.01,18.02,18];mean=sum(volumes)/len(volumes)
+check('fit_volume_mean_ml',mean,18)
+check('fit_volume_std_ml',math.sqrt(sum((v-mean)**2 for v in volumes)/(len(volumes)-1)),.021602468994692866)
+check('validation_volume_rmse_ml',math.sqrt(sum((v-mean)**2 for v in [17.98,18.02])/2),.02)
+check('position_rmse_m',math.sqrt((.005**2+.012**2)/2),.00919238815542512)
+check('mean_error_m',(.005+.012)/2,.0085)
+check('jacobian_condition',math.sqrt(4/1),2)
+check('saturation_20C_pa',611.2*math.exp(17.62*20/(243.12+20)),2332.5960220978072)
+check('dry_air_density_0C',101325/(287.05*273.15),1.2922836699440552)
+e=.5*611.2*math.exp(17.62*20/(243.12+20))
+check('moist_air_density_20C',(101325-e)/(287.05*293.15)+e/(461.5*293.15),1.1988791600899473)
+check('gust_quarter_period_m_s',8*math.sin(2*math.pi*.5/2),8)
+check('gust_three_quarter_period_m_s',8*math.sin(2*math.pi*1.5/2),-8)
+check('steps_per_2s_gust',2/(1/240),480)
+check('conservative_wind_limit_m_s',8+12,20)
+check('device_particle_volume_m3',15e-6/256,5.859375e-8)
+check('demo_nominal_volume_m3',512*.018**3,.002985984)
+check('particle_collision_radius_m',.018*.48,.00864)
+check('symmetric_center_displacement_m',.3/480,.000625)
+check('dielectric_fresnel_normal',((1.333-1)/(1.333+1))**2,.020373187841971414)
+check('beer_lambert_1m',math.exp(-2),.1353352832366127)
+check('sphere_front_depth_m',2-.02,1.98)
+h=.03;steps=2000;dr=h/steps
+integral=0.0
+for k in range(steps+1):
+ r=k*dr;kernel=315/(64*math.pi*h**9)*(h*h-r*r)**3
+ weight=1 if k in [0,steps] else (4 if k%2 else 2)
+ integral+=weight*4*math.pi*r*r*kernel
+check('poly6_radial_normalization',integral*dr/3,1.0)
+check('gpu_front_depth_m',4-.01,3.99)
+check('gpu_half_depth_spacing_m',2**(2-10),.00390625)
+check('portal_linear_scale_quarter_aperture',math.sqrt(.25),.5)
+check('impact_pulse_radius_0_2s_m',2.8*.2,.56)
+check('impact_pulse_decay_0_2s',math.exp(-9*.2),.16529888822158653)
+check('charge_phase_speed_half',2+9*.5,6.5)
+check('charge_emission_half',.08+3*.5,1.58)
+check('bloom_red',4*(4-1)/4,3)
+check('bloom_green',2*(4-1)/4,1.5)
+check('bloom_blue',.5*(4-1)/4,.375)
+check('gpu_tone_linear',3/(1+3),.75)
+check('gpu_texture_bytes_960x640',76*960*640,46694400)
+check('gpu_texture_MiB_960x640',76*960*640/(1024**2),44.53125)
+check('gpu_uniform_bytes',89*16,1424)
+check('gpu_instance_bytes_384',32*384,12288)
+check('rift_reference_potential',.1*math.log(5)*(.75**3),.06789816193081362)
+check('rift_reference_gradient',.2*(.75**3/1.25-3*.75**2*math.log(5)/4),-.0682963238616272)
+check('rift_slit_midpoint',.08+(1-.08)*(.5**2)*(3-2*.5),.54)
+check('rift_slit_midpoint_aperture',.04+.81*.5,.445)
+check('rift_uniform_vectors',19+64,83)
+check('WGS84_polar_radius_m',6378137*(1-1/298.257223563),6356752.314245179)
+check('WGS84_antipodal_chord_m',2*6378137,12756274)
+check('field_gross_MJ',1/.8,1.25)
+check('field_loss_MJ',1/.8-1,.25)
+check('field_specific_J_kg',1e6/.018,55555555.55555556)
+check('field_visual_gain',1e6/.018/1e8,.5555555555555556)
+check('phase_energy_sum_J',.5*1e6+(1-.5)*1e6,1e6)
+check('phase_balanced_error',abs(2*.5-1),0)
+check('gpu_uniform_vectors_v060',23+64,87)
+check('human_aperture_clearance',(.222/.7)**2+((abs(.875-1.24939212427)+.877)/1.4)**2,.8995501268800935)
+check('human_small_portal_rejected',(.222/.45)**2+((abs(.875-1.24939212427)+.877)/.95)**2,1.9785381641323294)
+check('human_acceleration_tick_m_s',10/240,.041666666666666664)
+check('human_walk_step_m',3/240,.0125)
+check('human_kinetic_J',.5*75*1.5**2,84.375)
+check('human_crossing_fraction',.1/(.1-(-.1)),.5)
+check('human_mapped_foot_z_m',20+(4.01-4)+.002,20.012)
+check('gpu_uniform_vectors_v070',25+64,89)
+import math as _m
+_Tc,_pc,_R=304.1282,7.3773e6,188.924
+def _psat(T):
+    t=1-T/_Tc;return _pc*_m.exp(_Tc/T*(-7.0602087*t+1.9391218*t**1.5-1.6463597*t**2-3.2995634*t**4))
+check('co2_psat_20C_Pa',_psat(293.15),5729194.424293769)
+check('co2_psat_0C_Pa',_psat(273.15),3485028.3474107985)
+check('co2_liquid_threshold_g',_psat(293.15)*16e-6/(_R*293.15)*1e3,1.6551467767245882)
+check('co2_muzzle_speed_m_s',.95*_m.sqrt(2e6/1200),38.78358759406699)
+check('co2_kinetic_J',.5*.018*(.95*_m.sqrt(2e6/1200))**2,13.5375)
+check('co2_gas_per_shot_kg',1101325*17e-6/(_R*293.15),.000338055019289595)
+check('co2_recoil_N_s',.018*.95*_m.sqrt(2e6/1200),.6981045766932057)
+check('co2_equalized_0_5g_Pa',.5e-3*_R*293.15/33e-6,839137.4333333332)
+check('spring_energy_J',.5*9000*.08**2,28.8)
+check('spring_speed_m_s',_m.sqrt(2*.5*28.8/.018),40)
+check('handheld_initial_elevation_rad',_m.atan(.5*9.80665*(4/40)**2/4),.012257698551902946)
+check('handheld_bearing_deg',_m.degrees(_m.atan2(12,12)),45)
+check('handheld_body_center_window_m',1.4*_m.sqrt(1-(.222/.7)**2)-.877,.45072888798880917)
+# 0.8.1: boxy device model, top screen mapping and the default grip.
+_f=1/_m.tan(_m.radians(30));_D=2*.36/(_f*640*1*.8)
+check('screen_pixel_footprint_m',_D,.000811898816047911)
+check('screen_texels_per_pixel',_D*300/.074,3.2914816866807204)
+check('screen_mip_level',_m.log2(_D*300/.074),1.7187371708360273)
+check('screen_onscreen_px',.074/_D,91.14436249606894)
+check('screen_axes_orthogonal',.85*.53-.53*.85,0)
+check('grip_muzzle_y_m',1.62-.14,1.48)
+check('gpu_uniform_vectors_v081',26+64,90)
+summary={'markdown_files':len(mds),'calculation_folders':len(folders),'mathml_files':len(folders),'equation_rows_including_cases':rows,'local_links_checked':links,'arithmetic_examples':len(checks),'errors':errors}
+result={'summary':summary,'arithmetic':checks}
+Path('docs/pesquisa/modelo-arma-2026-10-18/docs-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(summary,ensure_ascii=False,indent=2))
+if errors:raise SystemExit(1)

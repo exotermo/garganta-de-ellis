@@ -1,0 +1,21 @@
+[package]
+name = "portal-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description.workspace = true
+
+[dependencies]
+portal-core.workspace = true
+portal-render.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+wgpu.workspace = true
+winit.workspace = true
+pollster.workspace = true
+
+[lints]
+workspace = true

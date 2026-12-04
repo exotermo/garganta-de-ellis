@@ -1,0 +1,2 @@
+   Compiling portal-desktop v0.4.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `release` profile [optimized] target(s) in 31.31s

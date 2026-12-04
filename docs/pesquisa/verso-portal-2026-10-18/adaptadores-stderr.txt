@@ -1,0 +1,2 @@
+    Finished `release` profile [optimized] target(s) in 0.16s
+     Running `target/release/portal-desktop --list-adapters --backend vulkan`

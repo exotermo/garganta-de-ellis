@@ -1,0 +1,58 @@
+# Publishes a GitHub Release for each signed tag vX.Y.Z pushed from main (Git Flow).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install toolchain from rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release
+      - name: Tag must match the workspace version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != v$version"; exit 1; }
+      - name: Checks
+        run: bash scripts/check.sh
+      - name: Build release binaries
+        run: bash scripts/cargo.sh build --release --locked -p portal-desktop -p portal-cli
+      - name: Package Linux x86_64
+        run: |
+          name=garganta-de-ellis-$GITHUB_REF_NAME-linux-x86_64
+          mkdir -p "$name"
+          cp target/release/portal-desktop target/release/portal-sim "$name"/
+          cp -r config scenarios README.md CHANGELOG.md LICENSE-MIT LICENSE-APACHE "$name"/
+          tar czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+      - name: Release notes from CHANGELOG
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v v="$version" '
+            $0 ~ "^## \\[" v "\\]" {on=1; next}
+            on && /^## \[/ {exit}
+            on {print}
+          ' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "garganta-de-ellis $GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            garganta-de-ellis-*-linux-x86_64.tar.gz garganta-de-ellis-*-linux-x86_64.tar.gz.sha256

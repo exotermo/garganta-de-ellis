@@ -1,0 +1,333 @@
+{
+  "summary": {
+    "markdown_files": 87,
+    "calculation_folders": 46,
+    "mathml_files": 46,
+    "equation_rows_including_cases": 300,
+    "local_links_checked": 968,
+    "arithmetic_examples": 64,
+    "errors": []
+  },
+  "arithmetic": {
+    "standardized_residual": {
+      "value": 1.4999999999999458,
+      "expected": 1.5,
+      "passed": true
+    },
+    "least_squares_cost": {
+      "value": 1.125,
+      "expected": 1.125,
+      "passed": true
+    },
+    "huber_cost": {
+      "value": 3.375,
+      "expected": 3.375,
+      "passed": true
+    },
+    "huber_weight": {
+      "value": 0.5,
+      "expected": 0.5,
+      "passed": true
+    },
+    "lm_scalar_step": {
+      "value": -0.4995004995004996,
+      "expected": -0.4995004995004995,
+      "passed": true
+    },
+    "normalized_speed": {
+      "value": 0.22613065326633167,
+      "expected": 0.22613065326633167,
+      "passed": true
+    },
+    "fit_volume_mean_ml": {
+      "value": 18.0,
+      "expected": 18,
+      "passed": true
+    },
+    "fit_volume_std_ml": {
+      "value": 0.021602468994693504,
+      "expected": 0.021602468994692866,
+      "passed": true
+    },
+    "validation_volume_rmse_ml": {
+      "value": 0.019999999999999574,
+      "expected": 0.02,
+      "passed": true
+    },
+    "position_rmse_m": {
+      "value": 0.009192388155425118,
+      "expected": 0.00919238815542512,
+      "passed": true
+    },
+    "mean_error_m": {
+      "value": 0.0085,
+      "expected": 0.0085,
+      "passed": true
+    },
+    "jacobian_condition": {
+      "value": 2.0,
+      "expected": 2,
+      "passed": true
+    },
+    "saturation_20C_pa": {
+      "value": 2332.5960220978072,
+      "expected": 2332.5960220978072,
+      "passed": true
+    },
+    "dry_air_density_0C": {
+      "value": 1.2922836699440552,
+      "expected": 1.2922836699440552,
+      "passed": true
+    },
+    "moist_air_density_20C": {
+      "value": 1.1988791600899473,
+      "expected": 1.1988791600899473,
+      "passed": true
+    },
+    "gust_quarter_period_m_s": {
+      "value": 8.0,
+      "expected": 8,
+      "passed": true
+    },
+    "gust_three_quarter_period_m_s": {
+      "value": -8.0,
+      "expected": -8,
+      "passed": true
+    },
+    "steps_per_2s_gust": {
+      "value": 480.0,
+      "expected": 480,
+      "passed": true
+    },
+    "conservative_wind_limit_m_s": {
+      "value": 20,
+      "expected": 20,
+      "passed": true
+    },
+    "device_particle_volume_m3": {
+      "value": 5.859375e-08,
+      "expected": 5.859375e-08,
+      "passed": true
+    },
+    "demo_nominal_volume_m3": {
+      "value": 0.0029859839999999993,
+      "expected": 0.002985984,
+      "passed": true
+    },
+    "particle_collision_radius_m": {
+      "value": 0.008639999999999998,
+      "expected": 0.00864,
+      "passed": true
+    },
+    "symmetric_center_displacement_m": {
+      "value": 0.000625,
+      "expected": 0.000625,
+      "passed": true
+    },
+    "dielectric_fresnel_normal": {
+      "value": 0.020373187841971414,
+      "expected": 0.020373187841971414,
+      "passed": true
+    },
+    "beer_lambert_1m": {
+      "value": 0.1353352832366127,
+      "expected": 0.1353352832366127,
+      "passed": true
+    },
+    "sphere_front_depth_m": {
+      "value": 1.98,
+      "expected": 1.98,
+      "passed": true
+    },
+    "poly6_radial_normalization": {
+      "value": 0.9999999999996715,
+      "expected": 1.0,
+      "passed": true
+    },
+    "gpu_front_depth_m": {
+      "value": 3.99,
+      "expected": 3.99,
+      "passed": true
+    },
+    "gpu_half_depth_spacing_m": {
+      "value": 0.00390625,
+      "expected": 0.00390625,
+      "passed": true
+    },
+    "portal_linear_scale_quarter_aperture": {
+      "value": 0.5,
+      "expected": 0.5,
+      "passed": true
+    },
+    "impact_pulse_radius_0_2s_m": {
+      "value": 0.5599999999999999,
+      "expected": 0.56,
+      "passed": true
+    },
+    "impact_pulse_decay_0_2s": {
+      "value": 0.16529888822158653,
+      "expected": 0.16529888822158653,
+      "passed": true
+    },
+    "charge_phase_speed_half": {
+      "value": 6.5,
+      "expected": 6.5,
+      "passed": true
+    },
+    "charge_emission_half": {
+      "value": 1.58,
+      "expected": 1.58,
+      "passed": true
+    },
+    "bloom_red": {
+      "value": 3.0,
+      "expected": 3,
+      "passed": true
+    },
+    "bloom_green": {
+      "value": 1.5,
+      "expected": 1.5,
+      "passed": true
+    },
+    "bloom_blue": {
+      "value": 0.375,
+      "expected": 0.375,
+      "passed": true
+    },
+    "gpu_tone_linear": {
+      "value": 0.75,
+      "expected": 0.75,
+      "passed": true
+    },
+    "gpu_texture_bytes_960x640": {
+      "value": 46694400,
+      "expected": 46694400,
+      "passed": true
+    },
+    "gpu_texture_MiB_960x640": {
+      "value": 44.53125,
+      "expected": 44.53125,
+      "passed": true
+    },
+    "gpu_uniform_bytes": {
+      "value": 1424,
+      "expected": 1424,
+      "passed": true
+    },
+    "gpu_instance_bytes_384": {
+      "value": 12288,
+      "expected": 12288,
+      "passed": true
+    },
+    "rift_reference_potential": {
+      "value": 0.06789816193081362,
+      "expected": 0.06789816193081362,
+      "passed": true
+    },
+    "rift_reference_gradient": {
+      "value": -0.0682963238616272,
+      "expected": -0.0682963238616272,
+      "passed": true
+    },
+    "rift_slit_midpoint": {
+      "value": 0.54,
+      "expected": 0.54,
+      "passed": true
+    },
+    "rift_slit_midpoint_aperture": {
+      "value": 0.445,
+      "expected": 0.445,
+      "passed": true
+    },
+    "rift_uniform_vectors": {
+      "value": 83,
+      "expected": 83,
+      "passed": true
+    },
+    "WGS84_polar_radius_m": {
+      "value": 6356752.314245179,
+      "expected": 6356752.314245179,
+      "passed": true
+    },
+    "WGS84_antipodal_chord_m": {
+      "value": 12756274,
+      "expected": 12756274,
+      "passed": true
+    },
+    "field_gross_MJ": {
+      "value": 1.25,
+      "expected": 1.25,
+      "passed": true
+    },
+    "field_loss_MJ": {
+      "value": 0.25,
+      "expected": 0.25,
+      "passed": true
+    },
+    "field_specific_J_kg": {
+      "value": 55555555.55555556,
+      "expected": 55555555.55555556,
+      "passed": true
+    },
+    "field_visual_gain": {
+      "value": 0.5555555555555556,
+      "expected": 0.5555555555555556,
+      "passed": true
+    },
+    "phase_energy_sum_J": {
+      "value": 1000000.0,
+      "expected": 1000000.0,
+      "passed": true
+    },
+    "phase_balanced_error": {
+      "value": 0.0,
+      "expected": 0,
+      "passed": true
+    },
+    "gpu_uniform_vectors_v060": {
+      "value": 87,
+      "expected": 87,
+      "passed": true
+    },
+    "human_aperture_clearance": {
+      "value": 0.8995501268800935,
+      "expected": 0.8995501268800935,
+      "passed": true
+    },
+    "human_small_portal_rejected": {
+      "value": 1.9785381641323294,
+      "expected": 1.9785381641323294,
+      "passed": true
+    },
+    "human_acceleration_tick_m_s": {
+      "value": 0.041666666666666664,
+      "expected": 0.041666666666666664,
+      "passed": true
+    },
+    "human_walk_step_m": {
+      "value": 0.0125,
+      "expected": 0.0125,
+      "passed": true
+    },
+    "human_kinetic_J": {
+      "value": 84.375,
+      "expected": 84.375,
+      "passed": true
+    },
+    "human_crossing_fraction": {
+      "value": 0.5,
+      "expected": 0.5,
+      "passed": true
+    },
+    "human_mapped_foot_z_m": {
+      "value": 20.011999999999997,
+      "expected": 20.012,
+      "passed": true
+    },
+    "gpu_uniform_vectors_v070": {
+      "value": 89,
+      "expected": 89,
+      "passed": true
+    }
+  }
+}

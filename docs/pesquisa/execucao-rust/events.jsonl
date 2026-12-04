@@ -1,0 +1,13 @@
+{"tick":1,"sequence":1,"time_s":0.0,"kind":{"type":"destination_selected","index":0}}
+{"tick":1,"sequence":2,"time_s":0.0,"kind":{"type":"state_changed","from":"IDLE","to":"CHARGING"}}
+{"tick":480,"sequence":3,"time_s":1.999999999999996,"kind":{"type":"state_changed","from":"CHARGING","to":"FIRING"}}
+{"tick":481,"sequence":4,"time_s":2.0,"kind":{"type":"shot_fired","mass_kg":0.018,"volume_ml":15.0}}
+{"tick":481,"sequence":5,"time_s":2.0,"kind":{"type":"state_changed","from":"FIRING","to":"IN_FLIGHT"}}
+{"tick":505,"sequence":6,"time_s":2.102389497527232,"kind":{"type":"impact","position":{"x":0.0,"y":1.2493921242709962,"z":4.000000000524932},"flight_s":0.10238949752723173}}
+{"tick":505,"sequence":7,"time_s":2.102389497527232,"kind":{"type":"state_changed","from":"IN_FLIGHT","to":"OPENING"}}
+{"tick":865,"sequence":8,"time_s":3.602389497527232,"kind":{"type":"state_changed","from":"OPENING","to":"STABLE"}}
+{"tick":865,"sequence":9,"time_s":3.602389497527232,"kind":{"type":"portal_opened","destination":0}}
+{"tick":15265,"sequence":10,"time_s":63.602389497527234,"kind":{"type":"portal_closing","reason":"duration_elapsed"}}
+{"tick":15265,"sequence":11,"time_s":63.602389497527234,"kind":{"type":"state_changed","from":"STABLE","to":"COLLAPSING"}}
+{"tick":15745,"sequence":12,"time_s":65.60238949752724,"kind":{"type":"portal_closed","reason":"duration_elapsed"}}
+{"tick":15745,"sequence":13,"time_s":65.60238949752724,"kind":{"type":"state_changed","from":"COLLAPSING","to":"IDLE"}}

@@ -1,0 +1,22 @@
+# Visual quality profile; defaults are filled independently, as in the adverse profiles.
+[render]
+width = 640
+height = 480
+fps = 30
+[render.liquid]
+view = "surface"
+enabled = true
+max_particles = 1024
+particles_per_shot = 384
+solver_iterations = 4
+smoothing_passes = 3
+index_of_refraction = 1.333
+absorption_m_inv = { x = 150.0, y = 8.0, z = 60.0 } # Colored inspection material; unmeasured.
+roughness = 0.13
+camera_position_m = { x = 0.08, y = 1.31, z = 3.84 }
+camera_target_m = { x = 0.0, y = 1.245, z = 4.0 }
+
+[device] # Charged inspection scenario: launch immediately for slow-motion viewing.
+initial_energy_j = 1e7
+[firing]
+enabled = true

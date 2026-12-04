@@ -1,0 +1,47 @@
+{
+  "version": "0.5.0",
+  "regular_tests_passed": 48,
+  "explicit_graphics_tests_passed": 2,
+  "frames": 45,
+  "all_repeat_frames_match": true,
+  "adapter": {
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)"
+  },
+  "window_tested": false,
+  "appliance_tested": false,
+  "documentation": {
+    "markdown_files": 73,
+    "calculation_folders": 40,
+    "mathml_files": 40,
+    "equation_rows_including_cases": 234,
+    "local_links_checked": 818,
+    "arithmetic_examples": 47,
+    "errors": []
+  },
+  "artifacts": [
+    {
+      "path": "docs/imagens/fenda-gpu.gif",
+      "bytes": 3775529,
+      "sha256": "1897912a9a5a1a0df3f0291282863ceac0b0018515f12bf30bfef3ef4d9ecd35"
+    },
+    {
+      "path": "docs/imagens/fenda-abertura.png",
+      "bytes": 457642,
+      "sha256": "150403f1fc899c18960773b949e0ae549a0bdea75f6c3210e189df57b1467022"
+    },
+    {
+      "path": "docs/imagens/fenda-estavel.png",
+      "bytes": 496874,
+      "sha256": "d14c420490288bca24d52c1df835967c49c0d45f2b1c7f66f83d62106327005d"
+    },
+    {
+      "path": "docs/imagens/fenda-sem-campo.png",
+      "bytes": 467130,
+      "sha256": "6f0b93cc4490eed3507bea24b654a76015b4cbd53e95afbed3ba7c3846c9a3ea"
+    }
+  ]
+}

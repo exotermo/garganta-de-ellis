@@ -1,0 +1,9 @@
+# Synthetic: visibility shorter than the virtual target distance.
+[environment]
+air_density_model = "moist_ideal_gas"
+temperature_c = 10.0
+relative_humidity = 1.0
+weather = "fog"
+visibility_m = 2.0
+[firing]
+enabled = true

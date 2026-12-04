@@ -1,0 +1,12 @@
+{
+  "elapsed_s": 0.008950364,
+  "median_tick_us": 0.035,
+  "p95_tick_us": 0.04,
+  "p99_tick_us": 0.049999999999999996,
+  "profile": "release",
+  "reservoir_resets": 0,
+  "sample_count": 100000,
+  "scope": "core on current machine; no optics, GPU, Atom or thermal qualification",
+  "ticks": 100000,
+  "ticks_per_second": 11172729.958245274
+}

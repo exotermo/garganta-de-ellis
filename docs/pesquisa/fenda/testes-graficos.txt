@@ -1,0 +1,10 @@
+   Compiling portal-desktop v0.5.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.67s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-7c7b92a4011e83ae)
+
+running 2 tests
+test gpu::tests::gpu_render_graph_handles_growth_charge_occlusion_pause_and_bgra_readback ... ok
+test gpu::tests::rift_bends_background_outside_aperture_without_moving_foreground_or_distant_pixels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.23s
+

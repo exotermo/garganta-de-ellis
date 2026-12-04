@@ -1,0 +1,176 @@
+    Checking portal-core v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+    Checking portal-render v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+    Checking portal-cli v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+    Checking portal-desktop v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.45s
+   Compiling portal-core v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-core)
+   Compiling portal-render v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+   Compiling portal-cli v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+   Compiling portal-desktop v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.39s
+     Running unittests src/main.rs (target/debug/deps/portal_sim-5e2933990c64547b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adverse.rs (target/debug/deps/adverse-2a09b94033471a3d)
+
+running 1 test
+test adverse_profiles_report_conditions_block_without_consumption_and_replay_gusts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.96s
+
+     Running tests/calibration.rs (target/debug/deps/calibration-7fdcd88cce3cb1a4)
+
+running 1 test
+test calibration_exports_reproduces_preserves_and_reports_rejection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/fluid.rs (target/debug/deps/fluid-b15276e6376ec70d)
+
+running 1 test
+test fluid_demo_exports_dynamic_surface_particles_and_preserves_existing_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/network.rs (target/debug/deps/network-374282898df329ef)
+
+running 1 test
+test plan_reports_coordinates_energy_and_unconfirmed_destination_without_consumption ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/workflow.rs (target/debug/deps/workflow-6f5d80b72ea8acb2)
+
+running 1 test
+test cli_exports_replays_detects_tampering_and_preserves_existing_run ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.20s
+
+     Running unittests src/lib.rs (target/debug/deps/portal_core-b6df5488e2dfc6ef)
+
+running 7 tests
+test calibration::tests::speed_only_agrees_with_independent_analytic_free_fall ... ok
+test calibration::tests::recovers_synthetic_parameters_volume_and_preserves_config ... ok
+test calibration::tests::rejects_invalid_and_leaking_dataset_contracts ... ok
+test calibration::tests::huber_limits_fit_outlier_effect_on_held_out_trajectories ... ok
+test calibration::tests::held_out_observations_and_volumes_never_change_fitted_parameters ... ok
+test calibration::tests::rejects_rank_deficiency_and_parameter_bounds ... ok
+test calibration::tests::adjusted_volume_requires_independent_validation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/adverse.rs (target/debug/deps/adverse-1ac00c5e500b03c7)
+
+running 7 tests
+test nearest_solid_range_respects_finite_wall_boxes_ground_and_absence ... ok
+test atmosphere_has_reference_value_and_pressure_temperature_humidity_response ... ok
+test thin_solid_blocks_a_fast_projectile_even_when_policy_is_disabled ... ok
+test charging_rechecks_changed_gust_phase_before_consuming_a_dose ... ok
+test validates_inputs_and_requires_launch_timestamps_for_gust_calibration ... ok
+test environmental_and_range_blocks_preserve_fluid_energy_and_state ... ok
+test gusts_sample_rk_stages_converge_and_keep_launch_time_in_prediction_and_simulation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/engine.rs (target/debug/deps/engine-064d599d7462fe7b)
+
+running 17 tests
+test clock_preserves_backlog_without_enlarging_ticks ... ok
+test drag_uses_wind_relative_velocity_and_dissipates_energy ... ok
+test cancellation_busy_commands_and_invalid_destinations_are_explicit ... ok
+test cancellation_during_opening_preserves_aperture_and_does_not_refund_dose ... ok
+test first_order_covariance_and_impact_prediction_match_independent_references ... ok
+test free_fall_and_horizontal_launch_match_analytic_solution ... ok
+test physical_helpers_match_reference_values_and_validate_inputs ... ok
+test misses_and_unstable_numeric_parameters_do_not_open_portals ... ok
+test physics_ticks_are_independent_of_presentation_rate ... ok
+test replay_matches_and_destination_is_recorded ... ok
+test rk4_drag_converges_and_collision_is_refined ... ok
+test ellis_radial_transmitted_reflected_and_null_constraint ... ok
+test surface_too_small_and_energy_depletion_have_distinct_reasons ... ok
+test ninth_shot_is_refused_without_consuming_resources ... ok
+test ellis_reference_converges_with_step_and_distant_cutoff_away_from_critical_ray ... ok
+test default_file_roundtrips_and_rejects_unknown_or_inconsistent_parameters ... ok
+test full_cycle_obeys_energy_volume_timing_and_event_order ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/network.rs (target/debug/deps/network-28596bb27a520e2c)
+
+running 6 tests
+test wgs84_and_local_frame_match_known_axes_and_chord ... ok
+test budget_counts_both_phases_losses_and_full_hold_without_cancellation ... ok
+test paired_transform_is_reversible_preserves_lengths_and_handedness ... ok
+test pair_lifecycle_charges_selected_budget_and_releases_field_on_close ... ok
+test invalid_catalog_coordinates_and_phase_settings_are_rejected ... ok
+test rejected_plan_consumes_neither_dose_nor_storage ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rift.rs (target/debug/deps/rift-e200713b399f1997)
+
+running 1 test
+test rift_settings_default_and_validation_are_independent_of_physics ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-1553ea5b5f5f72fa)
+
+running 3 tests
+test gpu::tests::gpu_render_graph_handles_growth_charge_occlusion_pause_and_bgra_readback ... ignored, requires a Vulkan fallback adapter; run explicitly with --ignored
+test gpu::tests::paired_exit_changes_the_view_and_respects_exit_orientation ... ignored, requires a Vulkan fallback adapter; run explicitly with --ignored
+test gpu::tests::rift_bends_background_outside_aperture_without_moving_foreground_or_distant_pixels ... ignored, requires a Vulkan fallback adapter; run explicitly with --ignored
+
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/deps/portal_render-d23d89cc738ffb8d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/liquid.rs (target/debug/deps/liquid-cb1f2f816ea7ee56)
+
+running 5 tests
+test particles_collide_with_thin_solid_and_ground ... ok
+test surface_obeys_solid_depth_and_dielectric_material_limits ... ok
+test density_projection_reduces_compression_and_preserves_particles ... ok
+test symmetric_internal_forces_preserve_translation_and_bounded_lifecycle ... ok
+test tick_driven_liquid_is_independent_of_render_schedule_and_reset_clears_it ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
+     Running tests/render.rs (target/debug/deps/render-efb9427d4acfb045)
+
+running 4 tests
+test gpu_overlay_is_transparent_over_scene_and_does_not_advance_effects ... ok
+test png_roundtrip_preserves_frame_dimensions_orientation_and_pixels ... ok
+test optical_map_classifies_both_skies_and_preserves_finite_directions ... ok
+test stable_hud_differs_from_idle_and_remains_fully_opaque ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/rift.rs (target/debug/deps/rift-038b607021a0f881)
+
+running 3 tests
+test lens_has_compact_support_finite_center_and_identity_limits ... ok
+test compact_potential_gradient_matches_independent_finite_differences ... ok
+test animated_field_is_bounded_and_slit_opens_continuously ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests portal_core
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests portal_render
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

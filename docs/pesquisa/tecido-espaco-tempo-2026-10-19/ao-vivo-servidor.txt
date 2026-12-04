@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-e7acc06108977dbe)
+
+running 1 test
+test spacetime_web::live_browser_tmp::serve_live_states_for_browser has been running for over 60 seconds
+test spacetime_web::live_browser_tmp::serve_live_states_for_browser ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 60.02s
+

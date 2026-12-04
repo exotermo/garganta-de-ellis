@@ -1,0 +1,1 @@
+portal-desktop: GPU effects require renderable RGBA32Float for precise particle depth; try --backend vulkan, or --cpu-renderer for the reference presenter

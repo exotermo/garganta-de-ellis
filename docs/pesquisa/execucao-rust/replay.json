@@ -1,0 +1,32 @@
+{
+  "comparison": "same schema/engine; absolute 1e-7 plus relative 1e-12 for numeric fields",
+  "events": 13,
+  "final": {
+    "aperture": 0.0,
+    "capacity_j": 300000000.0,
+    "charge_fraction": 0.24999999999981895,
+    "destination": 0,
+    "destination_name": "ALPHA",
+    "energy_j": 2499999.9999981895,
+    "flight_s": 0.10238949752723173,
+    "fluid_ml": 104.99999999999997,
+    "last_impact": {
+      "flight_s": 0.10238949752723173,
+      "position": {
+        "x": 0.0,
+        "y": 1.2493921242709962,
+        "z": 4.000000000524932
+      }
+    },
+    "projectile": null,
+    "remaining_s": 0.0,
+    "shots_fired": 1,
+    "stability_percent": 24.999999999981895,
+    "state": "IDLE",
+    "state_entered_s": 65.60238949752724,
+    "tick": 16800,
+    "time_s": 70.0
+  },
+  "replay_matches": true,
+  "ticks": 16800
+}

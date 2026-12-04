@@ -1,0 +1,55 @@
+{
+  "engine_version": "0.3.0",
+  "origin": "synthetic_visual_fluid_test",
+  "physical_calibration": false,
+  "particles": {
+    "active_particles": 512,
+    "budget_dropped": 0,
+    "emitted": 512,
+    "expired": 0,
+    "max_density_ratio": 1.028487622770808,
+    "neighbor_pairs": 14354,
+    "peak_density_ratio": 1.0812273812665762,
+    "substeps": 480
+  },
+  "step_s": 0.0020833333333333333,
+  "ticks": 480,
+  "nominal_total_volume_m3": 0.0029859839999999993,
+  "frames": 24,
+  "resolution": [
+    640,
+    480
+  ],
+  "fluid_pixels_per_frame": [
+    20410,
+    16590,
+    14180,
+    13263,
+    13511,
+    18093,
+    19349,
+    17440,
+    16206,
+    15999,
+    16052,
+    16410,
+    16468,
+    16567,
+    16760,
+    16985,
+    17269,
+    17615,
+    17879,
+    18124,
+    18365,
+    18494,
+    18624,
+    18706
+  ],
+  "wall_seconds_including_export": 5.548341155,
+  "sha256": {
+    "config/visual/liquid.toml": "ba44c749da334d55726b6f05a5edecd64ad7c1ea782f763780f7094a9c771ea4",
+    "Cargo.lock": "275acb47fadcb0d284bb0d1edb2a56fddaaddca4908a048ee655efbd5795cfb1",
+    "docs/imagens/fluido-pbf.gif": "be1c6540e794b208b7b44d203f13f32f83a895df77922771d5e3c0656a91794f"
+  }
+}

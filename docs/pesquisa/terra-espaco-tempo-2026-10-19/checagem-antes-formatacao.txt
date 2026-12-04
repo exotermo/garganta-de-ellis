@@ -1,0 +1,106 @@
+Diff in /home/xande/projects/portal-sim/crates/portal-core/src/spacetime.rs:373:
+         let v2 = sources[i].velocity_m_s.dot(sources[i].velocity_m_s);
+         sources[i].clock_rate_offset =
+             g * (here.y - c.world.ground_y_m) / c2 + others / c2 - v2 / (2.0 * c2);
+[31m-        sources[i].clock_rate_vs_infinity =
+(B[m[31m-            (earth_total(c, here) + others) / c2 - v2 / (2.0 * c2);
+(B[m[32m+        sources[i].clock_rate_vs_infinity = (earth_total(c, here) + others) / c2 - v2 / (2.0 * c2);
+(B[m     }
+ 
+     let open =
+Diff in /home/xande/projects/portal-sim/crates/portal-core/src/spacetime.rs:500:
+     let profile = (0..=100)
+         .map(|k| {
+             let x = k as f64 * 0.05;
+[31m-            [x, sphere_potential(c.earth.mass_kg, radius, x * radius) / c2]
+(B[m[32m+            [
+(B[m[32m+                x,
+(B[m[32m+                sphere_potential(c.earth.mass_kg, radius, x * radius) / c2,
+(B[m[32m+            ]
+(B[m         })
+         .collect();
+     let markers = vec![
+Diff in /home/xande/projects/portal-sim/crates/portal-core/src/spacetime.rs:507:
+[31m-        ("centro", 0.0, sphere_potential(c.earth.mass_kg, radius, 0.0) / c2),
+(B[m[32m+        (
+(B[m[32m+            "centro",
+(B[m[32m+            0.0,
+(B[m[32m+            sphere_potential(c.earth.mass_kg, radius, 0.0) / c2,
+(B[m[32m+        ),
+(B[m         ("superficie", 1.0, surface),
+         ("ISS", ISS_RADIUS_M / radius, -gm / (c2 * ISS_RADIUS_M)),
+         ("GPS", GPS_RADIUS_M / radius, -gm / (c2 * GPS_RADIUS_M)),
+Diff in /home/xande/projects/portal-sim/crates/portal-core/tests/spacetime.rs:214:
+     use portal_core::math::Vec3;
+     let c = traversal();
+     let (m, r) = (c.earth.mass_kg, c.earth.radius_m);
+[31m-    rel(spacetime::earth_potential(&c, Vec3::ZERO), -G * m / r, 1e-15);
+(B[m[32m+    rel(
+(B[m[32m+        spacetime::earth_potential(&c, Vec3::ZERO),
+(B[m[32m+        -G * m / r,
+(B[m[32m+        1e-15,
+(B[m[32m+    );
+(B[m     // One metre up gains GM/R² per kg, to first order: the gradient the ballistics integrates.
+     let up = spacetime::earth_potential_difference(&c, Vec3::Y, Vec3::ZERO);
+     rel(up, G * m / (r * r), 1e-6);
+Diff in /home/xande/projects/portal-sim/crates/portal-core/tests/spacetime.rs:242:
+     let player = Player::new(&c).unwrap();
+     let v = spacetime::view(&c, &sim.snapshot(), Some(&player));
+     let e = &v.earth;
+[31m-    rel(e.schwarzschild_radius_m, 2.0 * G * c.earth.mass_kg / (C * C), 1e-15);
+(B[m[31m-    rel(e.surface_clock_vs_infinity, e.surface_potential + e.rotation_potential, 1e-15);
+(B[m[32m+    rel(
+(B[m[32m+        e.schwarzschild_radius_m,
+(B[m[32m+        2.0 * G * c.earth.mass_kg / (C * C),
+(B[m[32m+        1e-15,
+(B[m[32m+    );
+(B[m[32m+    rel(
+(B[m[32m+        e.surface_clock_vs_infinity,
+(B[m[32m+        e.surface_potential + e.rotation_potential,
+(B[m[32m+        1e-15,
+(B[m[32m+    );
+(B[m     // Surface clocks lose ~22 ms (60 µs per day) per year against distant ones.
+     assert!(e.surface_clock_us_per_year < -21.0e3 && e.surface_clock_us_per_year > -23.0e3);
+     // The planet's curvature across the floor dwarfs the body's own well.
+Diff in /home/xande/projects/portal-sim/crates/portal-core/tests/spacetime.rs:271:
+     assert!(e.shot_post_newtonian_m < 1e-9 && e.shot_post_newtonian_m > 0.0);
+     assert!(e.light_sag_m < 1e-14);
+     // Profile is continuous at the surface and 1.5× deeper at the centre.
+[31m-    let at_surface = e.profile.iter().find(|p| (p[0] - 1.0).abs() < 1e-12).unwrap();
+(B[m[32m+    let at_surface = e
+(B[m[32m+        .profile
+(B[m[32m+        .iter()
+(B[m[32m+        .find(|p| (p[0] - 1.0).abs() < 1e-12)
+(B[m[32m+        .unwrap();
+(B[m     rel(at_surface[1], e.surface_potential, 1e-12);
+     rel(e.profile[0][1], 1.5 * e.surface_potential, 1e-12);
+ }
+Diff in /home/xande/projects/portal-sim/crates/portal-core/tests/spacetime.rs:284:
+     let pair = v.mouth_gravity.as_ref().unwrap();
+     let (entry, exit) = (&v.throats[0], &v.throats[1]);
+     // The subtraction of absolute potentials is only good to ~1e-4 here.
+[31m-    rel(pair.delta_potential, exit.earth_potential - entry.earth_potential, 1e-3);
+(B[m[31m-    rel(pair.clock_drift_s_per_day, pair.delta_potential * 86400.0, 1e-15);
+(B[m     rel(
+[32m+        pair.delta_potential,
+(B[m[32m+        exit.earth_potential - entry.earth_potential,
+(B[m[32m+        1e-3,
+(B[m[32m+    );
+(B[m[32m+    rel(
+(B[m[32m+        pair.clock_drift_s_per_day,
+(B[m[32m+        pair.delta_potential * 86400.0,
+(B[m[32m+        1e-15,
+(B[m[32m+    );
+(B[m[32m+    rel(
+(B[m         pair.body_energy_j,
+         c.player.mass_kg * pair.delta_potential * C * C,
+         1e-12,
+Diff in /home/xande/projects/portal-sim/crates/portal-core/tests/spacetime.rs:293:
+     );
+     // Same height, 16 m apart along the floor: only the sphere's curvature separates them.
+[31m-    let d2 = (exit.center_m.x - entry.center_m.x).powi(2) + (exit.center_m.z - entry.center_m.z).powi(2);
+(B[m[32m+    let d2 =
+(B[m[32m+        (exit.center_m.x - entry.center_m.x).powi(2) + (exit.center_m.z - entry.center_m.z).powi(2);
+(B[m     let expected = G * c.earth.mass_kg / c.earth.radius_m.powi(3)
+         * (exit.center_m.z.powi(2) - entry.center_m.z.powi(2))
+         / 2.0

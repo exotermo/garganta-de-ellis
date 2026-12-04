@@ -1,0 +1,33 @@
+Fit a candidate configuration from observed free-flight shots; hold out whole shots
+
+Usage: portal-sim calibrate [OPTIONS] --data <DATA> --output <OUTPUT>
+
+Options:
+      --config <CONFIG>
+          [default: config/default.toml]
+      --data <DATA>
+          JSON schema v1 with measured positions, times, uncertainty scale and shot-level split
+      --output <OUTPUT>
+          Must be a new directory. Active configuration is never replaced
+      --fit <FIT>
+          [default: both] [possible values: both, speed, drag]
+      --loss <LOSS>
+          [default: least-squares] [possible values: least-squares, huber]
+      --huber-delta <HUBER_DELTA>
+          Huber transition in standardized residual units [default: 1.5]
+      --speed-min <SPEED_MIN>
+          [default: 1]
+      --speed-max <SPEED_MAX>
+          [default: 200]
+      --drag-min <DRAG_MIN>
+          [default: 0]
+      --drag-max <DRAG_MAX>
+          [default: 3]
+      --iterations <ITERATIONS>
+          [default: 60]
+      --max-validation-rmse-m <MAX_VALIDATION_RMSE_M>
+          [default: 0.02]
+      --max-validation-volume-rmse-ml <MAX_VALIDATION_VOLUME_RMSE_ML>
+          [default: 0.1]
+  -h, --help
+          Print help

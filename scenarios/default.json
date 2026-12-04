@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "commands": [
+    { "tick": 0, "command": { "type": "select_destination", "index": 0 } },
+    { "tick": 0, "command": { "type": "fire" } }
+  ]
+}
