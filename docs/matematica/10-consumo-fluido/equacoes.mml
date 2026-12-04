@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="V_after=V_before-V_dose; N=floor(V_before/V_dose)">
+  <semantics>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mrow>
+            <msub>
+              <mi>V</mi>
+              <mi>after</mi>
+            </msub>
+            <mo>=</mo>
+            <mrow>
+              <msub>
+                <mi>V</mi>
+                <mi>before</mi>
+              </msub>
+              <mo>−</mo>
+              <msub>
+                <mi>V</mi>
+                <mi>dose</mi>
+              </msub>
+            </mrow>
+          </mrow>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mrow>
+            <mi>N</mi>
+            <mo>=</mo>
+            <mrow>
+              <mo>⌊</mo>
+              <mfrac>
+                <msub>
+                  <mi>V</mi>
+                  <mi>before</mi>
+                </msub>
+                <msub>
+                  <mi>V</mi>
+                  <mi>dose</mi>
+                </msub>
+              </mfrac>
+              <mo>⌋</mo>
+            </mrow>
+          </mrow>
+        </mtd>
+      </mtr>
+    </mtable>
+    <annotation encoding="text/plain">V_after=V_before-V_dose; N=floor(V_before/V_dose)</annotation>
+  </semantics>
+</math>

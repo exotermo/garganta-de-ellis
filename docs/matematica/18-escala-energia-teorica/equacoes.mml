@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="E*=b c^4/G; M*=E*/c²">
+  <semantics>
+    <mtable>
+      <mtr>
+        <mtd>
+          <mrow>
+            <msub>
+              <mi>E</mi>
+              <mi>*</mi>
+            </msub>
+            <mo>=</mo>
+            <mfrac>
+              <mrow>
+                <mi>b</mi>
+                <mo>·</mo>
+                <msup>
+                  <mi>c</mi>
+                  <mn>4</mn>
+                </msup>
+              </mrow>
+              <mi>G</mi>
+            </mfrac>
+          </mrow>
+        </mtd>
+      </mtr>
+      <mtr>
+        <mtd>
+          <mrow>
+            <msub>
+              <mi>M</mi>
+              <mi>*</mi>
+            </msub>
+            <mo>=</mo>
+            <mfrac>
+              <msub>
+                <mi>E</mi>
+                <mi>*</mi>
+              </msub>
+              <msup>
+                <mi>c</mi>
+                <mn>2</mn>
+              </msup>
+            </mfrac>
+          </mrow>
+        </mtd>
+      </mtr>
+    </mtable>
+    <annotation encoding="text/plain">E*=b c^4/G; M*=E*/c²</annotation>
+  </semantics>
+</math>
