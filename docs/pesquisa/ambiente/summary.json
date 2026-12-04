@@ -1,0 +1,229 @@
+{
+  "engine_version": "0.2.0",
+  "origin": "synthetic_scenarios",
+  "measurements_on_apparatus": false,
+  "profiles": {
+    "blocked": {
+      "permitted": false,
+      "reasons": [
+        "target_occluded"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "obstacle",
+          "index": 0
+        },
+        "distance_m": 2.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 2.0
+        }
+      },
+      "air_density_kg_m3": 1.225,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "863d73703bc700776da0dbee2d392c5fe0c8334c9e5332dd0f448701ec596100",
+      "run": {
+        "shots_fired": 0,
+        "fluid_ml": 119.99999999999999,
+        "energy_j": 0.0,
+        "state": "IDLE",
+        "flight_s": 0.0
+      },
+      "replay_matches": true,
+      "csv_data_rows": 961
+    },
+    "far-target": {
+      "permitted": false,
+      "reasons": [
+        "target_too_far"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 50.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 50.0
+        }
+      },
+      "air_density_kg_m3": 1.225,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "7acd7b564217e2b68d91d5f77246a033329164dd984dc566f0642f81ec0c458d"
+    },
+    "fog": {
+      "permitted": false,
+      "reasons": [
+        "visibility_insufficient"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.2409421383025652,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "96f7a92863db77f3ef8f9b26cec1fe74b3045b0d5b263a5fb52c171e5ce2c6e7"
+    },
+    "heat": {
+      "permitted": false,
+      "reasons": [
+        "temperature_outside_envelope"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.0679869381553684,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "42389b22438e8029d1103bb036f58b86384517148a11fc113239115d435b8f86"
+    },
+    "indoor": {
+      "permitted": true,
+      "reasons": [],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.1900752931338316,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "1e6d4c812b0cebcbd1a5b8535843c734f64c566f138dfcaa74cd51d9e69b6044"
+    },
+    "no-solid": {
+      "permitted": false,
+      "reasons": [
+        "no_solid_target"
+      ],
+      "first_solid": null,
+      "air_density_kg_m3": 1.225,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "cb8f476c2c0de6e2c6b3ddbf18732bb702851625817d2893fb04ba797d515030"
+    },
+    "rain-wind": {
+      "permitted": true,
+      "reasons": [],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.1670247931608713,
+      "wind_m_s": {
+        "x": 7.803681411930721,
+        "y": 0.0,
+        "z": -2.0
+      },
+      "sha256": "17eecf8303218cfdc1dc6ea5a7be68559ad89764b221d706e9bfd0f46fd2c0cf",
+      "run": {
+        "shots_fired": 1,
+        "fluid_ml": 104.99999999999997,
+        "energy_j": 8460252.200641418,
+        "state": "STABLE",
+        "flight_s": 0.10252200641358887
+      },
+      "replay_matches": true,
+      "csv_data_rows": 961
+    },
+    "snow": {
+      "permitted": false,
+      "reasons": [
+        "temperature_outside_envelope",
+        "precipitation_outside_envelope"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.3665897719157019,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "8d12b665ee38bc599607ad0d075c70c319ac766213a1d32285eeb5535c01829c"
+    },
+    "strong-wind": {
+      "permitted": false,
+      "reasons": [
+        "wind_outside_envelope"
+      ],
+      "first_solid": {
+        "surface": {
+          "type": "target_wall"
+        },
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        }
+      },
+      "air_density_kg_m3": 1.1988791600899473,
+      "wind_m_s": {
+        "x": 17.70820393249937,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "sha256": "5fe35078603a2bca5bef1a7e47a21216cd137117cc439cb163504f6ff21b4c6f"
+    }
+  }
+}

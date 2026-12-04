@@ -1,0 +1,26 @@
+   Compiling portal-core v0.7.2 (/home/xande/projects/portal-sim/crates/portal-core)
+   Compiling portal-render v0.7.2 (/home/xande/projects/portal-sim/crates/portal-render)
+   Compiling portal-desktop v0.7.2 (/home/xande/projects/portal-sim/crates/portal-desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.78s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-5e75e50d1033dc96)
+
+running 1 test
+test gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque ... FAILED
+
+failures:
+
+---- gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque stdout ----
+
+thread 'gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque' (538) panicked at crates/portal-desktop/src/gpu.rs:693:21:
+assertion `left == right` failed: back face was warped
+[Dump RGBA omitido: 1353088 caracteres; comparação falhou conforme mensagem acima.]
+[Dump RGBA omitido: 1350629 caracteres; comparação falhou conforme mensagem acima.]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 10.88s
+
+error: test failed, to rerun pass `-p portal-desktop --bin portal-desktop`

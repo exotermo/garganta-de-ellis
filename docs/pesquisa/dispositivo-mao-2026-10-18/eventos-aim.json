@@ -1,0 +1,168 @@
+{
+  "engine_version": "0.8.0",
+  "events": [
+    {
+      "tick": 2,
+      "sequence": 1,
+      "time_s": 0.004166666666666667,
+      "kind": {
+        "type": "state_changed",
+        "from": "IDLE",
+        "to": "CHARGING"
+      }
+    },
+    {
+      "tick": 552,
+      "sequence": 2,
+      "time_s": 2.297606382361701,
+      "kind": {
+        "type": "state_changed",
+        "from": "CHARGING",
+        "to": "FIRING"
+      }
+    },
+    {
+      "tick": 552,
+      "sequence": 3,
+      "time_s": 2.297606382361701,
+      "kind": {
+        "type": "field_energized",
+        "deposited_j": 1615953.6785315,
+        "conversion_loss_j": 403988.4196328749,
+        "positive_phase_j": 807976.83926575,
+        "opposite_phase_j": 807976.83926575
+      }
+    },
+    {
+      "tick": 552,
+      "sequence": 4,
+      "time_s": 2.297606382361701,
+      "kind": {
+        "type": "shot_fired",
+        "mass_kg": 0.018,
+        "volume_ml": 15.0
+      }
+    },
+    {
+      "tick": 552,
+      "sequence": 5,
+      "time_s": 2.297606382361701,
+      "kind": {
+        "type": "propellant_used",
+        "muzzle_speed_m_s": 38.78358759406699,
+        "kinetic_j": 13.537499999999998,
+        "input_work_j": 14.999999999999998,
+        "gas_used_kg": 0.000338055019289595,
+        "gas_remaining_kg": 0.011661944980710406,
+        "recoil_impulse_n_s": 0.6981045766932057
+      }
+    },
+    {
+      "tick": 552,
+      "sequence": 6,
+      "time_s": 2.297606382361701,
+      "kind": {
+        "type": "state_changed",
+        "from": "FIRING",
+        "to": "IN_FLIGHT"
+      }
+    },
+    {
+      "tick": 578,
+      "sequence": 7,
+      "time_s": 2.4079131809063257,
+      "kind": {
+        "type": "impact",
+        "position": {
+          "x": -0.25499999996238665,
+          "y": 1.2475963448353142,
+          "z": 3.999999999623865
+        },
+        "flight_s": 0.11030679854462448
+      }
+    },
+    {
+      "tick": 578,
+      "sequence": 8,
+      "time_s": 2.4079131809063257,
+      "kind": {
+        "type": "state_changed",
+        "from": "IN_FLIGHT",
+        "to": "OPENING"
+      }
+    },
+    {
+      "tick": 578,
+      "sequence": 9,
+      "time_s": 2.4079131809063257,
+      "kind": {
+        "type": "portal_pair_linked",
+        "id": 1,
+        "destination": 0,
+        "entry": {
+          "center_m": {
+            "x": -0.25499999996238665,
+            "y": 1.2475963448353142,
+            "z": 3.999999999623865
+          },
+          "right": {
+            "x": -1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "up": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -1.0
+          }
+        },
+        "exit": {
+          "center_m": {
+            "x": 0.0,
+            "y": 1.24939212427,
+            "z": 20.0
+          },
+          "right": {
+            "x": 1.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "up": {
+            "x": 0.0,
+            "y": 1.0,
+            "z": 0.0
+          },
+          "normal": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 1.0
+          }
+        }
+      }
+    },
+    {
+      "tick": 938,
+      "sequence": 10,
+      "time_s": 3.9079131809063257,
+      "kind": {
+        "type": "state_changed",
+        "from": "OPENING",
+        "to": "STABLE"
+      }
+    },
+    {
+      "tick": 938,
+      "sequence": 11,
+      "time_s": 3.9079131809063257,
+      "kind": {
+        "type": "portal_opened",
+        "destination": 0
+      }
+    }
+  ]
+}

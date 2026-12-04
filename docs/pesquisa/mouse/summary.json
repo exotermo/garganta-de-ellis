@@ -1,0 +1,20 @@
+{
+  "version": "0.7.2",
+  "regular_tests_passed": 72,
+  "mouse_tests_passed": 4,
+  "release_build_passed": true,
+  "mouse_only_portal_round_trip_passed": true,
+  "window_tested": false,
+  "rdp_session_tested": false,
+  "graphics_changes": "HUD instructions only; no shaders, passes or layout changed",
+  "graphics_suite_rerun": false,
+  "documentation": {
+    "markdown_files": 89,
+    "calculation_folders": 46,
+    "mathml_files": 46,
+    "equation_rows_including_cases": 300,
+    "local_links_checked": 991,
+    "arithmetic_examples": 64,
+    "errors": []
+  }
+}

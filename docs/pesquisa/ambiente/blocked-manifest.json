@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "engine_version": "0.2.0",
+  "profile": "release",
+  "architecture": "x86_64",
+  "config": {
+    "schema_version": 1,
+    "simulation": {
+      "step_s": 0.004166666666666667,
+      "max_flight_s": 3.0
+    },
+    "earth": {
+      "gravity_m_s2": 9.80665,
+      "mass_kg": 5.9722e+24,
+      "radius_m": 6371000.0,
+      "air_density_kg_m3": 1.225,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "gravity_model": "uniform"
+    },
+    "environment": {
+      "air_density_model": "fixed",
+      "temperature_c": 20.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "weather": "clear",
+      "precipitation_mm_h": 0.0,
+      "visibility_m": 10000.0,
+      "gust_amplitude_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "gust_period_s": 2.0,
+      "gust_phase_rad": 0.0
+    },
+    "firing": {
+      "enabled": true,
+      "min_distance_m": 0.25,
+      "max_distance_m": 30.0,
+      "min_temperature_c": -10.0,
+      "max_temperature_c": 45.0,
+      "max_wind_m_s": 15.0,
+      "max_precipitation_mm_h": 10.0,
+      "allow_snow": false
+    },
+    "fluid": {
+      "capsule_ml": 120.0,
+      "shot_ml": 15.0,
+      "density_kg_m3": 1200.0,
+      "muzzle_speed_m_s": 40.0,
+      "drag_coefficient": 0.47,
+      "consistency_pa_sn": 0.8,
+      "flow_index": 1.6
+    },
+    "device": {
+      "initial_energy_j": 0.0,
+      "capacity_j": 300000000.0,
+      "reactor_power_w": 5000000.0,
+      "efficiency": 1.0,
+      "auxiliary_power_w": 0.0,
+      "fire_threshold_j": 10000000.0,
+      "firing_cost_j": 500000.0,
+      "opening_cost_j": 1000000.0,
+      "drain_power_w": 100000.0
+    },
+    "portal": {
+      "height_m": 1.9,
+      "width_m": 0.9,
+      "stability_s": 60.0,
+      "opening_s": 1.5,
+      "collapse_s": 2.0,
+      "destinations": [
+        "ALPHA",
+        "BETA",
+        "GAMMA"
+      ]
+    },
+    "world": {
+      "wall_solid": true,
+      "obstacles": [
+        {
+          "id": "barrier",
+          "min_m": {
+            "x": -0.4,
+            "y": 0.0,
+            "z": 2.0
+          },
+          "max_m": {
+            "x": 0.4,
+            "y": 2.5,
+            "z": 2.2
+          }
+        }
+      ],
+      "emitter_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 0.0
+      },
+      "aim": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "wall_center_m": {
+        "x": 0.0,
+        "y": 1.5,
+        "z": 4.0
+      },
+      "wall_normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.0
+      },
+      "wall_width_m": 4.0,
+      "wall_height_m": 3.0,
+      "ground_y_m": 0.0
+    },
+    "render": {
+      "width": 320,
+      "height": 240,
+      "fps": 30,
+      "optical_width": 96,
+      "optical_height": 96,
+      "throat_radius_m": 0.95,
+      "camera_distance_m": 2.85,
+      "fov_y_degrees": 60.0,
+      "ray_step": 0.02,
+      "ray_cutoff": 40.0,
+      "max_ray_steps": 16000
+    }
+  },
+  "config_toml": "# Synthetic: a solid box blocks the target at 4 m; first solid is at 2 m.\n[firing]\nenabled = true\n[[world.obstacles]]\nid = \"barrier\"\nmin_m = {x = -0.4, y = 0.0, z = 2.0}\nmax_m = {x = 0.4, y = 2.5, z = 2.2}\n",
+  "ticks": 960,
+  "scenario": {
+    "schema_version": 1,
+    "commands": [
+      {
+        "tick": 0,
+        "command": {
+          "type": "fire"
+        }
+      }
+    ]
+  },
+  "expected_final": {
+    "aperture": 0.0,
+    "capacity_j": 300000000.0,
+    "charge_fraction": 0.0,
+    "destination": 0,
+    "destination_name": "ALPHA",
+    "energy_j": 0.0,
+    "environment": {
+      "air_density_kg_m3": 1.225,
+      "density_model": "fixed",
+      "precipitation_mm_h": 0.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "temperature_c": 20.0,
+      "visibility_m": 10000.0,
+      "weather": "clear",
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "wind_upper_bound_m_s": 0.0
+    },
+    "first_solid": {
+      "distance_m": 2.0,
+      "position_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 2.0
+      },
+      "surface": {
+        "index": 0,
+        "type": "obstacle"
+      }
+    },
+    "flight_s": 0.0,
+    "fluid_ml": 119.99999999999999,
+    "last_fire_assessment": {
+      "conditions_met": false,
+      "distance_source": "known_virtual_geometry",
+      "environment": {
+        "air_density_kg_m3": 1.225,
+        "density_model": "fixed",
+        "precipitation_mm_h": 0.0,
+        "pressure_pa": 101325.0,
+        "relative_humidity": 0.5,
+        "setting": "outdoor",
+        "temperature_c": 20.0,
+        "visibility_m": 10000.0,
+        "weather": "clear",
+        "wind_m_s": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "wind_upper_bound_m_s": 0.0
+      },
+      "first_solid": {
+        "distance_m": 2.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 2.0
+        },
+        "surface": {
+          "index": 0,
+          "type": "obstacle"
+        }
+      },
+      "permitted": false,
+      "policy_enabled": true,
+      "predicted_impact": null,
+      "prediction_error": null,
+      "reasons": [
+        "target_occluded"
+      ],
+      "time_s": 0.0
+    },
+    "last_impact": null,
+    "projectile": null,
+    "remaining_s": 0.0,
+    "shots_fired": 0,
+    "stability_percent": 0.0,
+    "state": "IDLE",
+    "state_entered_s": 0.0,
+    "tick": 960,
+    "time_s": 4.0
+  },
+  "expected_events": [
+    {
+      "tick": 1,
+      "sequence": 1,
+      "time_s": 0.0,
+      "kind": {
+        "type": "command_rejected",
+        "reason": "target_occluded"
+      }
+    }
+  ]
+}

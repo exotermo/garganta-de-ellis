@@ -1,0 +1,45 @@
+# Parâmetros da simulação. Valores reais estão marcados [real];
+# valores do dispositivo fictício estão marcados [ficção].
+
+[earth]                       # [real] constantes da Terra
+g = 9.80665                   # m/s² — gravidade padrão
+mass_kg = 5.9722e24
+radius_m = 6.371e6
+air_density = 1.225           # kg/m³ ao nível do mar, 15 °C
+
+[physics]                     # [real] constantes fundamentais
+G = 6.67430e-11               # m³/(kg·s²)
+c = 299792458.0               # m/s
+
+[portal]
+height_m = 1.90               # elipse com folga para 1,75 m
+width_m = 0.90
+stability_s = 60.0            # tempo estável antes do colapso
+opening_s = 1.5
+collapse_s = 2.0
+
+[fluid]                       # fluido não newtoniano (lei de potência)
+capsule_ml = 120.0
+shot_ml = 15.0
+density = 1200.0              # kg/m³
+consistency_k = 0.8           # Pa·sⁿ
+flow_index_n = 1.6            # n > 1 => engrossa sob impacto
+muzzle_velocity = 40.0        # m/s
+drag_coefficient = 0.47       # gota ≈ esfera
+
+[device]                      # [ficção] orçamento de energia do aparelho
+reactor_power_w = 5.0e6
+capacitor_capacity_j = 3.0e8
+charge_time_s = 2.0
+
+[display]                     # emulação do display de 3"
+width_px = 320
+height_px = 240
+diagonal_in = 3.0
+window_scale = 3              # janela no PC = 960×720
+fps = 30
+
+[render]
+max_ray_steps = 600
+throat_radius_m = 0.95
+step_size = 0.02

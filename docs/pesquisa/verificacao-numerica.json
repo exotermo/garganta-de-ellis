@@ -1,0 +1,147 @@
+{
+  "queda_m": {
+    "valor": 4.903325,
+    "esperado": 4.903325,
+    "ok": true
+  },
+  "massa_kg": {
+    "valor": 0.018000000000000002,
+    "esperado": 0.018,
+    "ok": true
+  },
+  "forca_gravitacional_N": {
+    "valor": 0.1765197,
+    "esperado": 0.1765197,
+    "ok": true
+  },
+  "raio_gota_m": {
+    "valor": 0.015299158709729352,
+    "esperado": 0.0152991587097,
+    "ok": true
+  },
+  "area_gota_m2": {
+    "valor": 0.0007353345509675431,
+    "esperado": 0.000735334550968,
+    "ok": true
+  },
+  "arrasto_N": {
+    "valor": 0.33869509417565036,
+    "esperado": 0.338695094176,
+    "ok": true
+  },
+  "pressao_Pa": {
+    "valor": 960000.0,
+    "esperado": 960000,
+    "ok": true
+  },
+  "viscosidade_Pas": {
+    "valor": 12.679145539688907,
+    "esperado": 12.6791455397,
+    "ok": true
+  },
+  "disparos": {
+    "valor": 8,
+    "esperado": 8,
+    "ok": true
+  },
+  "energia_carga_J": {
+    "valor": 10000000.0,
+    "esperado": 10000000.0,
+    "ok": true
+  },
+  "tempo_carga_s": {
+    "valor": 60.0,
+    "esperado": 60,
+    "ok": true
+  },
+  "energia_restante_J": {
+    "valor": 4000000.0,
+    "esperado": 4000000.0,
+    "ok": true
+  },
+  "duracao_energia_s": {
+    "valor": 50.0,
+    "esperado": 50,
+    "ok": true
+  },
+  "area_elipse_m2": {
+    "valor": 1.3430308594096365,
+    "esperado": 1.34303085941,
+    "ok": true
+  },
+  "raio_areal_m": {
+    "valor": 3.1622776601683795,
+    "esperado": 3.16227766017,
+    "ok": true
+  },
+  "escala_J": {
+    "valor": 1.2102555643382063e+44,
+    "esperado": 1.21025556434e+44,
+    "ok": true
+  },
+  "massa_equivalente_kg": {
+    "valor": 1.346590921500109e+27,
+    "esperado": 1.3465909215e+27,
+    "ok": true
+  },
+  "ticks_60s": {
+    "valor": 14400,
+    "esperado": 14400,
+    "ok": true
+  },
+  "passos_por_frame": {
+    "valor": 46080000,
+    "esperado": 46080000,
+    "ok": true
+  },
+  "passos_por_s": {
+    "valor": 1382400000,
+    "esperado": 1382400000,
+    "ok": true
+  },
+  "buffer_RGBA8_B": {
+    "valor": 307200,
+    "esperado": 307200,
+    "ok": true
+  },
+  "buffer_RGB565_B": {
+    "valor": 153600,
+    "esperado": 153600,
+    "ok": true
+  },
+  "payload_Bps": {
+    "valor": 4608000,
+    "esperado": 4608000,
+    "ok": true
+  },
+  "uart_s": {
+    "valor": 13.333333333333334,
+    "esperado": 13.3333333333333,
+    "ok": true
+  },
+  "sequencia_B": {
+    "valor": 276480000,
+    "esperado": 276480000,
+    "ok": true
+  },
+  "tof_ns": {
+    "valor": 13.342563807926082,
+    "esperado": 13.3425638079,
+    "ok": true
+  },
+  "sensibilidade_s": {
+    "valor": 0.0024516625,
+    "esperado": 0.0024516625,
+    "ok": true
+  },
+  "animacao_meio": {
+    "valor": 0.5,
+    "esperado": 0.5,
+    "ok": true
+  },
+  "ticks_abertura": {
+    "valor": 360.0,
+    "esperado": 360,
+    "ok": true
+  }
+}

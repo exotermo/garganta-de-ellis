@@ -1,0 +1,28 @@
+# Visual rupture and localized phase-screen lens. Not a dynamical spacetime solution.
+[render]
+width = 960
+height = 640
+fps = 30
+[render.rift]
+enabled = false
+strength = 0.28
+core_radius = 0.28
+falloff_radius = 2.4
+twist = 0.08
+ripple = 0.05
+slit_width_ratio = 0.055
+depth = 0.8
+[render.liquid]
+view = "surface"
+max_particles = 1024
+particles_per_shot = 384
+solver_iterations = 4
+smoothing_passes = 3
+index_of_refraction = 1.333
+absorption_m_inv = { x = 120.0, y = 8.0, z = 48.0 }
+roughness = 0.13
+camera_position_m = { x = 0.65, y = 1.55, z = -0.5 }
+camera_target_m = { x = 0.0, y = 1.25, z = 3.3 }
+fov_y_degrees = 44.0
+[device]
+initial_energy_j = 0.0

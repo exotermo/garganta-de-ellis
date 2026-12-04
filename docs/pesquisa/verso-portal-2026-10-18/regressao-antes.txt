@@ -1,0 +1,24 @@
+   Compiling portal-desktop v0.7.2 (/home/xande/projects/portal-sim/crates/portal-desktop)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.24s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-5e75e50d1033dc96)
+
+running 1 test
+test gpu::tests::connected_aperture_keeps_the_unwarped_perspective_from_both_faces ... FAILED
+
+failures:
+
+---- gpu::tests::connected_aperture_keeps_the_unwarped_perspective_from_both_faces stdout ----
+
+thread 'gpu::tests::connected_aperture_keeps_the_unwarped_perspective_from_both_faces' (238) panicked at crates/portal-desktop/src/gpu.rs:680:17:
+assertion `left == right` failed: interior perspective changed at Vec3 { x: 0.0, y: 1.2493921242862882, z: 3.9999999999303 }, side -1
+  left: 798
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    gpu::tests::connected_aperture_keeps_the_unwarped_perspective_from_both_faces
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 12 filtered out; finished in 10.94s
+
+error: test failed, to rerun pass `-p portal-desktop --bin portal-desktop`

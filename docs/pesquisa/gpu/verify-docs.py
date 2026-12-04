@@ -1,0 +1,103 @@
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import xml.etree.ElementTree as ET
+import math, re, json
+
+root=Path.cwd(); base=root/'docs'; ns='http://www.w3.org/1998/Math/MathML'; html='http://www.w3.org/1999/xhtml'
+errors=[]; links=0
+mds=[root/'README.md',*sorted(base.rglob('*.md')),*sorted((root/'calibration').rglob('*.md'))]
+for p in mds:
+    for line in p.read_text().splitlines():
+        if line.rstrip()!=line:errors.append(f'{p.relative_to(root)}: trailing whitespace')
+    for target in re.findall(r'\[[^\]]*\]\(([^\s)]+)\)',p.read_text()):
+        parts=urlsplit(target.strip('<>'))
+        if parts.scheme or parts.netloc:continue
+        links+=1;dest=(p.parent/unquote(parts.path)).resolve() if parts.path else p
+        if not dest.exists():errors.append(f'{p.relative_to(root)}: missing {target}')
+        if dest.suffix=='.xhtml' and parts.fragment and dest.exists():
+            if not any(e.get('id')==parts.fragment for e in ET.parse(dest).iter()):errors.append(f'{p}: missing anchor {target}')
+folders=sorted(p for p in (base/'matematica').iterdir() if p.is_dir());assert len(folders)==38
+allowed={'math','semantics','annotation','mtable','mtr','mtd','mrow','mi','mn','mo','mfrac','msup','msub','msqrt','mroot','mover'}
+arity={'mfrac':2,'msup':2,'msub':2,'mroot':2,'mover':2};rows=0
+def signature(e):return e.tag,tuple(sorted(e.attrib.items())),(e.text or '').strip(),tuple(signature(c) for c in e)
+viewer=ET.parse(base/'matematica/index.xhtml');sections={e.get('id'):e for e in viewer.iter('{'+html+'}section')};assert len(sections)==38
+for folder in folders:
+    path=folder/'equacoes.mml';node=ET.parse(path).getroot()
+    assert node.tag=='{'+ns+'}math' and node.get('alttext')
+    assert (folder/'README.md').is_file()
+    assert any(e.tag=='{'+ns+'}annotation' for e in node.iter())
+    for e in node.iter():
+        assert e.tag.startswith('{'+ns+'}');tag=e.tag.removeprefix('{'+ns+'}')
+        assert tag in allowed,(path,tag)
+        if tag in arity:assert len(e)==arity[tag],(path,tag)
+        if tag in {'mi','mn','mo','annotation'}:assert len(e)==0 and e.text
+        if tag=='mtr':rows+=1;assert all(c.tag=='{'+ns+'}mtd' for c in e)
+    embedded=list(sections[folder.name].iter('{'+ns+'}math'))
+    assert len(embedded)==1 and signature(embedded[0])==signature(node),folder
+for e in viewer.iter():
+    target=e.get('href')
+    if not target:continue
+    parts=urlsplit(target)
+    if parts.scheme or parts.netloc:continue
+    links+=1;dest=(base/'matematica'/unquote(parts.path)).resolve() if parts.path else base/'matematica/index.xhtml'
+    if not dest.exists():errors.append(f'XHTML: missing {target}')
+    if parts.fragment and dest.exists() and not any(e.get('id')==parts.fragment for e in ET.parse(dest).iter()):errors.append(f'XHTML: missing anchor {target}')
+checks={}
+def check(name,value,expected):
+    checks[name]={'value':value,'expected':expected,'passed':math.isclose(value,expected,rel_tol=1e-9,abs_tol=1e-12)}
+    if not checks[name]['passed']:errors.append(name)
+check('standardized_residual',(1.003-1)/.002,1.5)
+check('least_squares_cost',.5*1.5**2,1.125)
+check('huber_cost',1.5*(3-.75),3.375)
+check('huber_weight',1.5/3,.5)
+check('lm_scalar_step',-8/16.016,-.4995004995004995)
+check('normalized_speed',45/199,.22613065326633167)
+volumes=[17.97,18.01,18.02,18];mean=sum(volumes)/len(volumes)
+check('fit_volume_mean_ml',mean,18)
+check('fit_volume_std_ml',math.sqrt(sum((v-mean)**2 for v in volumes)/(len(volumes)-1)),.021602468994692866)
+check('validation_volume_rmse_ml',math.sqrt(sum((v-mean)**2 for v in [17.98,18.02])/2),.02)
+check('position_rmse_m',math.sqrt((.005**2+.012**2)/2),.00919238815542512)
+check('mean_error_m',(.005+.012)/2,.0085)
+check('jacobian_condition',math.sqrt(4/1),2)
+check('saturation_20C_pa',611.2*math.exp(17.62*20/(243.12+20)),2332.5960220978072)
+check('dry_air_density_0C',101325/(287.05*273.15),1.2922836699440552)
+e=.5*611.2*math.exp(17.62*20/(243.12+20))
+check('moist_air_density_20C',(101325-e)/(287.05*293.15)+e/(461.5*293.15),1.1988791600899473)
+check('gust_quarter_period_m_s',8*math.sin(2*math.pi*.5/2),8)
+check('gust_three_quarter_period_m_s',8*math.sin(2*math.pi*1.5/2),-8)
+check('steps_per_2s_gust',2/(1/240),480)
+check('conservative_wind_limit_m_s',8+12,20)
+check('device_particle_volume_m3',15e-6/256,5.859375e-8)
+check('demo_nominal_volume_m3',512*.018**3,.002985984)
+check('particle_collision_radius_m',.018*.48,.00864)
+check('symmetric_center_displacement_m',.3/480,.000625)
+check('dielectric_fresnel_normal',((1.333-1)/(1.333+1))**2,.020373187841971414)
+check('beer_lambert_1m',math.exp(-2),.1353352832366127)
+check('sphere_front_depth_m',2-.02,1.98)
+h=.03;steps=2000;dr=h/steps
+integral=0.0
+for k in range(steps+1):
+ r=k*dr;kernel=315/(64*math.pi*h**9)*(h*h-r*r)**3
+ weight=1 if k in [0,steps] else (4 if k%2 else 2)
+ integral+=weight*4*math.pi*r*r*kernel
+check('poly6_radial_normalization',integral*dr/3,1.0)
+check('gpu_front_depth_m',4-.01,3.99)
+check('gpu_half_depth_spacing_m',2**(2-10),.00390625)
+check('portal_linear_scale_quarter_aperture',math.sqrt(.25),.5)
+check('impact_pulse_radius_0_2s_m',2.8*.2,.56)
+check('impact_pulse_decay_0_2s',math.exp(-9*.2),.16529888822158653)
+check('charge_phase_speed_half',2+9*.5,6.5)
+check('charge_emission_half',.08+3*.5,1.58)
+check('bloom_red',4*(4-1)/4,3)
+check('bloom_green',2*(4-1)/4,1.5)
+check('bloom_blue',.5*(4-1)/4,.375)
+check('gpu_tone_linear',3/(1+3),.75)
+check('gpu_texture_bytes_960x640',76*960*640,46694400)
+check('gpu_texture_MiB_960x640',76*960*640/(1024**2),44.53125)
+check('gpu_uniform_bytes',81*16,1296)
+check('gpu_instance_bytes_384',32*384,12288)
+summary={'markdown_files':len(mds),'calculation_folders':len(folders),'mathml_files':len(folders),'equation_rows_including_cases':rows,'local_links_checked':links,'arithmetic_examples':len(checks),'errors':errors}
+result={'summary':summary,'arithmetic':checks}
+Path('docs/pesquisa/gpu/docs-verification.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(summary,ensure_ascii=False,indent=2))
+if errors:raise SystemExit(1)

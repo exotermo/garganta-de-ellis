@@ -1,0 +1,16 @@
+Interactive Rust portal simulator; Vulkan/GLES presentation
+
+Usage: portal-desktop [OPTIONS]
+
+Options:
+      --config <CONFIG>          [default: config/default.toml]
+      --backend <BACKEND>        [default: auto] [possible values: auto, vulkan, gl]
+      --fallback                 Explicitly request a fallback/software adapter, useful for headless diagnostics
+      --list-adapters            Enumerate adapters without creating a window
+      --gpu-probe                Render offscreen and compare GPU pixels with CPU input; no window is created
+      --output <OUTPUT>          [default: output/previews/gpu-probe.png]
+      --no-optics                
+      --fluid-view               Start in the enlarged liquid scene; F cycles scene/particles/HUD
+      --time-scale <TIME_SCALE>  [default: 1]
+  -h, --help                     Print help
+  -V, --version                  Print version

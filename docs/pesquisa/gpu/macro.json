@@ -1,0 +1,196 @@
+{
+  "adapter": {
+    "available_features": "Features { features_wgpu: FeaturesWGPU(SHADER_FLOAT32_ATOMIC | TEXTURE_FORMAT_16BIT_NORM | TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES | PIPELINE_STATISTICS_QUERY | TIMESTAMP_QUERY_INSIDE_ENCODERS | TIMESTAMP_QUERY_INSIDE_PASSES | MAPPABLE_PRIMARY_BUFFERS | TEXTURE_BINDING_ARRAY | BUFFER_BINDING_ARRAY | STORAGE_RESOURCE_BINDING_ARRAY | SAMPLED_TEXTURE_AND_STORAGE_BUFFER_ARRAY_NON_UNIFORM_INDEXING | STORAGE_TEXTURE_ARRAY_NON_UNIFORM_INDEXING | PARTIALLY_BOUND_BINDING_ARRAY | MULTI_DRAW_INDIRECT_COUNT | ADDRESS_MODE_CLAMP_TO_ZERO | ADDRESS_MODE_CLAMP_TO_BORDER | POLYGON_MODE_LINE | POLYGON_MODE_POINT | VERTEX_WRITABLE_STORAGE | CLEAR_TEXTURE | MULTIVIEW | TEXTURE_ATOMIC | TEXTURE_FORMAT_NV12 | TEXTURE_FORMAT_P010 | EXPERIMENTAL_RAY_QUERY | SHADER_F64 | SHADER_I16 | SHADER_EARLY_DEPTH_TEST | SHADER_INT64 | SUBGROUP | SUBGROUP_BARRIER | PIPELINE_CACHE | SHADER_INT64_ATOMIC_MIN_MAX | SHADER_INT64_ATOMIC_ALL_OPS | VULKAN_EXTERNAL_MEMORY_FD | TEXTURE_INT64_ATOMIC | EXPERIMENTAL_MESH_SHADER | EXPERIMENTAL_RAY_HIT_VERTEX_RETURN | EXTENDED_ACCELERATION_STRUCTURE_VERTEX_FORMATS | PASSTHROUGH_SHADERS | SELECTIVE_MULTIVIEW | EXPERIMENTAL_MESH_SHADER_POINTS | MULTISAMPLE_ARRAY | SHADER_DRAW_INDEX | ACCELERATION_STRUCTURE_BINDING_ARRAY | MEMORY_DECORATION_COHERENT | MEMORY_DECORATION_VOLATILE | EXPERIMENTAL_RAY_TRACING_PIPELINES), features_webgpu: FeaturesWebGPU(DEPTH_CLIP_CONTROL | DEPTH32FLOAT_STENCIL8 | TEXTURE_COMPRESSION_BC | TEXTURE_COMPRESSION_BC_SLICED_3D | TIMESTAMP_QUERY | INDIRECT_FIRST_INSTANCE | SHADER_F16 | RG11B10UFLOAT_RENDERABLE | BGRA8UNORM_STORAGE | FLOAT32_FILTERABLE | FLOAT32_BLENDABLE | DUAL_SOURCE_BLENDING | CLIP_DISTANCES | IMMEDIATES | PRIMITIVE_INDEX) }",
+    "backend": "Vulkan",
+    "device": 0,
+    "device_type": "Cpu",
+    "downlevel": "DownlevelCapabilities { flags: DownlevelFlags(COMPUTE_SHADERS | FRAGMENT_WRITABLE_STORAGE | INDIRECT_EXECUTION | BASE_VERTEX | READ_ONLY_DEPTH_STENCIL | NON_POWER_OF_TWO_MIPMAPPED_TEXTURES | CUBE_ARRAY_TEXTURES | COMPARISON_SAMPLERS | INDEPENDENT_BLEND | VERTEX_STORAGE | ANISOTROPIC_FILTERING | FRAGMENT_STORAGE | MULTISAMPLED_SHADING | DEPTH_TEXTURE_AND_BUFFER_COPIES | WEBGPU_TEXTURE_FORMAT_SUPPORT | BUFFER_BINDINGS_NOT_16_BYTE_ALIGNED | UNRESTRICTED_INDEX_BUFFER | FULL_DRAW_INDEX_UINT32 | DEPTH_BIAS_CLAMP | VIEW_FORMATS | UNRESTRICTED_EXTERNAL_TEXTURE_COPIES | SURFACE_VIEW_FORMATS | NONBLOCKING_QUERY_RESOLVE | SHADER_F16_IN_F32 | MSL2_1 | TEXTURE_COMPRESSION), limits: DownlevelLimits, shader_model: Sm5 }",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)",
+    "effects_format": "depth Rgba32Float; HDR/thickness/bloom Rgba16Float; z-test Depth32Float",
+    "limits": "Limits { max_texture_dimension_1d: 16384, max_texture_dimension_2d: 16384, max_texture_dimension_3d: 4096, max_texture_array_layers: 2048, max_bind_groups: 8, max_bind_groups_plus_vertex_buffers: 24, max_bindings_per_bind_group: 1000000, max_dynamic_uniform_buffers_per_pipeline_layout: 124976, max_dynamic_storage_buffers_per_pipeline_layout: 48, max_sampled_textures_per_shader_stage: 124976, max_samplers_per_shader_stage: 124976, max_storage_buffers_per_shader_stage: 48, max_storage_textures_per_shader_stage: 48, max_uniform_buffers_per_shader_stage: 124976, max_binding_array_elements_per_shader_stage: 1000000, max_binding_array_acceleration_structure_elements_per_shader_stage: 124976, max_binding_array_sampler_elements_per_shader_stage: 1000000, max_uniform_buffer_binding_size: 65536, max_storage_buffer_binding_size: 134217728, max_vertex_buffers: 16, max_buffer_size: 2147483647, max_vertex_attributes: 32, max_vertex_buffer_array_stride: 2048, max_inter_stage_shader_variables: 31, min_uniform_buffer_offset_alignment: 32, min_storage_buffer_offset_alignment: 32, max_color_attachments: 8, max_color_attachment_bytes_per_sample: 128, max_compute_workgroup_storage_size: 32768, max_compute_invocations_per_workgroup: 1024, max_compute_workgroup_size_x: 1024, max_compute_workgroup_size_y: 1024, max_compute_workgroup_size_z: 1024, max_compute_workgroups_per_dimension: 65535, max_immediate_size: 256, max_non_sampler_bindings: 4294967295, max_task_workgroup_total_count: 4194304, max_task_workgroups_per_dimension: 65536, max_mesh_workgroup_total_count: 4194304, max_mesh_workgroups_per_dimension: 65536, max_task_invocations_per_workgroup: 1024, max_task_invocations_per_dimension: 1024, max_mesh_invocations_per_workgroup: 1024, max_mesh_invocations_per_dimension: 1024, max_task_payload_size: 16384, max_mesh_output_vertices: 256, max_mesh_output_primitives: 256, max_mesh_output_layers: 8, max_mesh_multiview_view_count: 0, max_blas_primitive_count: 536870911, max_blas_geometry_count: 16777215, max_tlas_instance_count: 16777215, max_acceleration_structures_per_shader_stage: 124976, max_buffers_and_acceleration_structures_per_shader_stage: 4294967295, max_multiview_view_count: 6, max_ray_dispatch_count: 67108864, max_ray_recursion_depth: 31 }",
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "particle_solver": "CPU PBF; particle instances uploaded, no scene framebuffer upload",
+    "render_path": "GPU sphere depth + additive thickness + bilateral surface + dielectric/portal HDR + half-resolution bloom + tone map/HUD",
+    "requested_features": "empty; no compute, storage textures or hardware ray tracing required",
+    "vendor": 65541
+  },
+  "appliance_tested": false,
+  "commands": [
+    {
+      "command": {
+        "type": "fire"
+      },
+      "tick": 0
+    }
+  ],
+  "config": {
+    "device": {
+      "auxiliary_power_w": 0.0,
+      "capacity_j": 300000000.0,
+      "drain_power_w": 100000.0,
+      "efficiency": 1.0,
+      "fire_threshold_j": 10000000.0,
+      "firing_cost_j": 500000.0,
+      "initial_energy_j": 10000000.0,
+      "opening_cost_j": 1000000.0,
+      "reactor_power_w": 5000000.0
+    },
+    "earth": {
+      "air_density_kg_m3": 1.225,
+      "gravity_m_s2": 9.80665,
+      "gravity_model": "uniform",
+      "mass_kg": 5.9722e+24,
+      "radius_m": 6371000.0,
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      }
+    },
+    "environment": {
+      "air_density_model": "fixed",
+      "gust_amplitude_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "gust_period_s": 2.0,
+      "gust_phase_rad": 0.0,
+      "precipitation_mm_h": 0.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "temperature_c": 20.0,
+      "visibility_m": 10000.0,
+      "weather": "clear"
+    },
+    "firing": {
+      "allow_snow": false,
+      "enabled": true,
+      "max_distance_m": 30.0,
+      "max_precipitation_mm_h": 10.0,
+      "max_temperature_c": 45.0,
+      "max_wind_m_s": 15.0,
+      "min_distance_m": 0.25,
+      "min_temperature_c": -10.0
+    },
+    "fluid": {
+      "capsule_ml": 120.0,
+      "consistency_pa_sn": 0.8,
+      "density_kg_m3": 1200.0,
+      "drag_coefficient": 0.47,
+      "flow_index": 1.6,
+      "muzzle_speed_m_s": 40.0,
+      "shot_ml": 15.0
+    },
+    "portal": {
+      "collapse_s": 2.0,
+      "destinations": [
+        "ALPHA",
+        "BETA",
+        "GAMMA"
+      ],
+      "height_m": 1.9,
+      "opening_s": 1.5,
+      "stability_s": 60.0,
+      "width_m": 0.9
+    },
+    "render": {
+      "camera_distance_m": 2.85,
+      "fov_y_degrees": 60.0,
+      "fps": 30,
+      "height": 480,
+      "liquid": {
+        "absorption_m_inv": {
+          "x": 150.0,
+          "y": 8.0,
+          "z": 60.0
+        },
+        "camera_position_m": {
+          "x": 0.08,
+          "y": 1.31,
+          "z": 3.84
+        },
+        "camera_target_m": {
+          "x": 0.0,
+          "y": 1.245,
+          "z": 4.0
+        },
+        "cohesion": 0.004,
+        "discharge_s": 0.035,
+        "enabled": true,
+        "fov_y_degrees": 48.0,
+        "index_of_refraction": 1.333,
+        "lifetime_s": 2.5,
+        "max_particles": 1024,
+        "particles_per_shot": 384,
+        "roughness": 0.13,
+        "smoothing_passes": 3,
+        "solver_iterations": 4,
+        "surface_radius_factor": 0.95,
+        "view": "surface",
+        "viscosity": 0.025
+      },
+      "max_ray_steps": 16000,
+      "optical_height": 96,
+      "optical_width": 96,
+      "ray_cutoff": 40.0,
+      "ray_step": 0.02,
+      "throat_radius_m": 0.95,
+      "width": 640
+    },
+    "schema_version": 1,
+    "simulation": {
+      "max_flight_s": 3.0,
+      "step_s": 0.004166666666666667
+    },
+    "world": {
+      "aim": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "emitter_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 0.0
+      },
+      "ground_y_m": 0.0,
+      "obstacles": [],
+      "wall_center_m": {
+        "x": 0.0,
+        "y": 1.5,
+        "z": 4.0
+      },
+      "wall_height_m": 3.0,
+      "wall_normal": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.0
+      },
+      "wall_solid": true,
+      "wall_width_m": 4.0
+    }
+  },
+  "frames": [
+    {
+      "aperture": 0.00044984876740065234,
+      "charge": 0.85,
+      "index": 0,
+      "output": "output/previews/gpu-liquid-macro.png",
+      "particles": 384,
+      "repeat_matches": true,
+      "state": "OPENING",
+      "time_s": 0.12083333333333333
+    }
+  ],
+  "height": 480,
+  "particle_solver": "CPU PBF",
+  "physics_step_s": 0.004166666666666667,
+  "surface_and_portal": "GPU WGSL",
+  "time_basis": "simulation time; repeated readback identical",
+  "version": "0.4.0",
+  "width": 640,
+  "window_tested": false
+}

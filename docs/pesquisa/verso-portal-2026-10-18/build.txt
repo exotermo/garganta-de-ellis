@@ -1,0 +1,2 @@
+   Compiling portal-desktop v0.7.2 (/home/xande/projects/portal-sim/crates/portal-desktop)
+    Finished `release` profile [optimized] target(s) in 1m 02s

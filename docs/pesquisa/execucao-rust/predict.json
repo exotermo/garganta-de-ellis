@@ -1,0 +1,55 @@
+{
+  "assumed_angle_sigma_degrees": 0.5,
+  "assumed_speed_sigma_m_s": 1.0,
+  "covariance_m2": [
+    [
+      0.00121846968695321,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.001224878846157612,
+      -9.159695392462254e-10
+    ],
+    [
+      0.0,
+      -9.159695392462254e-10,
+      1.062257544892787e-14
+    ]
+  ],
+  "flight_s": 0.10238949752723177,
+  "impact_m": {
+    "x": 0.0,
+    "y": 1.249392124270996,
+    "z": 4.000000000524935
+  },
+  "interpretation": "local first-order sensitivity; assumed independent inputs; not calibrated confidence or complete model error",
+  "jacobian": [
+    [
+      0.0,
+      0.0,
+      -4.00000001281341
+    ],
+    [
+      0.002530396490452169,
+      4.000010276175026,
+      0.0
+    ],
+    [
+      9.753442498094955e-8,
+      -3.817139937467573e-6,
+      0.0
+    ]
+  ],
+  "jacobian_input_units": [
+    "m/s",
+    "rad pitch",
+    "rad yaw"
+  ],
+  "sigma_position_m": [
+    0.03490658515170469,
+    0.03499826918802717,
+    1.0306587916923753e-7
+  ]
+}

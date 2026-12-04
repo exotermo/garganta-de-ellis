@@ -1,0 +1,108 @@
+{
+  "summary": {
+    "markdown_files": 53,
+    "calculation_folders": 30,
+    "mathml_files": 30,
+    "equation_rows_including_cases": 138,
+    "local_links_checked": 554,
+    "calibration_and_environment_arithmetic_examples": 19,
+    "errors": []
+  },
+  "arithmetic": {
+    "standardized_residual": {
+      "value": 1.4999999999999458,
+      "expected": 1.5,
+      "passed": true
+    },
+    "least_squares_cost": {
+      "value": 1.125,
+      "expected": 1.125,
+      "passed": true
+    },
+    "huber_cost": {
+      "value": 3.375,
+      "expected": 3.375,
+      "passed": true
+    },
+    "huber_weight": {
+      "value": 0.5,
+      "expected": 0.5,
+      "passed": true
+    },
+    "lm_scalar_step": {
+      "value": -0.4995004995004996,
+      "expected": -0.4995004995004995,
+      "passed": true
+    },
+    "normalized_speed": {
+      "value": 0.22613065326633167,
+      "expected": 0.22613065326633167,
+      "passed": true
+    },
+    "fit_volume_mean_ml": {
+      "value": 18.0,
+      "expected": 18,
+      "passed": true
+    },
+    "fit_volume_std_ml": {
+      "value": 0.021602468994693504,
+      "expected": 0.021602468994692866,
+      "passed": true
+    },
+    "validation_volume_rmse_ml": {
+      "value": 0.019999999999999574,
+      "expected": 0.02,
+      "passed": true
+    },
+    "position_rmse_m": {
+      "value": 0.009192388155425118,
+      "expected": 0.00919238815542512,
+      "passed": true
+    },
+    "mean_error_m": {
+      "value": 0.0085,
+      "expected": 0.0085,
+      "passed": true
+    },
+    "jacobian_condition": {
+      "value": 2.0,
+      "expected": 2,
+      "passed": true
+    },
+    "saturation_20C_pa": {
+      "value": 2332.5960220978072,
+      "expected": 2332.5960220978072,
+      "passed": true
+    },
+    "dry_air_density_0C": {
+      "value": 1.2922836699440552,
+      "expected": 1.2922836699440552,
+      "passed": true
+    },
+    "moist_air_density_20C": {
+      "value": 1.1988791600899473,
+      "expected": 1.1988791600899473,
+      "passed": true
+    },
+    "gust_quarter_period_m_s": {
+      "value": 8.0,
+      "expected": 8,
+      "passed": true
+    },
+    "gust_three_quarter_period_m_s": {
+      "value": -8.0,
+      "expected": -8,
+      "passed": true
+    },
+    "steps_per_2s_gust": {
+      "value": 480.0,
+      "expected": 480,
+      "passed": true
+    },
+    "conservative_wind_limit_m_s": {
+      "value": 20,
+      "expected": 20,
+      "passed": true
+    }
+  }
+}

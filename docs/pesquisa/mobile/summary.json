@@ -1,0 +1,39 @@
+{
+  "version": "0.7.1",
+  "regular_tests_passed": 68,
+  "graphics_tests_passed": 4,
+  "build_release_passed": true,
+  "rustdoc_passed": true,
+  "touch_controls": true,
+  "portrait_size": [
+    640,
+    960
+  ],
+  "scene_height_fraction": 0.48,
+  "demo_passed": true,
+  "demo_frames": 19,
+  "paused_repeat_matches": true,
+  "traversals": 2,
+  "window_tested": false,
+  "rdp_session_tested": false,
+  "appliance_tested": false,
+  "adapter": {
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)"
+  },
+  "documentation": {
+    "markdown_files": 88,
+    "calculation_folders": 46,
+    "mathml_files": 46,
+    "equation_rows_including_cases": 300,
+    "local_links_checked": 981,
+    "arithmetic_examples": 64,
+    "errors": []
+  },
+  "artifacts": {
+    "docs/imagens/controles-mobile.png": "bf83a9ee8055897c5e7dcf9273f16566939d3f8d7aba81e4eec94ca173f308e9",
+    "docs/pesquisa/mobile/gpu-report.json": "2c2704ad91a8bf4a2488be748f1366211704be66078bbcef94936223838519ff"
+  }
+}

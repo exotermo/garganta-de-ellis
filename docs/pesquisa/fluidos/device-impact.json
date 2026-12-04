@@ -1,0 +1,121 @@
+{
+  "liquid": {
+    "active_particles": 384,
+    "budget_dropped": 0,
+    "emitted": 384,
+    "expired": 0,
+    "max_density_ratio": 0.4953292334436171,
+    "neighbor_pairs": 676,
+    "peak_density_ratio": 1.602031703035362,
+    "substeps": 76
+  },
+  "optics": null,
+  "output": "output/fluids/device-macro-impact.png",
+  "render_initialization_and_png_ms": 389.325264,
+  "snapshot": {
+    "aperture": 0.004069194419879391,
+    "capacity_j": 300000000.0,
+    "charge_fraction": 0.85,
+    "destination": 0,
+    "destination_name": "ALPHA",
+    "energy_j": 8500000.0,
+    "environment": {
+      "air_density_kg_m3": 1.225,
+      "density_model": "fixed",
+      "precipitation_mm_h": 0.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "temperature_c": 20.0,
+      "visibility_m": 10000.0,
+      "weather": "clear",
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "wind_upper_bound_m_s": 0.0
+    },
+    "first_solid": {
+      "distance_m": 4.0,
+      "position_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 4.0
+      },
+      "surface": {
+        "type": "target_wall"
+      }
+    },
+    "flight_s": 0.10238949752723178,
+    "fluid_ml": 104.99999999999997,
+    "last_fire_assessment": {
+      "conditions_met": true,
+      "distance_source": "known_virtual_geometry",
+      "environment": {
+        "air_density_kg_m3": 1.225,
+        "density_model": "fixed",
+        "precipitation_mm_h": 0.0,
+        "pressure_pa": 101325.0,
+        "relative_humidity": 0.5,
+        "setting": "outdoor",
+        "temperature_c": 20.0,
+        "visibility_m": 10000.0,
+        "weather": "clear",
+        "wind_m_s": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "wind_upper_bound_m_s": 0.0
+      },
+      "first_solid": {
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        },
+        "surface": {
+          "type": "target_wall"
+        }
+      },
+      "permitted": true,
+      "policy_enabled": true,
+      "predicted_impact": {
+        "body": {
+          "position": {
+            "x": 0.0,
+            "y": 1.249392124270996,
+            "z": 4.000000000524935
+          },
+          "velocity": {
+            "x": 0.0,
+            "y": -0.9810242713114616,
+            "z": 38.161738710016124
+          }
+        },
+        "flight_s": 0.10238949752723177
+      },
+      "prediction_error": null,
+      "reasons": [],
+      "time_s": 0.0
+    },
+    "last_impact": {
+      "flight_s": 0.10238949752723178,
+      "position": {
+        "x": 0.0,
+        "y": 1.249392124270996,
+        "z": 4.000000000524934
+      }
+    },
+    "projectile": null,
+    "remaining_s": 0.0,
+    "shots_fired": 1,
+    "stability_percent": 85.0,
+    "state": "OPENING",
+    "state_entered_s": 0.10238949752723178,
+    "tick": 38,
+    "time_s": 0.15833333333333333
+  }
+}

@@ -1,0 +1,16 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "width": 720,
+            "height": 480,
+            "duration": "4.750000",
+            "nb_read_frames": "19"
+        }
+    ]
+}

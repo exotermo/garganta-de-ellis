@@ -1,0 +1,60 @@
+{
+  "version": "0.4.0",
+  "regular_tests_passed": 44,
+  "explicit_graphics_tests_passed": 1,
+  "frame_count": 45,
+  "all_repeat_frames_match": true,
+  "adapter": {
+    "backend": "Vulkan",
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "device_type": "Cpu",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)"
+  },
+  "vulkan_probe_max_channel_delta": 0,
+  "gles_probe_max_channel_delta": 0,
+  "gles_effects_supported": false,
+  "window_tested": false,
+  "appliance_tested": false,
+  "docs": {
+    "markdown_files": 67,
+    "calculation_folders": 38,
+    "mathml_files": 38,
+    "equation_rows_including_cases": 216,
+    "local_links_checked": 742,
+    "arithmetic_examples": 42,
+    "errors": []
+  },
+  "artifacts": [
+    {
+      "path": "docs/imagens/portal-gpu.gif",
+      "bytes": 2607537,
+      "sha256": "89f5a745ad9789823c15ab348b70a7ca0ec06860903d86f2b408392825ac6cfa"
+    },
+    {
+      "path": "docs/imagens/gpu-abertura.png",
+      "bytes": 403994,
+      "sha256": "a84751475a40c1ac8c68fdc59ec4e3f471e5e0fb5e795f76f80f97dd6029db67"
+    },
+    {
+      "path": "docs/imagens/gpu-carga.png",
+      "bytes": 388632,
+      "sha256": "da9de0748e9f38f1dbe7e3e96dc1f3396a69f865b6848c9ccb980e910e281957"
+    },
+    {
+      "path": "docs/imagens/gpu-disparo.png",
+      "bytes": 364843,
+      "sha256": "7bcc2c241f968e40e6cbdf028247edfa216f5c4d8b5e63dc30217a9e9ce230fe"
+    },
+    {
+      "path": "docs/imagens/gpu-estavel.png",
+      "bytes": 417442,
+      "sha256": "36bfe29a98a67329acc1d344b90817a382de5e7317a6a05176ee45fe36fb7a79"
+    },
+    {
+      "path": "docs/imagens/gpu-fluido-macro.png",
+      "bytes": 194897,
+      "sha256": "1bd30a066d0bc66b458b27a166f22dfc9b5b28122717dc8591689c04de43b659"
+    }
+  ]
+}

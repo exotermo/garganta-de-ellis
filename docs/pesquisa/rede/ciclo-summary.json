@@ -1,0 +1,177 @@
+{
+  "event_count": 15,
+  "final": {
+    "aperture": 0.0,
+    "capacity_j": 300000000.0,
+    "charge_fraction": 0.01081737695000618,
+    "destination": 0,
+    "destination_name": "ALPHA",
+    "energy_j": 108173.7695000618,
+    "energy_plan": {
+      "aperture_area_m2": 1.3430308594096365,
+      "conversion_loss_j": 317201.5429704818,
+      "deposited_field_j": 1268806.1718819272,
+      "destination": 0,
+      "destination_name": "ALPHA",
+      "exit": {
+        "center_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 20.0
+        },
+        "normal": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 1.0
+        },
+        "right": {
+          "x": 1.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "up": {
+          "x": 0.0,
+          "y": 1.0,
+          "z": 0.0
+        }
+      },
+      "full_hold_energy_j": 6805818.5156457815,
+      "gross_field_j": 1586007.714852409,
+      "maintenance_w": 113430.30859409636,
+      "model": "fictional_configured_policy_not_a_wormhole_energy_prediction",
+      "opening_debit_j": 1000000.0,
+      "opposite_phase_j": 634403.0859409636,
+      "permitted": true,
+      "phase_error_rad": 0.0,
+      "positive_phase_j": 634403.0859409636,
+      "reasons": [],
+      "remaining_charge_s": 1.9783652460999877,
+      "required_charge_j": 10000000.0,
+      "reserve_j": 100000.0,
+      "separation_chord_m": 20.0,
+      "shot_debit_j": 2086007.714852409,
+      "specific_field_j_per_kg": 70489231.77121818
+    },
+    "environment": {
+      "air_density_kg_m3": 1.225,
+      "density_model": "fixed",
+      "precipitation_mm_h": 0.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "temperature_c": 20.0,
+      "visibility_m": 10000.0,
+      "weather": "clear",
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "wind_upper_bound_m_s": 0.0
+    },
+    "field_ledger": {
+      "conversion_loss_j": 317201.5429704818,
+      "deposited_j": 1268806.1718819272,
+      "released_to_heat_j": 1268806.1718819272,
+      "stored_j": 0.0
+    },
+    "first_solid": {
+      "distance_m": 4.0,
+      "position_m": {
+        "x": 0.0,
+        "y": 1.3,
+        "z": 4.0
+      },
+      "surface": {
+        "type": "target_wall"
+      }
+    },
+    "flight_s": 0.10238949752723173,
+    "fluid_ml": 104.99999999999997,
+    "last_fire_assessment": {
+      "conditions_met": true,
+      "distance_source": "known_virtual_geometry",
+      "environment": {
+        "air_density_kg_m3": 1.225,
+        "density_model": "fixed",
+        "precipitation_mm_h": 0.0,
+        "pressure_pa": 101325.0,
+        "relative_humidity": 0.5,
+        "setting": "outdoor",
+        "temperature_c": 20.0,
+        "visibility_m": 10000.0,
+        "weather": "clear",
+        "wind_m_s": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "wind_upper_bound_m_s": 0.0
+      },
+      "first_solid": {
+        "distance_m": 4.0,
+        "position_m": {
+          "x": 0.0,
+          "y": 1.3,
+          "z": 4.0
+        },
+        "surface": {
+          "type": "target_wall"
+        }
+      },
+      "permitted": true,
+      "policy_enabled": true,
+      "predicted_impact": {
+        "body": {
+          "position": {
+            "x": 0.0,
+            "y": 1.249392124270996,
+            "z": 4.000000000524935
+          },
+          "velocity": {
+            "x": 0.0,
+            "y": -0.9810242713114616,
+            "z": 38.161738710016124
+          }
+        },
+        "flight_s": 0.10238949752723177
+      },
+      "prediction_error": null,
+      "reasons": [],
+      "time_s": 2.0
+    },
+    "last_impact": {
+      "flight_s": 0.10238949752723173,
+      "position": {
+        "x": 0.0,
+        "y": 1.2493921242709962,
+        "z": 4.000000000524932
+      }
+    },
+    "portal_pair": null,
+    "projectile": null,
+    "remaining_s": 0.0,
+    "shots_fired": 1,
+    "stability_percent": 1.081737695000618,
+    "state": "IDLE",
+    "state_entered_s": 65.60238949752724,
+    "tick": 16800,
+    "time_s": 70.0
+  },
+  "hardware_homologated": false,
+  "liquid": {
+    "active_particles": 0,
+    "budget_dropped": 0,
+    "emitted": 0,
+    "expired": 0,
+    "max_density_ratio": 0.0,
+    "neighbor_pairs": 0,
+    "peak_density_ratio": 0.0,
+    "substeps": 0
+  },
+  "optical_initialization_ms": 0.026837,
+  "optics": null,
+  "profile": "release",
+  "ticks": 16800,
+  "wall_ms_including_export": 58.018783
+}

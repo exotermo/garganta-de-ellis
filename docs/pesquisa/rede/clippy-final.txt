@@ -1,0 +1,4 @@
+    Checking portal-render v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-render)
+    Checking portal-cli v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-cli)
+    Checking portal-desktop v0.6.0 (/home/xande/projects/mijo toxico/portal-sim/crates/portal-desktop)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.64s

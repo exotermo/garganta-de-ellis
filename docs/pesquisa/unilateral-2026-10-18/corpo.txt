@@ -1,0 +1,17 @@
+   Compiling portal-core v0.7.2 (/home/xande/projects/portal-sim/crates/portal-core)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s
+     Running tests/player.rs (target/debug/deps/player-cf18643ced65ae99)
+
+running 9 tests
+test capsule_cannot_tunnel_through_a_thin_solid_at_large_supported_step ... ok
+test walking_running_diagonal_and_gravity_use_a_finite_human_body ... ok
+test jump_lands_and_crouching_cannot_stand_through_a_ceiling ... ok
+test closing_a_straddled_portal_ejects_to_a_free_side ... ok
+test crossing_maps_velocity_and_gaze_and_allows_a_return_without_duplicates ... ok
+test front_crossing_can_return_immediately_while_the_body_still_straddles_the_exit ... ok
+test repeatable_movement_does_not_consume_fluid_or_energy_and_invalid_inputs_fail ... ok
+test portal_back_faces_block_approach_without_teleporting ... ok
+test inactive_small_blocked_and_tilted_portals_reject_the_whole_body ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

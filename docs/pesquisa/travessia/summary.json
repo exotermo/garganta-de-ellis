@@ -1,0 +1,62 @@
+{
+  "version": "0.7.0",
+  "regular_tests_passed": 63,
+  "explicit_graphics_tests_passed": 4,
+  "build_release_passed": true,
+  "rustdoc_warnings_denied_passed": true,
+  "demo_passed": true,
+  "demo_frames": 19,
+  "paused_repeats_match": true,
+  "traversals": 2,
+  "traversal_ticks": [
+    1730,
+    2506
+  ],
+  "kinetic_energy_j": [
+    84.375,
+    84.375
+  ],
+  "final_player": {
+    "blocked": null,
+    "crouched": false,
+    "feet_m": {
+      "x": 7.347880794884212e-16,
+      "y": 0.0,
+      "z": 0.049999999999995715
+    },
+    "forward": {
+      "x": 1.2246467991473532e-16,
+      "y": 0.0,
+      "z": -1.0
+    },
+    "grounded": true,
+    "traversals": 2,
+    "velocity_m_s": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": 0.0
+    }
+  },
+  "adapter": {
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)"
+  },
+  "window_tested": false,
+  "appliance_tested": false,
+  "documentation": {
+    "markdown_files": 87,
+    "calculation_folders": 46,
+    "mathml_files": 46,
+    "equation_rows_including_cases": 300,
+    "local_links_checked": 968,
+    "arithmetic_examples": 64,
+    "errors": []
+  },
+  "artifacts": {
+    "docs/imagens/travessia-portais.gif": "0887aaf875f835ee0075e55bd2819c368ca54a29835538c210eb022741a48a18",
+    "docs/imagens/travessia-retorno.png": "1ce6a267588dfbea64d6da641dba657c9f726e832615382433e3cfce7bf5102a",
+    "docs/pesquisa/travessia/gpu-report.json": "b5481c04a74ce596bcb340a4d100b2d16bacd113181049d62b5124dfe5cf1ac8"
+  }
+}

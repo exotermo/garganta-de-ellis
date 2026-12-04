@@ -1,0 +1,48 @@
+{
+  "version": "0.6.0",
+  "regular_tests_passed": 55,
+  "explicit_graphics_tests_passed": 3,
+  "gpu_frames": 45,
+  "all_repeat_frames_match": true,
+  "adapter": {
+    "name": "llvmpipe (LLVM 21.1.8, 256 bits)",
+    "backend": "Vulkan",
+    "device_type": "Cpu",
+    "driver": "llvmpipe",
+    "driver_info": "Mesa 25.3.6 (LLVM 21.1.8)"
+  },
+  "cycle_ticks": 16800,
+  "cycle_events": 15,
+  "replay_matches": true,
+  "final_state": "IDLE",
+  "final_energy_j": 108173.7695000618,
+  "field_ledger": {
+    "conversion_loss_j": 317201.5429704818,
+    "deposited_j": 1268806.1718819272,
+    "released_to_heat_j": 1268806.1718819272,
+    "stored_j": 0.0
+  },
+  "window_tested": false,
+  "appliance_tested": false,
+  "documentation": {
+    "markdown_files": 80,
+    "calculation_folders": 43,
+    "mathml_files": 43,
+    "equation_rows_including_cases": 272,
+    "local_links_checked": 895,
+    "arithmetic_examples": 56,
+    "errors": []
+  },
+  "artifacts": [
+    {
+      "path": "docs/imagens/rede-portais.gif",
+      "bytes": 2938671,
+      "sha256": "e5e827b25f3af4a525766eb58b5ed8b6158a05d9b2941c4b67f0f0a719a41992"
+    },
+    {
+      "path": "docs/imagens/rede-estavel.png",
+      "bytes": 421888,
+      "sha256": "88ebbacaf69737a4e9def62924cf784070765087261dcf7b98cdd7e8ea1ca868"
+    }
+  ]
+}

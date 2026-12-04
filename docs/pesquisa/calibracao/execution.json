@@ -1,0 +1,7 @@
+{
+  "architecture": "x86_64",
+  "engine_version": "0.1.0",
+  "note": "Parameter fitting uses fit shots only; validation evaluates held-out complete shots. Synthetic acceptance is not physical calibration.",
+  "os": "linux",
+  "schema_version": 1
+}

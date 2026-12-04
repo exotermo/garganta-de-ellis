@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "evidence": "synthetic software calibration exercise; no apparatus measurements",
+  "data_origin": "synthetic",
+  "acceptance_passed": true,
+  "experimental_calibration": false,
+  "truth": {
+    "muzzle_speed_m_s": 46.0,
+    "drag_coefficient": 0.68,
+    "shot_ml": 18.0
+  },
+  "candidate": {
+    "muzzle_speed_m_s": 46.00000722126685,
+    "drag_coefficient": 0.6800016523954167,
+    "shot_ml": 18.0
+  },
+  "fit_before": {
+    "shots": 4,
+    "observations": 40,
+    "rmse_position_m": 0.7327523265565553,
+    "mean_error_m": 0.6661388671717009,
+    "max_error_m": 1.1027257598008875,
+    "bias_m": {
+      "x": 0.0066365934672147995,
+      "y": -0.021682211144714914,
+      "z": -0.6654202763064345
+    }
+  },
+  "fit_after": {
+    "shots": 4,
+    "observations": 40,
+    "rmse_position_m": 0.001250447319010291,
+    "mean_error_m": 0.0012206701038659142,
+    "max_error_m": 0.0016608896260023635,
+    "bias_m": {
+      "x": -2.346037824683487e-05,
+      "y": -5.7115195917389895e-06,
+      "z": -2.1645579514395496e-06
+    }
+  },
+  "validation_before": {
+    "shots": 2,
+    "observations": 20,
+    "rmse_position_m": 0.7576336543401294,
+    "mean_error_m": 0.6958218501571241,
+    "max_error_m": 1.1227472549200865,
+    "bias_m": {
+      "x": -0.0344105154028386,
+      "y": -0.06417617855320558,
+      "z": -0.6919303432491444
+    }
+  },
+  "validation_after": {
+    "shots": 2,
+    "observations": 20,
+    "rmse_position_m": 0.0012289135366491694,
+    "mean_error_m": 0.001203768280462298,
+    "max_error_m": 0.001684749424030883,
+    "bias_m": {
+      "x": 0.00017971251893287855,
+      "y": -5.274839904223505e-06,
+      "z": 6.260470987473621e-05
+    }
+  },
+  "volume": {
+    "fit_samples": 4,
+    "mean_ml": 18.0,
+    "sample_std_ml": 0.0216024689946935,
+    "validation_samples": 2,
+    "validation_rmse_ml": 0.019999999999999574
+  },
+  "optimization": {
+    "converged": true,
+    "termination": "small_objective_change",
+    "iterations": 5,
+    "evaluations": 79,
+    "objective": 7.8180924881001195,
+    "identifiable": true,
+    "jacobian_condition": 55.75672297645656,
+    "column_correlation": -0.9675646252938882,
+    "parameter_at_bound": false
+  },
+  "integration_refinement_max_delta_m": 4.7076788605627156e-11,
+  "rejection_reasons": [],
+  "sha256": {
+    "calibration/examples/synthetic.json": "c1651a5582ef4059f68a78776c82dcb82f32e858d904bc94e7ca4a8d8fee4227",
+    "calibration/examples/synthetic-truth.toml": "68396d8a01f8cec7241fa8222c796c13bcdcc0aa3bae5ce2d53bc3c1e82b88d9",
+    "config/default.toml": "cd7d641c426e4a331e7b67075e8e806d27451ee92e498c04c585c89a3a801aa5",
+    "Cargo.lock": "9a9d39a6800c9bbc6211e7345714c0d4ae8419c33d943d0fafb01e0bddc48479"
+  },
+  "command": "target/release/portal-sim calibration-demo --output output/calibration/verified"
+}

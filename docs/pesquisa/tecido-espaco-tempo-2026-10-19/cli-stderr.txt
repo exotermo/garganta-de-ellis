@@ -1,0 +1,8 @@
+   Compiling portal-render v0.9.0 (/home/xande/projects/portal-sim/crates/portal-render)
+   Compiling portal-cli v0.9.0 (/home/xande/projects/portal-sim/crates/portal-cli)
+    Finished `release` profile [optimized] target(s) in 32.31s
+     Running `target/release/portal-sim spacetime --config config/network/traversal.toml --at 0 --html docs/pesquisa/tecido-espaco-tempo-2026-10-19/pagina-parado.html`
+    Finished `release` profile [optimized] target(s) in 0.10s
+     Running `target/release/portal-sim spacetime --config config/network/traversal.toml --at 2.32 --html docs/pesquisa/tecido-espaco-tempo-2026-10-19/pagina-dose-em-voo.html`
+    Finished `release` profile [optimized] target(s) in 0.10s
+     Running `target/release/portal-sim spacetime --config config/network/traversal.toml --at 6 --html docs/pesquisa/tecido-espaco-tempo-2026-10-19/pagina-estavel.html`

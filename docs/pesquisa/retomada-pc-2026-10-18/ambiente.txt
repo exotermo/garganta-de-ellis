@@ -1,0 +1,56 @@
+2026-10-18T14:51:27-03:00
+Linux 7.1.3-201.fc44.x86_64 x86_64 GNU/Linux
+NAME="Fedora Linux"
+VERSION="44 (KDE Plasma Desktop Edition)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=44
+VERSION_CODENAME=""
+PRETTY_NAME="Fedora Linux 44 (KDE Plasma Desktop Edition)"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+CPE_NAME="cpe:/o:fedoraproject:fedora:44"
+DEFAULT_HOSTNAME="fedora"
+HOME_URL="https://fedoraproject.org/"
+DOCUMENTATION_URL="https://docs.fedoraproject.org/en-US/fedora/f44/"
+SUPPORT_URL="https://ask.fedoraproject.org/"
+BUG_REPORT_URL="https://bugzilla.redhat.com/"
+REDHAT_BUGZILLA_PRODUCT="Fedora"
+REDHAT_BUGZILLA_PRODUCT_VERSION=44
+REDHAT_SUPPORT_PRODUCT="Fedora"
+REDHAT_SUPPORT_PRODUCT_VERSION=44
+SUPPORT_END=2027-05-19
+VARIANT="KDE Plasma Desktop Edition"
+VARIANT_ID=kde
+03:00.0 VGA compatible controller [0300]: Advanced Micro Devices, Inc. [AMD/ATI] Polaris 20 XL [Radeon RX 580 2048SP] [1002:6fdf] (rev ef)
+	Subsystem: Advanced Micro Devices, Inc. [AMD/ATI] Device [1002:0b31]
+	Kernel driver in use: amdgpu
+	Kernel modules: amdgpu
+mesa-vulkan-drivers-26.1.4-1.fc44.x86_64
+mesa-vulkan-drivers-26.1.4-1.fc44.i686
+vulkan-loader-1.4.341.0-1.fc44.x86_64
+vulkan-loader-1.4.341.0-1.fc44.i686
+vulkan-tools-1.4.341.0-1.fc44.x86_64
+gcc-16.1.1-2.fc44.x86_64
+glibc-devel-2.43-7.fc44.x86_64
+libxkbcommon-1.13.1-2.fc44.x86_64
+libxkbcommon-1.13.1-2.fc44.i686
+package wayland-libs is not installed
+package rust is not installed
+package cargo is not installed
+/usr/bin/cc
+/usr/bin/pkg-config
+/usr/bin/vulkaninfo
+/usr/bin/glxinfo
+/usr/bin/lspci
+:0
+wayland-0
+wayland
+/run/user/1000
+ls: cannot access '/dev/dri': No such file or directory
+ls: cannot access '.tools': No such file or directory
+ls: cannot access 'target': No such file or directory
+dr-xr-xr-x. 2 xande xande 40 Oct 18 14:51 .git
+srwxr-xr-x. 1 xande xande  0 Oct 18 13:50 /run/user/1000/wayland-0
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).

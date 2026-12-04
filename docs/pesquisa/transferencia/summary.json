@@ -1,0 +1,29 @@
+{
+  "date": "2026-10-18",
+  "engine_version": "0.7.2",
+  "change_scope": "portable instructions, context, transfer guide and ZIP; no Rust or shader changes",
+  "entry_points": [
+    "AGENTS.md",
+    "docs/CONTEXTO.md",
+    "docs/TRANSFERENCIA.md"
+  ],
+  "previous_regular_tests": 72,
+  "previous_tests_source": "docs/pesquisa/mouse/summary.json",
+  "rust_tests_rerun": false,
+  "reason": "documentation and packaging only; source preserved byte-for-byte in ZIP",
+  "new_pc_os": "not yet specified",
+  "new_pc_tested": false,
+  "git_head_available_at_source": false,
+  "history_included": false,
+  "archive": "output/transfer/portal-sim-v0.7.2.zip",
+  "archive_report": "output/transfer/package-report.json",
+  "documentation": {
+    "markdown_files": 92,
+    "calculation_folders": 46,
+    "mathml_files": 46,
+    "equation_rows_including_cases": 300,
+    "local_links_checked": 1025,
+    "arithmetic_examples": 64,
+    "errors": []
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "summary": {
+    "markdown_files": 47,
+    "calculation_folders": 26,
+    "mathml_files": 26,
+    "equation_rows_including_cases": 115,
+    "local_links_checked": 451,
+    "calibration_arithmetic_examples": 12,
+    "errors": []
+  },
+  "arithmetic": {
+    "standardized_residual": {
+      "value": 1.4999999999999458,
+      "expected": 1.5,
+      "passed": true
+    },
+    "least_squares_cost": {
+      "value": 1.125,
+      "expected": 1.125,
+      "passed": true
+    },
+    "huber_cost": {
+      "value": 3.375,
+      "expected": 3.375,
+      "passed": true
+    },
+    "huber_weight": {
+      "value": 0.5,
+      "expected": 0.5,
+      "passed": true
+    },
+    "lm_scalar_step": {
+      "value": -0.4995004995004996,
+      "expected": -0.4995004995004995,
+      "passed": true
+    },
+    "normalized_speed": {
+      "value": 0.22613065326633167,
+      "expected": 0.22613065326633167,
+      "passed": true
+    },
+    "fit_volume_mean_ml": {
+      "value": 18.0,
+      "expected": 18,
+      "passed": true
+    },
+    "fit_volume_std_ml": {
+      "value": 0.021602468994693504,
+      "expected": 0.021602468994692866,
+      "passed": true
+    },
+    "validation_volume_rmse_ml": {
+      "value": 0.019999999999999574,
+      "expected": 0.02,
+      "passed": true
+    },
+    "position_rmse_m": {
+      "value": 0.009192388155425118,
+      "expected": 0.00919238815542512,
+      "passed": true
+    },
+    "mean_error_m": {
+      "value": 0.0085,
+      "expected": 0.0085,
+      "passed": true
+    },
+    "jacobian_condition": {
+      "value": 2.0,
+      "expected": 2,
+      "passed": true
+    }
+  }
+}

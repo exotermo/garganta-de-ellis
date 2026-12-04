@@ -1,0 +1,5 @@
+   Compiling portal-core v0.9.1 (/home/xande/projects/portal-sim/crates/portal-core)
+   Compiling portal-render v0.9.1 (/home/xande/projects/portal-sim/crates/portal-render)
+   Compiling portal-cli v0.9.1 (/home/xande/projects/portal-sim/crates/portal-cli)
+   Compiling portal-desktop v0.9.1 (/home/xande/projects/portal-sim/crates/portal-desktop)
+    Finished `release` profile [optimized] target(s) in 1m 35s

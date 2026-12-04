@@ -1,0 +1,430 @@
+{
+  "device": {
+    "emitter_m": {
+      "x": 0.16,
+      "y": 1.47,
+      "z": -0.15
+    },
+    "sight": {
+      "x": -0.16,
+      "y": 0.15000000000000013,
+      "z": 4.15
+    }
+  },
+  "display": "docs/pesquisa/dispositivo-mao-2026-10-18/tela-co2.png",
+  "fictional_field_plan": {
+    "aperture_area_m2": 3.078760800517997,
+    "conversion_loss_j": 403980.45588141354,
+    "deposited_field_j": 1615921.8235256549,
+    "destination": 1,
+    "destination_name": "BETA",
+    "exit": {
+      "center_m": {
+        "x": 12.0,
+        "y": 1.24939212427,
+        "z": 12.0
+      },
+      "normal": {
+        "x": 1.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "right": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -1.0
+      },
+      "up": {
+        "x": -0.0,
+        "y": 1.0,
+        "z": 0.0
+      }
+    },
+    "full_hold_energy_j": 7847256.480310798,
+    "gross_field_j": 2019902.2794070684,
+    "maintenance_w": 130787.60800517997,
+    "model": "fictional_configured_policy_not_a_wormhole_energy_prediction",
+    "opening_debit_j": 1000000.0,
+    "opposite_phase_j": 807960.9117628274,
+    "permitted": true,
+    "phase_error_rad": 0.0,
+    "positive_phase_j": 807960.9117628274,
+    "reasons": [],
+    "remaining_charge_s": 2.293431751943573,
+    "required_charge_j": 11467158.759717867,
+    "reserve_j": 100000.0,
+    "separation_chord_m": 16.966342205520732,
+    "shot_debit_j": 2519902.279407068,
+    "specific_field_j_per_kg": 89773434.64031416
+  },
+  "fire_solution": {
+    "azimuth_rad": 0.0,
+    "converged": true,
+    "elevation_rad": -0.07561464186694845,
+    "flight_s": 0.10983067505682508,
+    "impact_m": {
+      "x": 2.413762549210996e-11,
+      "y": 1.2476203565217012,
+      "z": 3.9999999993739306
+    },
+    "iterations": 1,
+    "launch_direction": {
+      "x": -0.03849552471679131,
+      "y": -0.03950230894176972,
+      "z": 0.9984776723417745
+    },
+    "levelled": true,
+    "miss_m": 0.0017717677482986807,
+    "range_m": 4.155791140083919,
+    "sighted_m": {
+      "x": 0.0,
+      "y": 1.62,
+      "z": 4.0
+    },
+    "target_m": {
+      "x": 0.0,
+      "y": 1.24939212427,
+      "z": 4.0
+    }
+  },
+  "firing_assessment": {
+    "conditions_met": true,
+    "distance_source": "known_virtual_geometry",
+    "environment": {
+      "air_density_kg_m3": 1.225,
+      "density_model": "fixed",
+      "precipitation_mm_h": 0.0,
+      "pressure_pa": 101325.0,
+      "relative_humidity": 0.5,
+      "setting": "outdoor",
+      "temperature_c": 20.0,
+      "visibility_m": 10000.0,
+      "weather": "clear",
+      "wind_m_s": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "wind_upper_bound_m_s": 0.0
+    },
+    "first_solid": {
+      "distance_m": 4.156327291993239,
+      "position_m": {
+        "x": 0.0,
+        "y": 1.305815475248574,
+        "z": 4.0
+      },
+      "surface": {
+        "type": "target_wall"
+      }
+    },
+    "permitted": true,
+    "policy_enabled": true,
+    "predicted_impact": {
+      "body": {
+        "position": {
+          "x": 2.413762549210996e-11,
+          "y": 1.2476203565217012,
+          "z": 3.9999999993739306
+        },
+        "velocity": {
+          "x": -1.4217250787667726,
+          "y": -2.510264815523177,
+          "z": 36.87599423051316
+        }
+      },
+      "flight_s": 0.10983067505682508
+    },
+    "prediction_error": null,
+    "reasons": [],
+    "time_s": 0.004166666666666667
+  },
+  "interpretation": "known virtual geometry; ideal sensor; simple propulsion model; fictional portal field",
+  "launch_direction": {
+    "x": -0.03849552471679131,
+    "y": -0.03950230894176972,
+    "z": 0.9984776723417745
+  },
+  "muzzle_speed_m_s": 38.78358759406699,
+  "navigation": {
+    "bearing_rad": 0.8110119629113832,
+    "destination": 1,
+    "distance_m": 16.966342205520732,
+    "height_difference_m": -0.22060787573000007,
+    "name": "BETA"
+  },
+  "propellant_kg": 0.012,
+  "rangefinder": {
+    "distance_m": 4.155791140083919,
+    "position_m": {
+      "x": 0.0,
+      "y": 1.62,
+      "z": 4.0
+    },
+    "surface": {
+      "type": "target_wall"
+    }
+  },
+  "real_launch_energy": {
+    "dose_mass_kg": 0.018,
+    "drive_pressure_pa": 1101325.0,
+    "gas_used_kg": 0.000338055019289595,
+    "input_work_j": 14.999999999999998,
+    "kind": "co2",
+    "kinetic_j": 13.537499999999998,
+    "loss_j": 1.4625000000000004,
+    "muzzle_speed_m_s": 38.78358759406699,
+    "propellant_shots": 36,
+    "recoil_impulse_n_s": 0.6981045766932057,
+    "recoil_speed_m_s": 0.5817538139110048,
+    "source_pressure_pa": 5729194.424293769
+  },
+  "scan": {
+    "body_fits": true,
+    "nearest_m": 4.15051303797992,
+    "portal_fits": true,
+    "uniform_target_wall": true,
+    "zones": [
+      {
+        "column": 0,
+        "hit": {
+          "distance_m": 4.206302699628496,
+          "position_m": {
+            "x": -0.3297786333324296,
+            "y": 1.9502075501624145,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 0
+      },
+      {
+        "column": 1,
+        "hit": {
+          "distance_m": 4.18627531389937,
+          "position_m": {
+            "x": -0.10970247997801827,
+            "y": 1.9492301910950254,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 0
+      },
+      {
+        "column": 2,
+        "hit": {
+          "distance_m": 4.177772357846205,
+          "position_m": {
+            "x": 0.10947965770852275,
+            "y": 1.9482568023547528,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 0
+      },
+      {
+        "column": 3,
+        "hit": {
+          "distance_m": 4.180723750254144,
+          "position_m": {
+            "x": 0.3277732163263025,
+            "y": 1.9472873597976386,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 0
+      },
+      {
+        "column": 0,
+        "hit": {
+          "distance_m": 4.186819031893474,
+          "position_m": {
+            "x": -0.32915018476655356,
+            "y": 1.730164760427409,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 1
+      },
+      {
+        "column": 1,
+        "hit": {
+          "distance_m": 4.1668378803014114,
+          "position_m": {
+            "x": -0.10949384816026328,
+            "y": 1.7296362580968356,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 1
+      },
+      {
+        "column": 2,
+        "hit": {
+          "distance_m": 4.158390467784634,
+          "position_m": {
+            "x": 0.1092718717527261,
+            "y": 1.7291098986272664,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 1
+      },
+      {
+        "column": 3,
+        "hit": {
+          "distance_m": 4.161406789365042,
+          "position_m": {
+            "x": 0.3271523806436982,
+            "y": 1.7285856690124304,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 1
+      },
+      {
+        "column": 0,
+        "hit": {
+          "distance_m": 4.178855520938869,
+          "position_m": {
+            "x": -0.3285241268734057,
+            "y": 1.5109590325062476,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 2
+      },
+      {
+        "column": 1,
+        "hit": {
+          "distance_m": 4.158928443784445,
+          "position_m": {
+            "x": -0.10928600838681876,
+            "y": 1.5108759856933003,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 2
+      },
+      {
+        "column": 2,
+        "hit": {
+          "distance_m": 4.15051303797992,
+          "position_m": {
+            "x": 0.10906487303386349,
+            "y": 1.5107932749633806,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 2
+      },
+      {
+        "column": 3,
+        "hit": {
+          "distance_m": 4.15353956458169,
+          "position_m": {
+            "x": 0.32653389236624597,
+            "y": 1.5107108982804613,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 2
+      },
+      {
+        "column": 0,
+        "hit": {
+          "distance_m": 4.182346556049147,
+          "position_m": {
+            "x": -0.32790044603739466,
+            "y": 1.2925855990832065,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 3
+      },
+      {
+        "column": 1,
+        "hit": {
+          "distance_m": 4.162481481847952,
+          "position_m": {
+            "x": -0.10907895615588589,
+            "y": 1.292944635548144,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 3
+      },
+      {
+        "column": 2,
+        "hit": {
+          "distance_m": 4.154074811770457,
+          "position_m": {
+            "x": 0.1088586570864969,
+            "y": 1.2933022217718637,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 3
+      },
+      {
+        "column": 3,
+        "hit": {
+          "distance_m": 4.15705726055685,
+          "position_m": {
+            "x": 0.325917738205615,
+            "y": 1.2936583665235049,
+            "z": 4.0
+          },
+          "surface": {
+            "type": "target_wall"
+          }
+        },
+        "row": 3
+      }
+    ]
+  }
+}

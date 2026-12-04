@@ -1,0 +1,4 @@
+    Finished `release` profile [optimized] target(s) in 0.10s
+     Running `target/release/portal-sim aim --config config/handheld/co2.toml --from 0.16,1.47,-0.15 --to 0,1.62,4 --destination 1 --display docs/pesquisa/dispositivo-mao-2026-10-18/tela-co2.png`
+    Finished `release` profile [optimized] target(s) in 0.10s
+     Running `target/release/portal-sim aim --config config/handheld/spring.toml --from 0.16,1.47,-0.15 --to -0.6,1.5,4 --display docs/pesquisa/dispositivo-mao-2026-10-18/tela-mola.png`
