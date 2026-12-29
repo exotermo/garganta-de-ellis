@@ -165,3 +165,74 @@ fn tick_driven_liquid_is_independent_of_render_schedule_and_reset_clears_it() {
     a.reset_effects();
     assert!(a.liquid.fluid.particles.is_empty());
 }
+#[test]
+fn shot_wets_the_wall_as_a_spread_settled_film_that_drains_slowly() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../config/handheld/co2.toml"
+    );
+    let mut c = Config::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap();
+    c.device.initial_energy_j = c.device.fire_threshold_j;
+    let mut sim = Simulation::new(c.clone()).unwrap();
+    let mut r = Renderer::new(c.clone(), false);
+    for tick in 0..240 {
+        let events = sim.step(if tick == 0 { &[Command::Fire] } else { &[] });
+        r.observe(&sim.snapshot(), &events).unwrap();
+    }
+    let f = &r.liquid.fluid;
+    let wall = portal_core::physics::ballistics::Wall::from_config(&c);
+    assert_eq!(f.particles.len(), c.render.liquid.particles_per_shot);
+    let (mut lo, mut hi) = (Vec3::new(1e9, 1e9, 0.0), Vec3::new(-1e9, -1e9, 0.0));
+    for p in &f.particles {
+        let film = p.film.expect("every particle wets the wall");
+        assert_eq!(film.surface, portal_core::scene::Surface::TargetWall);
+        assert!(p.settled);
+        let q = p.position - wall.center;
+        let gap = q.dot(film.normal);
+        assert!(
+            (gap - f.radius_m()).abs() < 0.03 * f.radius_m(),
+            "on the face plane: {gap}"
+        );
+        lo = Vec3::new(lo.x.min(q.dot(wall.right)), lo.y.min(q.dot(wall.up)), 0.0);
+        hi = Vec3::new(hi.x.max(q.dot(wall.right)), hi.y.max(q.dot(wall.up)), 0.0);
+        // Power-law film drainage: about 1.5 cm/s downward on the vertical wall.
+        assert!(
+            p.velocity.y < 0.0 && p.velocity.y > -0.03,
+            "{:?}",
+            p.velocity
+        );
+    }
+    // Spread by incompressibility into a disc of a few centimeters (Laan et al. ~5.8 cm).
+    let (w, h) = (hi.x - lo.x, hi.y - lo.y);
+    assert!(
+        (0.04..0.08).contains(&w) && (0.04..0.08).contains(&h),
+        "{w} x {h}"
+    );
+}
+#[test]
+fn film_drainage_follows_the_power_law_nusselt_velocity() {
+    let c = Config::default();
+    let flow = portal_render::liquid::FilmFlow::from_config(&c, 0.0034);
+    let wall = flow.drainage(Vec3::new(0.0, 0.0, -1.0));
+    let (n, k, rho, g): (f64, f64, f64, f64) = (1.6, 0.8, 1200.0, 9.80665);
+    let expected =
+        n / (2.0 * n + 1.0) * (rho * g / k).powf(1.0 / n) * 0.0034_f64.powf((n + 1.0) / n);
+    assert!(
+        (wall.y + expected).abs() < 1e-12 * expected,
+        "{wall:?} vs {expected}"
+    );
+    assert!((0.013..0.017).contains(&expected));
+    assert_eq!(
+        flow.drainage(Vec3::Y),
+        Vec3::ZERO,
+        "a horizontal film does not drain"
+    );
+    // The tangential velocity relaxes toward drainage; the normal part is removed.
+    let v = flow.velocity(
+        Vec3::new(0.0, 0.0, -1.0),
+        Vec3::new(3.0, 0.0, 5.0),
+        1.0 / 240.0,
+    );
+    assert_eq!(v.z, 0.0);
+    assert!((v - wall).length() < 1e-5, "{v:?}");
+}

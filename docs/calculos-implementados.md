@@ -54,6 +54,8 @@ A especificação permanece em [46 pastas MathML](matematica/README.md). A tabel
 | 48 — Propulsão por mola | [propulsion.rs](../crates/portal-core/src/propulsion.rs) | Hooke com eficiência configurada e recuo |
 | 49 — Dispositivo na mão | [handheld.rs](../crates/portal-core/src/handheld.rs), [device_display.rs](../crates/portal-render/src/device_display.rs) | Pose de pegada, telêmetro multizona, nivelamento com a saída, Newton em elevação/azimute e rumo; sensor ideal |
 | 50 — Tecido do espaço-tempo | [spacetime.rs](../crates/portal-core/src/spacetime.rs), [spacetime.html](../crates/portal-render/src/spacetime.html), [spacetime_web.rs](../crates/portal-desktop/src/spacetime_web.rs) | Potencial de campo fraco com E/c², raio de Schwarzschild, desvio da luz, ritmo de relógios, ρc² e pressões do Ellis, integral −πc⁴b/(2G), embedding |
+| 51 — Película e molhamento | [liquid.rs](../crates/portal-render/src/liquid.rs), [composite.wgsl](../crates/portal-desktop/src/composite.wgsl) | Contato que molha a face, drenagem de Nusselt para lei de potência, relaxação viscosa, assentamento e escurecimento de Lekner–Dorf; visual, reologia não calibrada |
+| 52 — Ancoragem na borda | [ballistics.rs](../crates/portal-core/src/physics/ballistics.rs), [firing.rs](../crates/portal-core/src/firing.rs), [simulation.rs](../crates/portal-core/src/simulation.rs) | Centro da abertura limitado à parede e marca dentro da elipse reduzida pela margem; regra de projeto |
 
 ## Extensões que não são resultados físicos
 

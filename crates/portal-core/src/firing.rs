@@ -62,6 +62,8 @@ impl FiringPolicy {
 pub struct PredictedImpact {
     pub flight_s: f64,
     pub body: Body,
+    /// Center of the opening anchored at the predicted mark, if it fits.
+    pub opening_center_m: Option<crate::math::Vec3>,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct Assessment {
@@ -119,11 +121,8 @@ pub fn assess(c: &Config, time_s: f64) -> Result<Assessment> {
     let predicted_impact = if reasons.is_empty() {
         match predict_wall_impact_at(c, c.world.aim, c.fluid.muzzle_speed_m_s, time_s) {
             Ok((flight_s, body)) => {
-                if !Wall::from_config(c).fits(
-                    body.position,
-                    c.portal.width_m * 0.5,
-                    c.portal.height_m * 0.5,
-                ) {
+                let opening_center_m = Wall::from_config(c).opening_center(c, body.position);
+                if opening_center_m.is_none() {
                     reasons.push(Reason::SurfaceTooSmall);
                 }
                 if (body.position - c.world.emitter_m).length() > p.max_distance_m {
@@ -135,7 +134,11 @@ pub fn assess(c: &Config, time_s: f64) -> Result<Assessment> {
                 if (body.position - c.world.emitter_m).length() > e.visibility_m {
                     reasons.push(Reason::VisibilityInsufficient);
                 }
-                Some(PredictedImpact { flight_s, body })
+                Some(PredictedImpact {
+                    flight_s,
+                    body,
+                    opening_center_m,
+                })
             }
             Err(error) => {
                 prediction_error = Some(error.0);

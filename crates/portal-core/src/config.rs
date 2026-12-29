@@ -75,6 +75,11 @@ pub struct PortalConfig {
     pub opening_s: f64,
     pub collapse_s: f64,
     pub destinations: Vec<String>,
+    /// Project rule (hypothesis): near an edge the opening may slide into the wall, as long
+    /// as the fluid mark stays inside the elliptical opening, `anchor_margin_m` from its rim.
+    /// Off keeps the opening centered on the mark (behaviour before 0.10.0).
+    pub slide_to_fit: bool,
+    pub anchor_margin_m: f64,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -163,6 +168,8 @@ impl Default for PortalConfig {
             opening_s: 1.5,
             collapse_s: 2.0,
             destinations: vec!["ALPHA".into(), "BETA".into(), "GAMMA".into()],
+            slide_to_fit: false,
+            anchor_margin_m: 0.10,
         }
     }
 }
@@ -318,6 +325,12 @@ impl Config {
         range(p.stability_s, 0.01, 3600.0, "portal.stability_s")?;
         range(p.opening_s, 1e-4, 60.0, "portal.opening_s")?;
         range(p.collapse_s, 1e-4, 60.0, "portal.collapse_s")?;
+        range(
+            p.anchor_margin_m,
+            0.0,
+            0.5 * p.width_m.min(p.height_m),
+            "portal.anchor_margin_m",
+        )?;
         check(
             !p.destinations.is_empty() && p.destinations.len() <= 16,
             "portal.destinations length",

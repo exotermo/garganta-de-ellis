@@ -68,7 +68,7 @@ A pegada padrão passou de `(0,16; −0,15; 0,55)` para `(0,10; −0,14; 0,62)` 
 
 | Bloco | Conteúdo |
 |---|---|
-| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `CORPO PASSA` |
+| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `PORTAL AJUSTADO` (cabe depois de deslizar para dentro da parede), `CORPO PASSA` |
 | Ajuste | Retículo com o desvio entre visada e cano; `EL`/`AZ` em graus, tempo de voo, erro residual, `TRAVADO`; `NIVEL SAIDA` quando o alvo foi nivelado |
 | Disparo real | Pressão e massa de CO₂ (ou energia da mola), velocidade, energia cinética, recuo, cargas de gás restantes |
 | Fluido e campo | Fluido restante e carga do campo **fictício**, separados da energia real |
@@ -83,6 +83,8 @@ A pegada padrão passou de `(0,16; −0,15; 0,55)` para `(0,10; −0,14; 0,62)` 
 - **Nivelamento com a saída.** Com `level_with_exit=true` e rede ativa, o alvo desce ou sobe até a altura do centro da boca de saída. Assim o piso é contínuo e o corpo atravessa e volta. Sem isso, mirar na altura dos olhos deixaria a borda inferior do portal a 0,22 m do chão, e o corpo não caberia.
 - **Propulsão.** Os modos `co2` e `spring` derivam `fluid.muzzle_speed_m_s` do modelo físico. O CO₂ é debitado a cada disparo (evento `propellant_used`). Abaixo de `min_gauge_pa`, o disparo é recusado com `propellant_depleted`.
 - **Energia.** A energia real do disparo (dezenas de joules) não se mistura com o orçamento fictício do campo (megajoules).
+- **Abertura ajustada perto das bordas (0.10.0).** Com `portal.slide_to_fit=true` (ligado nos perfis do aparelho), uma marca perto da borda não bloqueia mais o disparo. O centro da abertura desliza para dentro da parede, e a marca de fluido continua dentro da abertura, a pelo menos `portal.anchor_margin_m` (0,10 m) da borda. Só uma marca muito perto de uma quina, ou uma parede menor que a abertura, ainda dá `surface_too_small`. É uma regra de projeto: [família 52](matematica/52-ancoragem-borda/README.md).
+- **Nuvem de CO₂ (0.10.0, visual).** O gás de cada disparo, ~0,34 g ou ~185 ml expandido ao ar, forma na boca do cano uma névoa de condensação que cresce e some em ~0,3 s ([família 47](matematica/47-propulsao-co2/README.md)).
 
 ## Configuração
 

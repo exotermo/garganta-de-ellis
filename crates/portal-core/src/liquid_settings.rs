@@ -21,6 +21,8 @@ pub struct LiquidSettings {
     /// Dimensionless XSPH mixing, not the measured viscosity in Pa s.
     pub viscosity: f64,
     pub cohesion: f64,
+    /// Particles that touch the ground, wall or an obstacle wet it and drain as a film.
+    pub adhesion: bool,
     pub surface_radius_factor: f64,
     pub smoothing_passes: u32,
     pub index_of_refraction: f64,
@@ -42,6 +44,7 @@ impl Default for LiquidSettings {
             lifetime_s: 2.5,
             viscosity: 0.025,
             cohesion: 0.004,
+            adhesion: true,
             surface_radius_factor: 0.95,
             smoothing_passes: 3,
             index_of_refraction: 1.333,

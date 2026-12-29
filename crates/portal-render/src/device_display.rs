@@ -112,7 +112,9 @@ pub fn draw(c: &Config, s: &Snapshot) -> Frame {
         f.text(
             6,
             150,
-            if scan.portal_fits {
+            if scan.portal_adjusted {
+                "PORTAL AJUSTADO"
+            } else if scan.portal_fits {
                 "PORTAL CABE"
             } else if scan.uniform_target_wall {
                 "BORDA PROXIMA"

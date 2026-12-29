@@ -185,6 +185,35 @@ impl Wall {
         p.dot(self.right).abs() + half_width <= self.width * 0.5 + 1e-9
             && p.dot(self.up).abs() + half_height <= self.height * 0.5 + 1e-9
     }
+    /// Center of the opening anchored at the fluid mark `point`, or None if it cannot fit.
+    /// Without `portal.slide_to_fit` the opening is centered on the mark. With it, the
+    /// center is the mark clamped into the region where the opening fits (the nearest
+    /// such center), accepted only if the mark stays inside the opening ellipse with half
+    /// axes reduced by `anchor_margin_m`: `(Δx/(a−m))² + (Δy/(b−m))² ≤ 1`.
+    pub fn opening_center(&self, c: &Config, point: Vec3) -> Option<Vec3> {
+        let (a, b) = (c.portal.width_m * 0.5, c.portal.height_m * 0.5);
+        if !c.portal.slide_to_fit {
+            return self.fits(point, a, b).then_some(point);
+        }
+        let (lx, ly) = (self.width * 0.5 - a, self.height * 0.5 - b);
+        if lx < -1e-9 || ly < -1e-9 {
+            return None;
+        }
+        let p = point - self.center;
+        let (x, y) = (p.dot(self.right), p.dot(self.up));
+        let (cx, cy) = (
+            x.clamp(-lx.max(0.0), lx.max(0.0)),
+            y.clamp(-ly.max(0.0), ly.max(0.0)),
+        );
+        let (dx, dy) = (x - cx, y - cy);
+        let (ax, ay) = (a - c.portal.anchor_margin_m, b - c.portal.anchor_margin_m);
+        let inside = if ax <= 0.0 || ay <= 0.0 {
+            dx.abs() <= 1e-9 && dy.abs() <= 1e-9
+        } else {
+            (dx / ax).powi(2) + (dy / ay).powi(2) <= 1.0 + 1e-12
+        };
+        inside.then(|| point - self.right * dx - self.up * dy)
+    }
 }
 
 /// Predicts a point impact on the configured finite wall, accounting for earlier ground contact.

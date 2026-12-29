@@ -1,0 +1,31 @@
+   Compiling portal-core v0.9.1 (<repo>/crates/portal-core)
+   Compiling portal-render v0.9.1 (<repo>/crates/portal-render)
+    Finished `release` profile [optimized] target(s) in 21.16s
+     Running tests/liquid_perf.rs (target/release/deps/liquid_perf-26d1c93a3c6bdcf0)
+
+running 1 test
+t=0.03 CHARGING   N=0    nucleo=  0.15 ms liquido=   0.01 ms overlay=  1.77 ms vizinhos=0 paradas=0 parede=0
+t=0.23 CHARGING   N=0    nucleo=  0.00 ms liquido=   0.00 ms overlay=  0.29 ms vizinhos=0 paradas=0 parede=0
+t=0.43 OPENING    N=384  nucleo=  0.01 ms liquido=  22.99 ms overlay=  0.43 ms vizinhos=47 paradas=0 parede=380
+t=0.63 OPENING    N=384  nucleo=  0.01 ms liquido=   1.07 ms overlay=  0.29 ms vizinhos=0 paradas=384 parede=384
+t=0.83 OPENING    N=384  nucleo=  0.01 ms liquido=   1.25 ms overlay=  0.32 ms vizinhos=0 paradas=384 parede=384
+t=1.03 OPENING    N=384  nucleo=  0.01 ms liquido=   1.09 ms overlay=  0.26 ms vizinhos=0 paradas=384 parede=384
+t=1.23 OPENING    N=384  nucleo=  0.01 ms liquido=   1.25 ms overlay=  0.26 ms vizinhos=0 paradas=384 parede=384
+t=1.43 OPENING    N=384  nucleo=  0.01 ms liquido=   1.21 ms overlay=  0.30 ms vizinhos=0 paradas=384 parede=384
+t=1.63 OPENING    N=384  nucleo=  0.01 ms liquido=   1.10 ms overlay=  0.31 ms vizinhos=0 paradas=384 parede=384
+t=1.83 OPENING    N=384  nucleo=  0.01 ms liquido=   1.07 ms overlay=  0.31 ms vizinhos=0 paradas=384 parede=384
+t=2.03 STABLE     N=384  nucleo=  0.01 ms liquido=   1.14 ms overlay=  0.33 ms vizinhos=0 paradas=384 parede=384
+t=2.23 STABLE     N=384  nucleo=  0.01 ms liquido=   1.06 ms overlay=  0.26 ms vizinhos=0 paradas=384 parede=384
+t=2.43 STABLE     N=384  nucleo=  0.01 ms liquido=   1.30 ms overlay=  0.31 ms vizinhos=0 paradas=384 parede=384
+t=2.63 STABLE     N=384  nucleo=  0.01 ms liquido=   1.12 ms overlay=  0.29 ms vizinhos=0 paradas=384 parede=384
+t=2.83 STABLE     N=0    nucleo=  0.01 ms liquido=   0.41 ms overlay=  0.33 ms vizinhos=0 paradas=0 parede=0
+t=3.03 STABLE     N=0    nucleo=  0.01 ms liquido=   0.00 ms overlay=  0.28 ms vizinhos=0 paradas=0 parede=0
+t=3.23 STABLE     N=0    nucleo=  0.01 ms liquido=   0.00 ms overlay=  0.29 ms vizinhos=0 paradas=0 parede=0
+t=3.43 STABLE     N=0    nucleo=  0.01 ms liquido=   0.00 ms overlay=  0.28 ms vizinhos=0 paradas=0 parede=0
+t=3.63 STABLE     N=0    nucleo=  0.01 ms liquido=   0.00 ms overlay=  0.29 ms vizinhos=0 paradas=0 parede=0
+t=3.83 STABLE     N=0    nucleo=  0.01 ms liquido=   0.00 ms overlay=  0.29 ms vizinhos=0 paradas=0 parede=0
+quadros=120 medio=1.51 ms pior=23.44 ms
+test handheld_shot_liquid_frame_cost ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+

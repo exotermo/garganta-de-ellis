@@ -419,32 +419,29 @@ impl Simulation {
                         } else if !self.wall.fits(impact.position, 0.0, 0.0) {
                             self.miss(Reason::OutsideWall, time, &mut events);
                         } else {
+                            let opening = self.wall.opening_center(&self.config, impact.position);
                             self.last_impact = Some(Impact {
                                 position: impact.position,
                                 flight_s: self.flight_s,
+                                opening_center_m: opening.unwrap_or(impact.position),
                             });
                             self.emit(
                                 time,
                                 EventKind::Impact {
                                     position: impact.position,
                                     flight_s: self.flight_s,
+                                    opening_center: opening,
                                 },
                                 &mut events,
                             );
-                            if !self.wall.fits(
-                                impact.position,
-                                self.config.portal.width_m * 0.5,
-                                self.config.portal.height_m * 0.5,
-                            ) {
-                                self.miss(Reason::SurfaceTooSmall, time, &mut events);
-                            } else {
+                            if let Some(opening) = opening {
                                 self.set_energy(
                                     self.energy.get() - self.config.device.opening_cost_j,
                                 );
                                 self.transition(State::Opening, time, &mut events);
                                 if self.config.network.enabled {
                                     let entry = crate::network::Mouth::new(
-                                        impact.position,
+                                        opening,
                                         self.wall.normal,
                                         self.wall.up,
                                     );
@@ -462,6 +459,8 @@ impl Simulation {
                                         &mut events,
                                     );
                                 }
+                            } else {
+                                self.miss(Reason::SurfaceTooSmall, time, &mut events);
                             }
                         }
                     } else {
@@ -569,7 +568,7 @@ impl Simulation {
                     id: self.shots_fired,
                     destination: self.destination,
                     entry: crate::network::Mouth::new(
-                        impact.position,
+                        impact.opening_center_m,
                         self.wall.normal,
                         self.wall.up,
                     ),

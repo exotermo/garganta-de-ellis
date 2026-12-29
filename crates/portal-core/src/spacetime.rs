@@ -337,7 +337,7 @@ pub fn view(c: &Config, s: &Snapshot, player: Option<&Player>) -> SpacetimeView 
         .portal_pair
         .as_ref()
         .map(|p| p.entry.center_m)
-        .or(s.last_impact.map(|i| i.position))
+        .or(s.last_impact.map(|i| i.opening_center_m))
         .unwrap_or(c.world.wall_center_m);
     let mut projectile_path = None;
     if let Some(body) = s.projectile {

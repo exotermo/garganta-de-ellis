@@ -58,6 +58,8 @@ Abra [index.xhtml](index.xhtml) em um navegador com suporte a MathML para visual
 | [48-propulsao-mola](48-propulsao-mola/README.md) | Propulsão por mola e pistão | Lei de Hooke com eficiência configurada |
 | [49-dispositivo-mao](49-dispositivo-mao/README.md) | Pose na mão, telêmetro, ajuste de tiro e navegação | Geometria, método de Newton e regra de projeto |
 | [50-tecido-espaco-tempo](50-tecido-espaco-tempo/README.md) | Campo fraco das massas, relógios e garganta de Ellis com densidade de energia exigida | Relatividade geral linearizada e equações de Einstein; garganta hipotética |
+| [51-pelicula-molhamento](51-pelicula-molhamento/README.md) | Película, molhamento, drenagem e escurecimento da superfície | Modelo visual com leis conhecidas e reologia não calibrada |
+| [52-ancoragem-borda](52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | Regra de projeto (hipótese) |
 
 ## Formato e convenções
 
