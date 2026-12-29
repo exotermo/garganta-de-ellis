@@ -25,3 +25,5 @@ Essas expressões também estão no MathML: `a` é roughness, `n_h=N·H`, `n_l=m
 Exemplos: incidência normal com `η=1,333` dá `F≈0,02037`. Com `σ_a=2 m⁻¹`, caminho de zero transmite 1 e caminho de 1 m transmite `exp(−2)≈0,135335`. Os testes conferem esses limites e o aumento da reflexão em incidência rasante.
 
 Código: [material e superfície](../../../crates/portal-render/src/liquid_surface.rs), [testes](../../../crates/portal-render/tests/liquid.rs). Esta renderização melhora a aparência do efeito; não valida a óptica real de um fluido sem dados materiais.
+
+A película fina que fica numa superfície (0.10.0) quase não aparece por estas equações: com 3 mm, ela transmite quase tudo. O que se vê é o escurecimento da superfície molhada, descrito na [família 51](../51-pelicula-molhamento/README.md).

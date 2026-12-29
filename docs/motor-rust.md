@@ -65,7 +65,7 @@ Tick 1 representa `[0,h]`. Eventos de comando ocorrem no início do intervalo; c
 
 Energia é integrada somente em CHARGING e drenada somente em STABLE, além dos custos instantâneos. Atingir capacidade e atingir limiar são conceitos diferentes. Energia esgotada ganha empate com o limite temporal. O colapso por cancelamento durante abertura parte da abertura visual corrente, sem saltar para uma elipse completa.
 
-Eventos incluem `state_changed`, `command_rejected`, `destination_selected`, `shot_fired`, `fluid_low`, `impact`, `shot_missed`, `portal_opened`, `portal_closing` e `portal_closed`. Os motivos são enums, incluindo `surface_too_small`, `ground_impact`, `flight_expired` e `numerical_instability`.
+Eventos incluem `state_changed`, `command_rejected`, `destination_selected`, `shot_fired`, `fluid_low`, `impact`, `shot_missed`, `portal_opened`, `portal_closing` e `portal_closed`. O evento `impact` traz também `opening_center`, o centro da abertura ancorada na marca (diferente da posição quando ela deslizou para caber; `null` quando não cabe). Os motivos são enums, incluindo `surface_too_small`, `ground_impact`, `flight_expired` e `numerical_instability`.
 
 ## Configuração ativa
 
