@@ -6,6 +6,10 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
+Nada ainda.
+
+## [0.10.0] — 2026-12-29
+
 ### Corrigido
 - Travamento do fluido na abertura do portal. A vizinhança do PBF é montada uma vez por subpasso, numa tabela de hash espacial sem alocação por partícula; os subpassos passaram de 1/480 s para 1/240 s; e a película assentada sai do cálculo de pressão. No disparo do perfil de CO₂, sem janela nesta máquina, a média passou de 24,73 para 1,51 ms por quadro e o pior quadro de 61,23 para 23,44 ms.
 - O líquido quicava na parede e quase todo caía no chão (2 a 4 de 384 partículas ficavam na parede).

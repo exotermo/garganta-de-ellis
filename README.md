@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue)](#apêndice-d--licença)
-![Versão 0.9.1](https://img.shields.io/badge/vers%C3%A3o-0.9.1-informational)
+![Versão 0.10.0](https://img.shields.io/badge/vers%C3%A3o-0.10.0-informational)
 ![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange)
 
 ![Ida e volta em primeira pessoa pelo par de portais](docs/imagens/travessia-portais.gif)
