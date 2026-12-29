@@ -1402,7 +1402,7 @@ dependencies = [
 
 [[package]]
 name = "portal-cli"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "clap",
  "portal-core",
@@ -1413,7 +1413,7 @@ dependencies = [
 
 [[package]]
 name = "portal-core"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1422,7 +1422,7 @@ dependencies = [
 
 [[package]]
 name = "portal-desktop"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "clap",
  "pollster",
@@ -1435,7 +1435,7 @@ dependencies = [
 
 [[package]]
 name = "portal-render"
-version = "0.9.1"
+version = "0.10.0"
 dependencies = [
  "font8x8",
  "png",
