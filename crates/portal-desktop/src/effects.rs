@@ -35,6 +35,9 @@ pub struct Effects {
     count: u32,
     passes: usize,
     pub uploaded_particle_bytes: usize,
+    /// Shots seen and the simulation time of the last one, for the CO2 discharge cloud.
+    shots_seen: u64,
+    last_shot_s: f64,
 }
 
 fn target(
@@ -206,6 +209,21 @@ pub fn inspection_camera(s: &Snapshot) -> portal_core::player::ViewPose {
 }
 fn bytes(values: impl IntoIterator<Item = f32>) -> Vec<u8> {
     values.into_iter().flat_map(f32::to_le_bytes).collect()
+}
+/// CO2 discharge cloud: age since the dose left the nozzle (s) and initial radius (m).
+/// The gas of one shot, expanded to ambient, occupies `V = m R T / p` (R = 188.9 J/(kg K)
+/// for CO2); the cloud starts as a sphere of that volume. A radius of 0 disables it.
+fn co2_cloud(c: &Config, s: &portal_core::Snapshot, last_shot_s: f64) -> (f64, f64) {
+    let Some(plan) = &s.shot_plan else {
+        return (1000.0, 0.0);
+    };
+    if plan.kind != portal_core::propulsion::PropulsionKind::Co2 || !last_shot_s.is_finite() {
+        return (1000.0, 0.0);
+    }
+    let e = &s.environment;
+    let volume = plan.gas_used_kg * 188.9 * (e.temperature_c + 273.15) / e.pressure_pa;
+    let radius = (3.0 * volume / (4.0 * std::f64::consts::PI)).cbrt();
+    (s.time_s - last_shot_s - c.render.liquid.discharge_s, radius)
 }
 fn v(p: Vec3, w: f64) -> [f32; 4] {
     [p.x as f32, p.y as f32, p.z as f32, w as f32]
@@ -473,6 +491,8 @@ impl Effects {
             count: 0,
             passes: 0,
             uploaded_particle_bytes: 0,
+            shots_seen: 0,
+            last_shot_s: f64::NEG_INFINITY,
         }
     }
     pub fn update(&mut self, queue: &wgpu::Queue, s: &Snapshot, fluid: &Fluid, view: LiquidView) {
@@ -505,7 +525,9 @@ impl Effects {
         } else {
             1.0
         };
-        let center = s.last_impact.map_or(c.world.wall_center_m, |i| i.position);
+        let center = s
+            .last_impact
+            .map_or(c.world.wall_center_m, |i| i.opening_center_m);
         // Impact timestamp is not in Snapshot; entering Opening is its exact timestamp.
         // Stable entered after opening_s, Collapsing may start early. Effects use aperture;
         // the short impact pulse is restricted to Opening and measured from its entry.
@@ -514,6 +536,13 @@ impl Effects {
         } else {
             1000.0
         };
+        if s.shots_fired < self.shots_seen {
+            self.last_shot_s = f64::NEG_INFINITY;
+        } else if s.shots_fired > self.shots_seen {
+            self.last_shot_s = s.time_s;
+        }
+        self.shots_seen = s.shots_fired;
+        let (cloud_age, cloud_radius) = co2_cloud(c, s, self.last_shot_s);
         let state = match s.state {
             State::Idle => 0.,
             State::Charging => 1.,
@@ -565,13 +594,13 @@ impl Effects {
                 s.environment.visibility_m as f32,
                 (s.destination % 3) as f32,
                 c.world.obstacles.len() as f32,
-                0.,
+                cloud_age as f32,
             ],
             [
                 s.energy_j as f32,
                 s.remaining_s as f32,
                 scene_fraction as f32,
-                0.,
+                cloud_radius as f32,
             ],
             [
                 f32::from(c.render.rift.enabled),
