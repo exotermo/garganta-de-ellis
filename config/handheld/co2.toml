@@ -33,6 +33,9 @@ mass_kg=75.0
 # An ellipse needs more clearance than a rectangular doorway of the same height.
 width_m=1.4
 height_m=2.8
+# Near an edge the opening slides into the wall; the fluid mark stays inside it (hypothesis).
+slide_to_fit=true
+anchor_margin_m=0.10
 
 [render]
 width=960
