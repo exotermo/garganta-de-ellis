@@ -137,6 +137,23 @@ fn ggx(n: vec3<f32>,v: vec3<f32>,roughness: f32,ior: f32) -> vec3<f32> {
     let f0=pow((ior-1.)/(ior+1.),2.);let f=f0+(1.-f0)*pow(1.-vh,5.);
     return vec3(4.,4.8,5.2)*min(distribution*geometry*f/(4.*nv),80.);
 }
+// Condensation cloud of the CO2 that leaves the nozzle behind the dose (visual model).
+// Isentropic expansion from the regulator cools the gas well below the dew point, so the
+// humid air it entrains fogs. A turbulent puff grows as r=r0(1+t/t0)^(1/4) and drifts
+// along the barrel; its optical depth falls with dilution (r0/r)^2 and evaporation.
+fn co2_cloud(d: vec3<f32>, scene_distance: f32, color: vec3<f32>) -> vec3<f32> {
+    let age=u.environment.w;let r0=u.resources.w;
+    if r0<=0. || age<0. || age>1.2 {return color;}
+    let growth=pow(1.+age/.012,.25);let r=r0*growth;
+    let center=u.emitter.xyz+u.aim_fill.xyz*(r0*(.6+3.*(growth-1.)));
+    let along=dot(center-u.camera_time.xyz,d);
+    if along<=0. || along>scene_distance {return color;}
+    let miss=length(u.camera_time.xyz+d*along-center);
+    let depth=2.5/(growth*growth)*exp(-age/.35)*exp(-miss*miss/(r*r));
+    let wisps=.65+.7*fbm((u.camera_time.xyz+d*along-center)/r*2.+vec3(0.,age*2.,0.));
+    let alpha=1.-exp(-depth*wisps);
+    return mix(color,vec3(.82,.86,.9)*(.55+.45*environment_light(vec3(0.,1.,0.))),alpha);
+}
 @fragment fn composite(in: FullscreenOut) -> @location(0) vec4<f32> {
     let d=world_ray(in.uv);let hit=scene_hit(u.camera_time.xyz,d);
     let bent=rift_ray(u.camera_time.xyz,d,hit);var color=scene_color(u.camera_time.xyz,bent.direction,bent.hit);
@@ -146,7 +163,17 @@ fn ggx(n: vec3<f32>,v: vec3<f32>,roughness: f32,ior: f32) -> vec3<f32> {
         let ior=u.material.x;let f=fresnel(clamp(dot(n,v),0.,1.),ior);let refracted=refract(d,n,1./ior);
         let path=textureLoad(thickness_image,pixel,0).x/max(abs(dot(n,refracted)),.2);
         let transmission=exp(-u.absorption.xyz*path);
-        let background=sample_scene(p+refracted*.002,refracted);
+        var background=sample_scene(p+refracted*.002,refracted);
+        // Liquid lying on the solid (film): wet darkening of the diffuse surface below,
+        // Lekner and Dorf 1988, a_w=a(1-r_e)(1-r_i)/(1-a r_i), r_i=1-(1-r_e)/n^2.
+        // Not where the open mouth replaces the wall: there the view passes through.
+        let mouth=p-u.portal_center.xyz;
+        let q=vec2(dot(mouth,u.wall_right.xyz),dot(mouth,u.wall_up.xyz))/max(u.portal.xy*sqrt(u.portal.z),vec2(1e-5));
+        let through=u.portal.z>.00001 && u.wall_right.w>.5 && dot(q,q)<1.;
+        if !through && dot(d,u.forward_charge.xyz)*hit.distance-data.x<.02 {
+            let re=.06;let ri=1.-(1.-re)/(ior*ior);let a=clamp(background,vec3(0.),vec3(1.));
+            background=background*(1.-re)*(1.-ri)/(1.-a*ri);
+        }
         let reflected=environment_light(reflect(d,n));
         color=f*reflected+(1.-f)*(transmission*background+(1.-transmission)*vec3(.015,.20,.09))+ggx(n,v,u.material.y,ior);
         // Subtle speed-weighted energy inclusions, tied to actual particle velocity/age.
@@ -154,5 +181,6 @@ fn ggx(n: vec3<f32>,v: vec3<f32>,roughness: f32,ior: f32) -> vec3<f32> {
         color+=vec3(.025,.5,.32)*excitation*u.network_phase.w*(.3+.7*pow(1.-max(dot(n,v),0.),3.));
         if u.material.w>.5 {color=.5+.5*n;}
     }
+    color=co2_cloud(d,hit.distance,color);
     return vec4(max(color,vec3(0.)),1.);
 }

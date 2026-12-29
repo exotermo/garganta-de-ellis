@@ -274,6 +274,29 @@ check_rel('mouths_alpha_drift_s_day',_G*_M*(20**2-4**2)/(2*(_R+1.24939212427)**3
 # Mouths at y=1.249 m: r0=R+y. The closed form ignores the 4e-12 m height mismatch.
 check_rel('mouths_alpha_body_J',75*_G*_M*(20**2-4**2)/(2*(_R+1.24939212427)**3),.022196241087398025,1e-6)
 check_rel('st_body_dose_ratio',(_G*75/(_c2*.22))/(_G*(.018+1615952.1607438878/_c2)/(_c2*_Rd)),289.75679345544097)
+# 0.10.0: wetting film (51), CO2 discharge cloud (47) and anchoring near edges (52).
+_n,_K,_rho,_g=1.6,.8,1200.,9.80665
+_l=(15e-6/384)**(1/3)
+check_rel('film_spacing_mm',_l*1e3,3.3930220207436346)
+check_rel('film_drainage_cm_s',_n/(2*_n+1)*(_rho*_g/_K)**(1/_n)*_l**((_n+1)/_n)*100,1.4887833512501072)
+_v=38.78358759406699;_D=2*(3*15e-6/(4*_m.pi))**(1/3);_mu=_K*(_v/_D)**(_n-1)
+_Re=_rho*_v*_D/_mu;_We=_rho*_v**2*_D/.072;_P=_We*_Re**-.4
+check_rel('film_dose_viscosity',_mu,58.19159320033856)
+check_rel('film_reynolds',_Re,24.47183433764597)
+check_rel('film_spread_beta',_Re**.2*_m.sqrt(_P)/(1.24+_m.sqrt(_P)),1.890468085711433)
+check_rel('film_spread_cm',_Re**.2*_m.sqrt(_P)/(1.24+_m.sqrt(_P))*_D*100,5.784514255795489)
+_dj=2*_m.sqrt(15e-6/(_v*.035*_m.pi));_muj=_K*(_v/_dj)**(_n-1);_Oh=_muj/_m.sqrt(_rho*.072*_dj)
+check_rel('jet_ohnesorge',_Oh,360.13469223395197)
+check_rel('jet_breakup_km',12*_m.sqrt(_rho*_v**2*_dj/.072)*(1+3*_Oh)*_dj/1e3,14.926418649097523)
+_ri=1-(1-.06)/1.333**2
+check_rel('wet_internal_reflectance',_ri,.4709855258263178)
+check_rel('wet_albedo',.3*(1-.06)*(1-_ri)/(1-.3*_ri),.17372927371686725)
+_V=.000338055019289595*188.9*293.15/101325
+check_rel('co2_cloud_ml',_V*1e6,184.75348216241095)
+check_rel('co2_cloud_r0_cm',(3*_V/(4*_m.pi))**(1/3)*100,3.53319825890158)
+check_rel('co2_isentropic_K',293.15*(101325/1101325)**(.29/1.29),171.4533452244146)
+check_rel('anchor_edge_ellipse',(.4/.6)**2,4/9)
+check_rel('anchor_corner_ellipse',(.65/.6)**2+(1.35/1.3)**2,2.2520134779750167)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,

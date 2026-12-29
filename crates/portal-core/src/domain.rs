@@ -94,6 +94,8 @@ pub enum EventKind {
     Impact {
         position: Vec3,
         flight_s: f64,
+        /// Center of the opening; differs from `position` when it slid to fit the wall.
+        opening_center: Option<Vec3>,
     },
     ShotMissed {
         reason: Reason,
@@ -148,6 +150,8 @@ pub struct DomainEvent {
 pub struct Impact {
     pub position: Vec3,
     pub flight_s: f64,
+    /// Center of the opening anchored at the mark (`portal.slide_to_fit`).
+    pub opening_center_m: Vec3,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct Snapshot {

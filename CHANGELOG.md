@@ -8,6 +8,24 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 Nada ainda.
 
+## [0.10.0] — 2026-12-29
+
+### Corrigido
+- Travamento do fluido na abertura do portal. A vizinhança do PBF é montada uma vez por subpasso, numa tabela de hash espacial sem alocação por partícula; os subpassos passaram de 1/480 s para 1/240 s; e a película assentada sai do cálculo de pressão. No disparo do perfil de CO₂, sem janela nesta máquina, a média passou de 24,73 para 1,51 ms por quadro e o pior quadro de 61,23 para 23,44 ms.
+- O líquido quicava na parede e quase todo caía no chão (2 a 4 de 384 partículas ficavam na parede).
+
+### Adicionado
+- Película de molhamento: o fluido adere à face que atinge, se espalha (~5 cm), escorre pela drenagem de Nusselt para fluido de lei de potência (~1,5 cm/s) e pinga pela borda. Chave `render.liquid.adhesion`. Família 51.
+- Escurecimento da superfície molhada (Lekner–Dorf), fora da boca aberta.
+- Nuvem de condensação do CO₂ na boca do cano, dimensionada pela massa de gás do disparo. Família 47.
+- Abertura ancorada na marca perto das bordas: `portal.slide_to_fit` e `portal.anchor_margin_m`, ligados nos perfis do aparelho e da rede. Inclui `opening_center` no evento `impact`, `last_impact.opening_center_m` e `PORTAL AJUSTADO` na tela. É uma regra de projeto (hipótese). Família 52.
+- Teste de medição `liquid_perf` (`--ignored`) e testes da película, da drenagem, da vizinhança e da ancoragem.
+
+### Alterado
+- O replay exige a versão nova: os manifestos da 0.9.1 não são compatíveis.
+
+Registro: [fluido-portal-borda-2026-12-29](docs/pesquisa/fluido-portal-borda-2026-12-29/README.md).
+
 ## [0.9.1] — 2026-12-04
 
 Primeira versão publicada no repositório. O motor é o mesmo de 2026-10-19; a publicação acrescentou o repositório, a documentação em formato de livro e o CI.

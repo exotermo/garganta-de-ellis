@@ -49,6 +49,15 @@ O evento `shot_fired` é a única origem de partículas do dispositivo. Uma reje
 
 Equações e limites: [31 — kernels](matematica/31-particulas-kernels/README.md) e [32 — PBF](matematica/32-fluido-pbf/README.md). Código: [liquid.rs](../crates/portal-render/src/liquid.rs).
 
+### Película na superfície e desempenho (0.10.0)
+
+- **Molhamento.** A partícula que toca o chão, a parede-alvo ou um obstáculo passa a molhar essa face. Ela fica presa ao plano, escorre pela drenagem de uma película de lei de potência (~1,5 cm/s na parede vertical) e só sai da face pela borda, de onde cai livre. Antes, o líquido quicava, escorregava e acabava no chão. O tanque do `fluid-demo` mantém o contato antigo, para empoçar em volume. Chave: `render.liquid.adhesion` (padrão `true`).
+- **Assentamento.** A película espalhada, lenta e sem compressão fica assentada: escorre com a drenagem e serve de fronteira para o líquido que chega, sem entrar no cálculo de pressão.
+- **Vizinhança.** É montada uma vez por subpasso, numa tabela de hash espacial com ordenação por contagem e sem alocação por partícula, e reaproveitada para a densidade e a viscosidade. Os subpassos passaram de 1/480 s para 1/240 s.
+- **Parede molhada.** O compositor escurece a superfície sob a película pelo modelo de Lekner e Dorf, mas não dentro da boca aberta.
+
+Detalhes e números: [família 51](matematica/51-pelicula-molhamento/README.md) e [registro da entrega](pesquisa/fluido-portal-borda-2026-12-29/README.md).
+
 ## Superfície e iluminação
 
 A renderização usa profundidade frontal de splats esféricos, espessura ponderada pelo volume nominal, filtro bilateral e normais reconstruídas. Essa organização é descrita por [Simon Green, NVIDIA, 2010](https://developer.download.nvidia.com/presentations/2010/gdc/Direct3D_Effects.pdf). A implementação atual é isotrópica e não reconstrói uma malha volumétrica.
@@ -115,4 +124,4 @@ O GIF publicado foi apenas empacotado a partir dos PNGs do motor com FFmpeg; FFm
 
 O [resultado da entrega](resultado-fluidos.md) registra execução, imagens e **43 testes aprovados**. Eles verificam redução de compressão, simetria simples, contatos, limites ópticos, oclusão, ciclo de vida, frequência de desenho e workflow CLI.
 
-O modelo não está calibrado hidrodinamicamente: não resolve pressão/temperatura no bico, ruptura real de jato, reologia não newtoniana, termodinâmica, vorticidade confinada, espuma ou tensão superficial física. Restrições, bordas e limites de correção também podem dissipar energia ou introduzir erro de densidade. A imagem continua dependente de resolução e câmera. O próximo trabalho físico depende de observações reais; a medição no aparelho permanece para o fim.
+O modelo não está calibrado hidrodinamicamente: não resolve pressão/temperatura no bico, ruptura real de jato (para este gel, a estimativa de Weber nem prevê ruptura antes do alvo; ver a [família 51](matematica/51-pelicula-molhamento/README.md)), reologia não newtoniana no volume (só na drenagem da película), termodinâmica, vorticidade confinada, espuma ou tensão superficial física. Restrições, bordas e limites de correção também podem dissipar energia ou introduzir erro de densidade. A imagem continua dependente de resolução e câmera. O próximo trabalho físico depende de observações reais; a medição no aparelho permanece para o fim.

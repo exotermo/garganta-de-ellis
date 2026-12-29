@@ -1,6 +1,6 @@
 # Documentação do portal-sim
 
-**Comece pelo [livro no README](../README.md)**: instalação, uso, arquitetura, a matemática das 50 famílias, as decisões e a história do projeto. Esta página é o índice dos manuais detalhados. O repositório público é [exotermo/garganta-de-ellis](https://github.com/exotermo/garganta-de-ellis); as regras de colaboração estão em [CONTRIBUTING.md](../CONTRIBUTING.md) e as versões no [CHANGELOG](../CHANGELOG.md).
+**Comece pelo [livro no README](../README.md)**: instalação, uso, arquitetura, a matemática das 52 famílias, as decisões e a história do projeto. Esta página é o índice dos manuais detalhados. O repositório público é [exotermo/garganta-de-ellis](https://github.com/exotermo/garganta-de-ellis); as regras de colaboração estão em [CONTRIBUTING.md](../CONTRIBUTING.md) e as versões no [CHANGELOG](../CHANGELOG.md).
 
 Pesquisa e planejamento revistos em **2026-10-18**. Fontes `latest` podem mudar; links versionados são preferidos para reproduzir decisões.
 

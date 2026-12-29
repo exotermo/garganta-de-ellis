@@ -121,6 +121,8 @@ pub struct SurfaceScan {
     pub uniform_target_wall: bool,
     /// The aperture ellipse fits on the wall around the desired impact.
     pub portal_fits: bool,
+    /// It fits only after sliding into the wall (`portal.slide_to_fit`).
+    pub portal_adjusted: bool,
     /// A standing body on the ground fits inside that aperture (player capsule rule).
     pub body_fits: bool,
 }
@@ -162,19 +164,22 @@ pub fn scan(c: &Config, pose: DevicePose, destination: usize) -> SurfaceScan {
     });
     let wall = Wall::from_config(c);
     let target = desired_target(c, pose, destination).map(|(_, target, _)| target);
-    let portal_fits =
-        target.is_some_and(|t| wall.fits(t, c.portal.width_m * 0.5, c.portal.height_m * 0.5));
-    let body_fits = portal_fits
-        && target.is_some_and(|t| {
-            let mouth = crate::network::Mouth::new(t, wall.normal, wall.up);
-            let feet = Vec3::new(t.x, c.world.ground_y_m, t.z);
-            crate::player::body_fits(c, mouth, feet, c.player.height_m)
-        });
+    let opening = target.and_then(|t| wall.opening_center(c, t));
+    let portal_fits = opening.is_some();
+    let portal_adjusted = target
+        .zip(opening)
+        .is_some_and(|(t, o)| (t - o).length() > 1e-9);
+    let body_fits = opening.is_some_and(|o| {
+        let mouth = crate::network::Mouth::new(o, wall.normal, wall.up);
+        let feet = Vec3::new(o.x, c.world.ground_y_m, o.z);
+        crate::player::body_fits(c, mouth, feet, c.player.height_m)
+    });
     SurfaceScan {
         zones,
         nearest_m,
         uniform_target_wall,
         portal_fits,
+        portal_adjusted,
         body_fits,
     }
 }

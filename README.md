@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue)](#apêndice-d--licença)
-![Versão 0.9.1](https://img.shields.io/badge/vers%C3%A3o-0.9.1-informational)
+![Versão 0.10.0](https://img.shields.io/badge/vers%C3%A3o-0.10.0-informational)
 ![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange)
 
 ![Ida e volta em primeira pessoa pelo par de portais](docs/imagens/travessia-portais.gif)
@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 50 famílias de equações](#capítulo-8--as-50-famílias-de-equações)
+  - [Capítulo 8 — As 52 famílias de equações](#capítulo-8--as-52-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -88,7 +88,7 @@ O guia [docs/TRANSFERENCIA.md](docs/TRANSFERENCIA.md) mostra como usar o Cargo d
 ### Conferir a instalação
 
 ```bash
-bash scripts/check.sh                              # formatação, Clippy e 99 testes
+bash scripts/check.sh                              # formatação, Clippy e 105 testes
 bash scripts/run.sh desktop --list-adapters        # adaptadores gráficos encontrados
 bash scripts/run.sh desktop --gpu-probe --backend vulkan --fallback   # teste fora da tela
 ```
@@ -164,6 +164,8 @@ O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](
 - **Nivelamento com a saída:** o alvo sobe ou desce até a altura do centro da boca de saída, para o piso continuar dos dois lados.
 - **Tela de 300×300:** mostra o telêmetro 4×4, se o portal e o corpo cabem, o ajuste de tiro, a energia **real** do disparo, a carga **fictícia** do campo e o rumo. `H` mostra uma cópia ampliada no canto.
 - **Arma 3D (0.8.1):** cano quadrado, câmara de carga transparente, empunhadura de pistola, guarda-mato e uma **tela inclinada no topo** com a mesma imagem da CLI. `I` liga uma câmera de inspeção.
+- **O fluido na superfície (0.10.0):** o gel molha a face que atinge e se espalha numa película de ~5 cm que escorre devagar (~1,5 cm/s), e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
+- **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
 
@@ -275,7 +277,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 50 famílias de equações
+## Capítulo 8 — As 52 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -315,6 +317,7 @@ Legenda da natureza: **F** física conhecida · **E** engenharia ou modelo efeti
 | [32](docs/matematica/32-fluido-pbf/README.md) | Fluido por restrições de posição (PBF) | `λ = −C/(Σ‖∇C‖² + ε)` | N/V |
 | [33](docs/matematica/33-superficie-fluido/README.md) | Superfície em espaço de imagem | profundidade + filtro bilateral | V |
 | [34](docs/matematica/34-optica-fluido/README.md) | Reflexão, refração e absorção | Fresnel, Snell, `T = e^(−σL)` | F/V |
+| [51](docs/matematica/51-pelicula-molhamento/README.md) | Película, drenagem e parede molhada | Nusselt `u = n/(2n+1)(ρg/K)^{1/n} δ^{(n+1)/n}`; Lekner–Dorf `a_w = a(1−r_e)(1−r_i)/(1−a r_i)` | F/V |
 
 ### 8.3 Relatividade
 
@@ -376,6 +379,7 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | [47](docs/matematica/47-propulsao-co2/README.md) | Propulsão por CO₂ | Span–Wagner `ln(p_sat/p_c) = (T_c/T)Σ a_i τ^k_i`; `v = C_d √(2Δp/ρ)` | F/E |
 | [48](docs/matematica/48-propulsao-mola/README.md) | Propulsão por mola | `E = ½kx²`, `v = √(2ηE/m)` | F/E |
 | [49](docs/matematica/49-dispositivo-mao/README.md) | Pose, telêmetro, ajuste de tiro e tela 3D | Newton `x_{k+1} = x_k − J⁻¹e(x_k)` | N/R |
+| [52](docs/matematica/52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | `c = clamp(marca)`, aceita se `(Δx/(a−m))² + (Δy/(b−m))² ≤ 1` | R |
 
 ### 8.8 Tempo, calibração e validação
 
@@ -394,6 +398,8 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | Os relógios mudariam como mostrado? | Sim. São efeitos medidos em laboratório (relógios ópticos) e corrigidos no GPS |
 | O portal abriria? | **Não há física conhecida para isso.** A garganta exigiria energia negativa da ordem de uma massa de Júpiter |
 | A distorção ao redor é real? | Não. É um efeito visual (famílias 39–40), separado da óptica de Ellis do interior |
+| O gel escorreria assim na parede? | Dentro do modelo, sim: película de Nusselt e espalhamento de Laan com a reologia do núcleo, que não foi medida. A tensão superficial é suposta |
+| O portal pode deslizar para longe da marca? | É regra de projeto: o campo é fictício. A marca precisa ficar dentro da abertura |
 | A energia do campo é real? | Não. É um orçamento fictício, mantido consistente e sempre positivo |
 
 ---
@@ -421,6 +427,8 @@ Decisões tomadas depois, registradas em [docs/CONTEXTO.md](docs/CONTEXTO.md):
 - **Nivelamento com a saída (0.8.0).** O alvo vai para a altura do centro da saída, para o piso continuar.
 - **Servidor web sem dependências (0.9.0).** `std::net` e SSE, escutando só em `127.0.0.1` por padrão.
 - **Trajetória sem correções pós-newtonianas (0.9.1).** Elas são de ~10⁻¹⁰ m e quebrariam os replays sem efeito mensurável. A estimativa aparece na página.
+- **Fluido que molha a superfície (0.10.0).** O gel passa a aderir e a escorrer como película, em vez de quicar e cair. Partículas assentadas saem do cálculo de pressão, o que tirou o travamento do impacto.
+- **Abertura que desliza para caber (0.10.0).** Perto de uma borda, o centro do portal vai para dentro da parede, e a marca de fluido continua dentro da abertura. A regra fica ligada nos perfis do aparelho e da rede e desligada no `Config` padrão.
 - **Medição e homologação física ficam para a última etapa**, por decisão do autor.
 
 ## Capítulo 10 — Linha do tempo das versões
@@ -443,6 +451,7 @@ O projeto foi desenvolvido **sem controle de versão** até a publicação, em 2
 | 0.8.1 | Arma 3D com tela no topo e câmera de inspeção |
 | 0.9.0 | Página do tecido do espaço-tempo (campo fraco e garganta de Ellis) |
 | 0.9.1 | A Terra como fonte dominante; publicação no GitHub |
+| 0.10.0 | Fluido que molha e escorre na superfície sem travar, nuvem de CO₂ e portal ajustado perto das bordas |
 
 ## Capítulo 11 — Complicações e superações
 
@@ -493,6 +502,19 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 12. **Contexto perdido entre máquinas e sessões.**
     - Causa: sem Git, o trabalho mudou de computador por ZIP.
     - Solução: [AGENTS.md](AGENTS.md) e [docs/CONTEXTO.md](docs/CONTEXTO.md) guardam as decisões de forma portátil. Agora existe este repositório.
+13. **A simulação travava ao abrir o portal (0.9.1, com Vulkan).**
+    - Causa: o autor gravou a tela. O quadro passava de ~3 ms para ~300 ms durante 2,4 s, e o atraso se acumulava. Não era a GPU: o fluido na CPU remontava a vizinhança 6 vezes por subpasso, num `HashMap` com SipHash, a 480 Hz. Além disso, o líquido quicava na parede e ficava ativo no chão.
+    - Solução: vizinhança montada uma vez por subpasso, numa tabela de hash espacial que devolve as mesmas vizinhas na mesma ordem; subpassos de 1/240 s; e a película assentada sai do cálculo de pressão. Nesta máquina, o disparo passou de 23 ms por quadro em média (58 ms no pior) para cerca de 1,5 ms (23 ms no pior quadro, o do impacto).
+14. **A película se empilhava em 8 mm.**
+    - Causa: o critério de assentamento olhava só a velocidade, e a velocidade relaxada já era a da drenagem antes de a pressão espalhar o líquido.
+    - Solução: assentar só quando, além de lenta, a partícula está sem compressão (`ρ ≤ 1,02`). A mancha passou a ter ~5,3 cm, perto dos 5,8 cm da correlação de Laan.
+15. **A película não aparecia na imagem.**
+    - Causa: um gel transparente de 3 mm quase não absorve nem reflete luz. Na vida real também é assim.
+    - Solução: o escurecimento de superfície molhada de Lekner e Dorf. Depois, um teste da elipse da boca, para a mancha não aparecer flutuando dentro do portal aberto.
+16. **Perto das quinas o disparo era recusado.**
+    - Causa: a abertura precisava caber centrada no ponto de impacto.
+    - Solução: a regra de ancoragem da [família 52](docs/matematica/52-ancoragem-borda/README.md).
+    - Registro: [fluido e borda](docs/pesquisa/fluido-portal-borda-2026-12-29/README.md).
 
 ---
 
@@ -501,21 +523,27 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 ## Capítulo 12 — Testes e integração contínua
 
 ```bash
-bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 99 testes
+bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 105 testes
 bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 6 testes gráficos
 python3 -I scripts/verify-docs.py                                # links, âncoras, MathML e exemplos numéricos
 ```
 
-- **99 testes automáticos**, entre eles:
+- **105 testes automáticos**, entre eles:
   - física e recursos;
   - óptica de Ellis (com convergência);
   - replay e PNG;
   - calibração e ambiente;
-  - fluido PBF;
+  - fluido PBF, película na parede e drenagem;
+  - abertura ajustada perto das bordas;
   - corpo, travessia e mouse/toque;
   - aparelho na mão e propulsão;
   - espaço-tempo, incluindo a integral numérica da energia da garganta contra a fórmula fechada.
 - **6 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais e a arma 3D com a tela no topo.
+- **1 medição de desempenho** (`--ignored`, em `--release`): o custo por quadro do disparo do perfil de CO₂, na máquina em que roda. É diagnóstico de desenvolvimento, não homologação:
+
+  ```bash
+  bash scripts/cargo.sh test --release -p portal-render --test liquid_perf -- --ignored --nocapture
+  ```
 
 **Integração contínua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), em toda branch do Git Flow e em todo Pull Request:
 
@@ -615,7 +643,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (50 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (52 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

@@ -31,6 +31,8 @@ Um cartucho de CO₂ alimenta um regulador. O gás regulado empurra a dose de fl
 6. **Consumo.** `m_gás=p_d V_s/(RT)`, em gás ideal, limitado à massa restante.
 7. **Energia.** O trabalho hidráulico é `W=Δp·V_dose`, e a energia cinética da dose é `E_k=C_d² W`. A diferença `W−E_k` é perda no bocal. O recuo é o impulso `J=m_d v`, e a velocidade de recuo de um aparelho livre é `J/M`.
 
+8. **Nuvem de descarga (0.10.0, só visual).** O gás de um disparo sai pela boca logo atrás da dose. Expandido ao ar, ele ocupa `V=m_gás R T/p_amb` e começa como uma esfera de raio `r₀=(3V/4π)^{1/3}`. A expansão isentrópica a partir do regulador esfria o gás para `T₂=T₁(p₂/p₁)^{(γ−1)/γ}`, bem abaixo do ponto de orvalho, e o ar úmido que ele arrasta condensa numa névoa branca. A névoa cresce como uma baforada turbulenta, `r=r₀(1+t/t₀)^{1/4}` com `t₀=12 ms`, e avança pelo eixo do cano. Sua espessura óptica cai com a diluição e a evaporação: `τ=2,5(r₀/r)²e^{−t/0,35 s}`. O crescimento em `t^{1/4}` é o de uma baforada de momento; as constantes `t₀`, 2,5 e 0,35 s são escolhas visuais.
+
 ## Hipóteses e limites
 
 - **Cartucho isotérmico na temperatura ambiente.** Disparos rápidos esfriam o cartucho por evaporação e reduzem a pressão. Esse efeito não é calculado.
@@ -49,10 +51,11 @@ Os valores são os do perfil [co2.toml](../../../config/handheld/co2.toml): `T=2
 - **Consumo:** `m_gás=1101325·17·10⁻⁶/(188,924·293,15)=0,33806 g` por disparo.
 - **Recuo:** `J=0,69810 N·s` e `v_r=0,58175 m/s`.
 - **Autonomia:** o cartucho de 12 g dá **36 cargas** até `p_min=0,1 MPa`. O reservatório de 120 ml de fluido acaba antes, em 8 doses.
+- **Nuvem de descarga:** `V=0,33806·10⁻³·188,9·293,15/101325=184,75 ml`, `r₀=3,5332 cm`. Com `γ=1,29`, a expansão isentrópica de 1,101325 MPa a 101325 Pa dá `T₂=171,45 K`.
 - **Cartucho sem líquido:** com 0,5 g, a pressão equalizada é `0,5·10⁻³·188,924·293,15/33·10⁻⁶=0,83914 MPa`, abaixo do regulador. A velocidade cai para 33,3136 m/s.
 
 ## Código e testes
 
-Código: [propulsion.rs](../../../crates/portal-core/src/propulsion.rs) (`co2_vapor_pressure_pa`, `co2_shot` e `plan_shot`), e o débito do gás em [Simulation](../../../crates/portal-core/src/simulation.rs), com o evento `propellant_used`.
+Código: [propulsion.rs](../../../crates/portal-core/src/propulsion.rs) (`co2_vapor_pressure_pa`, `co2_shot` e `plan_shot`), e o débito do gás em [Simulation](../../../crates/portal-core/src/simulation.rs), com o evento `propellant_used`. A nuvem: `co2_cloud` em [effects.rs](../../../crates/portal-desktop/src/effects.rs) e em [composite.wgsl](../../../crates/portal-desktop/src/composite.wgsl).
 
 Testes em [handheld.rs](../../../crates/portal-core/tests/handheld.rs): pontos de saturação, Bernoulli com `C_d`, consumo, queda abaixo do regulador e recusa do cartucho vazio.
