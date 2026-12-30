@@ -1,0 +1,10 @@
+adapter: "AMD Radeon RX 580 2048SP (RADV POLARIS10)" ("Mesa 26.3.2")
+0 bocas: 960x640, quadros=60 medio=3.88 ms pior=6.41 ms
+1 boca: 960x640, quadros=60 medio=5.61 ms pior=6.39 ms
+8 bocas: 960x640, quadros=60 medio=7.16 ms pior=7.49 ms
+0 bocas: 960x640, quadros=60 medio=3.96 ms pior=6.42 ms
+1 boca: 960x640, quadros=60 medio=5.63 ms pior=5.93 ms
+8 bocas: 960x640, quadros=60 medio=7.22 ms pior=7.60 ms
+0 bocas: 960x640, quadros=60 medio=3.92 ms pior=6.66 ms
+1 boca: 960x640, quadros=60 medio=5.61 ms pior=6.09 ms
+8 bocas: 960x640, quadros=60 medio=7.19 ms pior=7.84 ms
