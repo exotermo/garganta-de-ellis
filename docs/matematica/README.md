@@ -65,6 +65,7 @@ Abra [index.xhtml](index.xhtml) em um navegador com suporte a MathML para visual
 | [55-portal-superficies](55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | Regra de projeto |
 | [56-som-sintetizado](56-som-sintetizado/README.md) | Som sintetizado e espacialização | Acústica (forma) e síntese artística |
 | [57-portal-moldado](57-portal-moldado/README.md) | Portal moldado ao terreno e travessia por qualquer face | Regra de projeto |
+| [58-optica-liquida](58-optica-liquida/README.md) | Óptica da boca líquida: película fina, ondas e lente de Ellis | Física conhecida sobre hipótese |
 
 ## Formato e convenções
 

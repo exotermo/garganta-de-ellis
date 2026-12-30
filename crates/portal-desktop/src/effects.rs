@@ -4,7 +4,10 @@ use portal_render::{liquid::Fluid, optics::OpticalMap};
 
 const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Rgba32Float;
-const UNIFORM_VECTORS: usize = 29 + 64;
+/// Open mouths drawn at once (`portal.max_open` is at most 8), 9 vectors each.
+const MOUTHS: usize = 8;
+const MOUTH_VECTORS: usize = 9;
+const UNIFORM_VECTORS: usize = 29 + 64 + 2 + MOUTHS * MOUTH_VECTORS;
 
 pub struct Effects {
     pub touch_controls: bool,
@@ -267,7 +270,7 @@ impl Effects {
             format!(
                 "{common}\n{}\n{}\n{}",
                 include_str!("rift.wgsl"),
-                include_str!("network.wgsl"),
+                include_str!("mouth.wgsl"),
                 include_str!("composite.wgsl")
             ),
             "liquid and portal HDR",
@@ -677,6 +680,7 @@ impl Effects {
                 uniforms.push([0.; 4]);
             }
         }
+        uniforms.extend(mouth_uniforms(c, s));
         debug_assert_eq!(uniforms.len(), UNIFORM_VECTORS);
         queue.write_buffer(&self.uniform, 0, &bytes(uniforms.into_iter().flatten()));
         self.count = if l.enabled {
@@ -889,4 +893,88 @@ fn fullpass(
     pass.set_pipeline(pipeline);
     pass.set_bind_group(0, group, &[]);
     pass.draw(0..3, 0..1);
+}
+
+/// Open mouths for `mouth.wgsl`: a header pair and `MOUTH_VECTORS` vectors per mouth,
+/// the newest last. A flat opening is a mark whose cross-section is its own face.
+fn mouth_uniforms(c: &portal_core::Config, s: &Snapshot) -> Vec<[f32; 4]> {
+    use portal_render::mouth_optics as optics;
+    let views: Vec<_> = s
+        .portals
+        .iter()
+        .skip(s.portals.len().saturating_sub(MOUTHS))
+        .collect();
+    let film = optics::mouth_film_thickness(c);
+    let speed = optics::film_wave_speed(c.fluid.surface_tension_n_m, c.fluid.density_kg_m3, film);
+    let damp = |l: f64| optics::film_wave_damping(c, speed, std::f64::consts::TAU / l) as f32;
+    // Capillary length: how far the meniscus climbs the face.
+    let capillary =
+        (c.fluid.surface_tension_n_m / (c.fluid.density_kg_m3 * c.earth.gravity_m_s2)).sqrt();
+    let mut out = vec![
+        [
+            views.len() as f32,
+            film as f32,
+            speed as f32,
+            // 0 selects the artistic phase screen; otherwise the Ellis throat ratio.
+            if c.render.rift.lens == portal_core::rift_settings::RiftLens::Ellis {
+                c.render.rift.throat_ratio as f32
+            } else {
+                0.0
+            },
+        ],
+        [damp(0.30), damp(0.17), damp(0.11), capillary as f32],
+    ];
+    for view in &views {
+        let impact = view.impact;
+        let (center, dir, right, up, a, b, depth) = match impact.drape {
+            Some(d) => (
+                d.center_m,
+                d.direction,
+                d.right,
+                d.up,
+                d.semi_axes_m[0],
+                d.semi_axes_m[1],
+                d.depth_m,
+            ),
+            None => {
+                let m = impact.mouth();
+                (
+                    m.center_m,
+                    -m.normal,
+                    m.right,
+                    m.up,
+                    c.portal.width_m * 0.5,
+                    c.portal.height_m * 0.5,
+                    0.003,
+                )
+            }
+        };
+        let stage = match view.stage {
+            State::Opening => 4.0,
+            State::Stable => 5.0,
+            State::Collapsing => 6.0,
+            _ => 0.0,
+        };
+        out.push(v(center, view.aperture));
+        out.push(v(dir, depth));
+        out.push(v(right, a));
+        out.push(v(up, b));
+        out.push([
+            (s.time_s - view.opened_s) as f32,
+            f32::from(impact.drape.is_some()),
+            f32::from(view.pair.is_some()),
+            stage,
+        ]);
+        match view.pair {
+            Some(p) => {
+                out.push(v(p.exit.center_m, 0.0));
+                out.push(v(p.exit.right, 0.0));
+                out.push(v(p.exit.up, 0.0));
+                out.push(v(p.exit.normal, 0.0));
+            }
+            None => out.extend([[0.0; 4]; 4]),
+        }
+    }
+    out.resize(2 + MOUTHS * MOUTH_VECTORS, [0.0; 4]);
+    out
 }

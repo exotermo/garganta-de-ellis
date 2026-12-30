@@ -23,8 +23,21 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
   - `impact.drape` traz a seção; a película é absorvida onde a marca molha.
   - O perfil `traversal` e o `Config` padrão continuam com a abertura plana.
 
+- Óptica da boca líquida (família 58). A boca é desenhada como uma película livre do gel.
+  - Reflexão de Fresnel s/p com interferência de Airy em 650, 550 e 450 nm, e absorção de Beer–Lambert na espessura atravessada: a boca reflete pouco de frente (~4 %) e vira espelho de lado (~90 % com `cos θ = 0,1`).
+  - Ondas de flexão da película livre a partir do impacto, `c = √(2σ/(ρh))` (3,2 m/s no perfil co2), amortecidas pela viscosidade de Herschel–Bulkley.
+  - Menisco na borda, com a largura do comprimento capilar.
+  - Toda boca aberta (até 8) é desenhada, e a marca moldada aparece em qualquer face molhada, recortada pelos sólidos.
+  - Referência na CPU em `portal_render::mouth_optics`.
+- Lente da garganta de Ellis: em volta de cada boca, a luz é desviada por `α = 2K(1/ρ) − π`, das geodésicas nulas de Ellis.
+  - `render.rift.lens = "ellis" | "artistic"` (padrão `ellis`).
+  - `render.rift.throat_ratio` (padrão 2): semieixo da boca ÷ raio da garganta.
+- `PortalView.opened_s`: o instante em que a marca de cada portal pousou.
+
 ### Alterado
 - Um disparo só é recusado com `busy` enquanto outro carrega, dispara ou voa.
+- O anel neon da boca virou um brilho fraco do campo sobre o menisco, e a luz verde lançada nas superfícies em volta ficou 4× mais fraca.
+- `network.wgsl` foi incorporado a `mouth.wgsl`. O tempo-limite da leitura de quadros da GPU subiu de 20 para 120 s, por causa do Vulkan em software.
 
 ## [0.11.0] — 2026-12-30
 

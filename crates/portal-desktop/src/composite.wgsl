@@ -4,50 +4,6 @@
 @group(0) @binding(4) var device_screen: texture_2d<f32>;
 @group(0) @binding(5) var linear_sampler: sampler;
 
-fn portal_color(p: vec3<f32>, base: vec3<f32>, view_direction: vec3<f32>, from_exit: bool) -> vec3<f32> {
-    if u.portal.z<=.00001 {return base;}
-    let portal_normal=select(u.entry_normal.xyz,u.exit_normal.xyz,from_exit);
-    if dot(view_direction,portal_normal)>=0. {return base;}
-    let delta=p-select(u.portal_center.xyz,u.exit_center.xyz,from_exit);
-    let portal_right=select(u.entry_right.xyz,u.exit_right.xyz,from_exit);
-    let portal_up=select(u.entry_up.xyz,u.exit_up.xyz,from_exit);
-    let scale=sqrt(max(u.portal.z,.00001));
-    let plane_q=vec2(dot(delta,portal_right)/u.portal.x,dot(delta,portal_up)/u.portal.y)/scale;
-    let q=rupture_coordinates(plane_q);
-    let radius=length(q);let angle=atan2(q.y,q.x);let t=u.camera_time.w;
-    let instability=select(.018,.065,u.portal.w==4. || u.portal.w==6.);
-    let wave=instability*(sin(angle*9.-t*7.)*.55+sin(angle*17.+t*11.)*.30+sin(angle*31.-t*15.)*.15);
-    let edge=radius-(1.+wave);let aa=max(fwidth(radius),.001);
-    let mask=1.-smoothstep(-aa,aa,edge);
-    // Small angular advection animates the cached sky, without reintegrating geodesics.
-    let bend=.025*sin(t*.7+radius*8.)*(1.-min(radius,1.));
-    let rotated=vec2(q.x*cos(bend)-q.y*sin(bend),q.x*sin(bend)+q.y*cos(bend));
-    let depth=select(0.,u.rift_shape.w,u.rift_lens.x>.5);
-    let throat=rotated/sqrt(1.+depth*max(1.-radius*radius,0.));
-    let uv=clamp(throat*.48+.5,vec2(.005),vec2(.995));
-    var sky=textureSampleLevel(ellis_atlas,linear_sampler,vec2((uv.x+u.environment.y)/3.,uv.y),0.).rgb;
-    if u.network_phase.x>.5 {sky=connected_view(p,view_direction,from_exit);}
-    if u.rift_lens.x>.5 && u.network_phase.x<.5 {
-        let fringe=.007*exp(-pow((radius-.94)/.16,2.));
-        let radial=q/max(radius,.0001);
-        let red_uv=clamp(uv+radial*fringe,vec2(.005),vec2(.995));
-        let blue_uv=clamp(uv-radial*fringe,vec2(.005),vec2(.995));
-        sky.r=textureSampleLevel(ellis_atlas,linear_sampler,vec2((red_uv.x+u.environment.y)/3.,red_uv.y),0.).r;
-        sky.b=textureSampleLevel(ellis_atlas,linear_sampler,vec2((blue_uv.x+u.environment.y)/3.,blue_uv.y),0.).b;
-        sky*=1.-.38*depth*max(1.-radius,0.);
-    }
-    let vortex=fbm(vec3(angle*1.2-radius*3.+t*.6,radius*12.-t*1.3,t*.3));
-    let tendrils=pow(max(sin(angle*16.+radius*32.-t*5.+vortex*5.),0.),18.);
-    let interior=sky*(.7+.5*vortex)+vec3(.025,.14,.17)*tendrils*pow(min(radius,1.),3.);
-    let rim=exp(-pow(edge/.018,2.));let halo=exp(-abs(edge)*13.);
-    let counter=pow(max(sin(angle*21.+t*9.+vortex*4.),0.),10.);
-    let outer=exp(-pow((edge-.045-.024*sin(angle*13.-t*9.))/.012,2.));
-    let color=mix(base,interior,mask)+vec3(.18,1.3,1.15)*(rim*4.+halo*.28)+vec3(.65,.12,1.1)*outer*(.3+counter)*1.7;
-    let spark=pow(max(sin(angle*67.-t*6.+floor(angle*10.)),0.),70.)*exp(-pow((edge-.08-.045*sin(angle*37.+t*2.))/.009,2.));
-    let impact_age=u.portal_center.w;let ring_radius=impact_age*2.8;
-    let shock=exp(-pow((length(delta)-ring_radius)/.025,2.))*exp(-impact_age*9.);
-    return color+vec3(.45,1.6,1.1)*(spark*3.+shock*3.);
-}
 fn charge_color(p: vec3<f32>, normal: vec3<f32>, view: vec3<f32>) -> vec3<f32> {
     let f=device_frame();let q=((p-u.emitter.xyz)*mat3x3(f.right,f.up,f.forward)-CHAMBER_CENTER)/CHAMBER_HALF;
     let t=u.camera_time.w;let angle=atan2(q.y,q.x);let z=q.z;
@@ -97,7 +53,7 @@ fn surface_color(o: vec3<f32>, d: vec3<f32>, hit: Hit) -> vec3<f32> {
     var color=base*(.22+.95*ndl);
     let scale=sqrt(max(u.portal.z,0.));let dist=length(p-u.portal_center.xyz);
     let back_wall=(hit.material==2. && dot(d,u.wall_normal.xyz)>=0.) || (hit.material==6. && dot(d,u.exit_normal.xyz)>=0.);
-    if !back_wall {color+=base*vec3(.12,1.1,.85)*scale*1.8/(1.+dist*dist*2.5);}
+    if !back_wall {color+=base*vec3(.12,1.1,.85)*scale*.45/(1.+dist*dist*2.5);}
     // An analytic soft contact shadow anchors the fictional device.
     if hit.material==1. {let foot=u.emitter.xyz-u.aim_fill.xyz*.3;let shadow=exp(-dot(p.xz-foot.xz,p.xz-foot.xz)/.10);color*=1.-.4*shadow;}
     let fog=1.-exp(-hit.distance*3.912/max(u.environment.x,.1));
@@ -106,16 +62,26 @@ fn surface_color(o: vec3<f32>, d: vec3<f32>, hit: Hit) -> vec3<f32> {
 fn scene_color(o: vec3<f32>, d: vec3<f32>, hit: Hit) -> vec3<f32> {
     let base=surface_color(o,d,hit);
     let p=o+d*hit.distance;
-    // The entry mouth lies on the face the mark hit: wall, ground or a box face.
-    let on_entry=(hit.material==1. || hit.material==2. || hit.material==3.) && abs(dot(p-u.portal_center.xyz,u.entry_normal.xyz))<.003;
-    if on_entry || (hit.material==6. && u.network_phase.x>.5) {
-        return portal_color(p,base,d,hit.material==6.);
+    let count=mouth_count();
+    // A mouth lies wherever its mark wets the wall, the ground or a box; newest on top.
+    if hit.material==1. || hit.material==2. || hit.material==3. {
+        for(var j=0u;j<count;j++) {
+            let m=mouth_at(count-1u-j);
+            if mouth_wets(m,p,hit.normal,.06) {return mouth_color(m,p,hit.normal,d,base);}
+        }
+    }
+    // The exit plane shows the newest portal paired with it.
+    if hit.material==6. && u.network_phase.x>.5 {
+        for(var j=0u;j<count;j++) {
+            let m=mouth_at(count-1u-j);
+            if m.paired>.5 && length(m.exit_center-u.exit_center.xyz)<.001 {return mouth_exit_color(m,p,hit.normal,d,base);}
+        }
     }
     return base;
 }
 fn sample_scene(o: vec3<f32>, d: vec3<f32>) -> vec3<f32> {
     let original=scene_hit(o,d);let ray=rift_ray(o,d,original);
-    return scene_color(o,ray.direction,ray.hit);
+    return scene_color(ray.origin,ray.direction,ray.hit);
 }
 fn depth_at(p: vec2<i32>,fallback: f32) -> f32 {
     let bounds=vec2<i32>(textureDimensions(depth_image))-1;let s=textureLoad(depth_image,clamp(p,vec2(0),bounds),0);
@@ -159,7 +125,7 @@ fn co2_cloud(d: vec3<f32>, scene_distance: f32, color: vec3<f32>) -> vec3<f32> {
 }
 @fragment fn composite(in: FullscreenOut) -> @location(0) vec4<f32> {
     let d=world_ray(in.uv);let hit=scene_hit(u.camera_time.xyz,d);
-    let bent=rift_ray(u.camera_time.xyz,d,hit);var color=scene_color(u.camera_time.xyz,bent.direction,bent.hit);
+    let bent=rift_ray(u.camera_time.xyz,d,hit);var color=scene_color(bent.origin,bent.direction,bent.hit);
     let pixel=vec2<i32>(in.position.xy);let data=textureLoad(depth_image,pixel,0);
     if data.a>.5 && data.x<dot(d,u.forward_charge.xyz)*hit.distance+.0005 {
         let p=world_point(in.uv,data.x);let v=-d;let n=normal_at(in.uv,pixel,data.x);
@@ -170,9 +136,11 @@ fn co2_cloud(d: vec3<f32>, scene_distance: f32, color: vec3<f32>) -> vec3<f32> {
         // Liquid lying on the solid (film): wet darkening of the diffuse surface below,
         // Lekner and Dorf 1988, a_w=a(1-r_e)(1-r_i)/(1-a r_i), r_i=1-(1-r_e)/n^2.
         // Not where the open mouth replaces the wall: there the view passes through.
-        let mouth=p-u.portal_center.xyz;
-        let q=vec2(dot(mouth,u.entry_right.xyz),dot(mouth,u.entry_up.xyz))/max(u.portal.xy*sqrt(u.portal.z),vec2(1e-5));
-        let through=u.portal.z>.00001 && u.entry_normal.w>.5 && abs(dot(mouth,u.entry_normal.xyz))<.02 && dot(q,q)<1.;
+        var through=false;
+        for(var k=0u;k<mouth_count();k++) {
+            let m=mouth_at(k);let q=mouth_q(m,p);let along=dot(p-m.center,m.dir);
+            through=through || (m.aperture>.00001 && dot(q,q)<1. && abs(along)<=select(.02,m.depth+.02,m.drape>.5));
+        }
         if !through && dot(d,u.forward_charge.xyz)*hit.distance-data.x<.02 {
             let re=.06;let ri=1.-(1.-re)/(ior*ior);let a=clamp(background,vec3(0.),vec3(1.));
             background=background*(1.-re)*(1.-ri)/(1.-a*ri);

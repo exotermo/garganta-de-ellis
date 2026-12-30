@@ -9,6 +9,10 @@ struct VisualState {
     exit_center: vec4<f32>, exit_size: vec4<f32>, device: vec4<f32>,
     entry_right: vec4<f32>, entry_up: vec4<f32>, entry_normal: vec4<f32>,
     boxes: array<vec4<f32>,64>,
+    // Open mouths (families 57 and 58): count, film thickness, wave speed, lens mode;
+    // damping of the three ripple wavelengths and the meniscus width; 9 vectors each.
+    mouth_info: vec4<f32>, mouth_damp: vec4<f32>,
+    mouths: array<vec4<f32>,72>,
 };
 @group(0) @binding(0) var<uniform> u: VisualState;
 struct FullscreenOut { @builtin(position) position: vec4<f32>, @location(0) uv: vec2<f32> };
@@ -30,7 +34,8 @@ fn sphere_distance(o: vec3<f32>, d: vec3<f32>, center: vec3<f32>, radius: f32) -
     let oc=o-center;let b=dot(oc,d);let det=b*b-dot(oc,oc)+radius*radius;
     if det<0. {return 1000.;} let a=-b-sqrt(det);if a>.001 {return a;}let z=-b+sqrt(det);return select(1000.,z,z>.001);
 }
-fn scene_hit(o: vec3<f32>, d: vec3<f32>) -> Hit {
+// The room without the handheld device: the jet's own way back from a mark.
+fn world_hit(o: vec3<f32>, d: vec3<f32>) -> Hit {
     var h: Hit;h.distance=1000.;h.normal=vec3(0.,1.,0.);h.material=0.;
     if abs(d.y)>.000001 { let t=(u.wall_up.w-o.y)/d.y; if t>.001 && t<h.distance {h.distance=t;h.normal=vec3(0.,1.,0.);h.material=1.;} }
     let denom=dot(d,u.wall_normal.xyz);
@@ -53,6 +58,10 @@ fn scene_hit(o: vec3<f32>, d: vec3<f32>) -> Hit {
         }
         if valid && near<=far && near>.001 && near<h.distance {h.distance=near;h.normal=n;h.material=3.;}
     }
+    return h;
+}
+fn scene_hit(o: vec3<f32>, d: vec3<f32>) -> Hit {
+    var h=world_hit(o,d);
     device_hit(o,d,&h);
     return h;
 }

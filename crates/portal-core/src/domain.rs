@@ -184,6 +184,8 @@ pub struct PortalView {
     pub destination: usize,
     pub stage: State,
     pub stage_entered_s: f64,
+    /// When the mark landed and the portal began to open.
+    pub opened_s: f64,
     pub aperture: f64,
     pub impact: Impact,
     /// Entry and exit mouths, when `network.enabled`.

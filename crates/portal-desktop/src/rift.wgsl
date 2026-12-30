@@ -26,9 +26,10 @@ fn rupture_coordinates(q: vec2<f32>) -> vec2<f32> {
     return vec2((q.x-jagged)/width,q.y);
 }
 // Keep foreground solids straight. Bend only the view behind the rupture plane.
-struct RiftRay { direction: vec3<f32>, hit: Hit };
+// A bent ray may start at the throat; `origin` is where `hit.distance` is measured from.
+struct RiftRay { origin: vec3<f32>, direction: vec3<f32>, hit: Hit };
 fn rift_at(o: vec3<f32>, d: vec3<f32>, original: Hit, center: vec3<f32>, normal: vec3<f32>, right: vec3<f32>, up: vec3<f32>) -> RiftRay {
-    let straight=RiftRay(d,original);
+    let straight=RiftRay(o,d,original);
     if u.rift_lens.x<.5 || u.portal.z<=.00001 || u.entry_normal.w<.5 {return straight;}
     let denominator=dot(d,normal);
     // A mouth is active only from the side its normal points toward.
@@ -50,9 +51,12 @@ fn rift_at(o: vec3<f32>, d: vec3<f32>, original: Hit, center: vec3<f32>, normal:
     let bent_distance=dot(center-o,normal)/dot(ray,normal);
     let bent_hit=scene_hit(o,ray);
     if bent_hit.distance<bent_distance-.002 {return straight;}
-    return RiftRay(ray,bent_hit);
+    return RiftRay(o,ray,bent_hit);
 }
 fn rift_ray(o: vec3<f32>, d: vec3<f32>, original: Hit) -> RiftRay {
+    // Ellis lens (family 58) unless the artistic phase screen is selected.
+    if u.rift_lens.x<.5 {return RiftRay(o,d,original);}
+    if u.mouth_info.w>.5 {return ellis_ray(o,d,original);}
     if u.network_phase.x>.5 {
         let a=dot(u.portal_center.xyz-o,u.entry_normal.xyz)/dot(d,u.entry_normal.xyz);
         let b=dot(u.exit_center.xyz-o,u.exit_normal.xyz)/dot(d,u.exit_normal.xyz);

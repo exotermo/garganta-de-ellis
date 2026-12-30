@@ -10,5 +10,5 @@ Exemplo: B_A=B_B=I, c_A=(0;0;0), c_B=(10;0;0). O ponto (1;2;3) passa a (9;2;−3
 
 Identificação geométrica escolhida para o portal plano; não é uma geodésica integrada pela garganta de Ellis. As primitivas não detectam travessia ou colisão automaticamente. A dupla compartilha identificador e abertura e existe apenas durante abertura, estabilidade e fechamento.
 
-Código: [Mouth e PortalPair](../../../crates/portal-core/src/network.rs), [ciclo](../../../crates/portal-core/src/simulation.rs), [visão GPU](../../../crates/portal-desktop/src/network.wgsl). Testes conferem ida/volta, norma, orientação espacial e ciclo do par. O ambiente remoto mostrado é procedural.
+Código: [Mouth e PortalPair](../../../crates/portal-core/src/network.rs), [ciclo](../../../crates/portal-core/src/simulation.rs), [visão GPU](../../../crates/portal-desktop/src/mouth.wgsl) (o antigo `network.wgsl`, incorporado em 0.12.0). Testes conferem ida/volta, norma, orientação espacial e ciclo do par. O ambiente remoto mostrado é procedural.
 

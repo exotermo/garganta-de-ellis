@@ -121,6 +121,6 @@ Esta etapa implementa o mecanismo como hipótese de simulação. GPS, firmware, 
 
 ## Código e verificações
 
-[Geodesia](../crates/portal-core/src/geodesy.rs), [plano/bocas](../crates/portal-core/src/network.rs), [ciclo e consumo](../crates/portal-core/src/simulation.rs), [GPU da saída](../crates/portal-desktop/src/network.wgsl) e [testes do domínio](../crates/portal-core/tests/network.rs). MathML: [41](matematica/41-navegacao-geodesica/README.md), [42](matematica/42-par-portais/README.md) e [43](matematica/43-energia-campo/README.md). Evidências no [resultado](resultado-rede.md).
+[Geodesia](../crates/portal-core/src/geodesy.rs), [plano/bocas](../crates/portal-core/src/network.rs), [ciclo e consumo](../crates/portal-core/src/simulation.rs), [GPU da saída](../crates/portal-desktop/src/mouth.wgsl) e [testes do domínio](../crates/portal-core/tests/network.rs). MathML: [41](matematica/41-navegacao-geodesica/README.md), [42](matematica/42-par-portais/README.md) e [43](matematica/43-energia-campo/README.md). Evidências no [resultado](resultado-rede.md).
 
 Configuração e eventos continuam em schema 1, com campos opcionais novos e versão do motor 0.7.0. A verificação de replay recusa manifestos anteriores como nas entregas anteriores. Novo Snapshot inclui `energy_plan`, `portal_pair` e `field_ledger`; eventos registram energização, ligação e liberação. O CSV básico mantém suas 20 colunas.
