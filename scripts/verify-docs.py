@@ -332,6 +332,16 @@ check_rel('floor_deep_ellipse',(1.35/1.3)**2,1.0784023668639056)
 check_rel('box_face_slide_ellipse',(.2/.6)**2,1/9)
 check_rel('floor_fall_speed_m_s',_m.sqrt(2*9.80665*1.75/2),4.142660678839144)
 check_rel('floor_climb_speed_m_s',_m.sqrt(2*9.80665*1.75),5.85860691632405)
+# 56 — synthesized sound
+_c=lambda T:331.3*_m.sqrt(1+T/273.15)
+check_rel('sound_speed_20C',_c(20),343.21462268256795)
+check_rel('sound_delay_34m_s',34.32146/_c(20),0.1,1e-6)
+check_rel('sound_spread_4m_db',20*_m.log10(1/4),-12.041199826559248)
+check_rel('sound_air_cutoff_25m_hz',16000/(1+25/25),8000)
+check_rel('jet_whistle_hz',0.2*_v/_d,856.2033094365023)
+check_rel('shot_kinetic_j',0.5*30e-6*1200*_v**2,27.075000000000003)
+check_rel('co2_hiss_s',0.012+0.06+0.0006363388598392375/0.02,0.10381694299196187)
+check_rel('step_rate_hz',1.4/(0.415*1.75),1.927710843373494)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,

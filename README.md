@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 55 famílias de equações](#capítulo-8--as-55-famílias-de-equações)
+  - [Capítulo 8 — As 56 famílias de equações](#capítulo-8--as-56-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -279,7 +279,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 55 famílias de equações
+## Capítulo 8 — As 56 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -322,6 +322,7 @@ Legenda da natureza: **F** física conhecida · **E** engenharia ou modelo efeti
 | [51](docs/matematica/51-pelicula-molhamento/README.md) | Película, drenagem e parede molhada | Nusselt `u = n/(2n+1)(ρg/K)^{1/n} δ^{(n+1)/n}`; Lekner–Dorf `a_w = a(1−r_e)(1−r_i)/(1−a r_i)` | F/V |
 | [53](docs/matematica/53-jato-respingo/README.md) | Quebra do jato, respingo e mancha | Pilch–Erdman `We_g > 12(1+1,077 Oh^1,6)`; Mundo `K = We^½ Re^¼ > 57,7`; Laan `β`; calota `V = πh(3a²+h²)/6` | F/V |
 | [54](docs/matematica/54-pelicula-escoamento/README.md) | Película com tensão de escoamento | `τ_w = ρgδ ≤ τ_y` parada; `u = u_p(1 − (1−ξ)n/(2n+1))` | F/V + R |
+| [56](docs/matematica/56-som-sintetizado/README.md) | Som sintetizado e espacialização | `c = 331,3√(1+T/273,15)`, `g = r₀/r`, `L = g cos θ`, `R = g sin θ`, `τ = r/c` | F/V |
 
 ### 8.3 Relatividade
 
@@ -652,7 +653,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (55 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (56 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

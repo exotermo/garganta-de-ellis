@@ -1,3 +1,4 @@
+mod audio;
 mod controls;
 mod effects;
 mod gpu;
@@ -95,6 +96,15 @@ struct Args {
     fluid_view: bool,
     #[arg(long, default_value_t = 1.0)]
     time_scale: f64,
+    /// Write the synthesized sound of a headless run (gpu-demo, walk-demo) to a WAV file.
+    #[arg(long, value_name = "WAV")]
+    audio_out: Option<PathBuf>,
+    /// No sound.
+    #[arg(long)]
+    mute: bool,
+    /// Master volume in [0, 1].
+    #[arg(long, default_value_t = 0.8)]
+    volume: f64,
     /// Serve a live web page of the spacetime fabric (weak field and Ellis throat) while
     /// the window runs. Default address 127.0.0.1:8787; use 0.0.0.0:PORT only on a trusted
     /// network (for a phone on the same Wi-Fi).
@@ -111,6 +121,9 @@ fn run() -> Result<()> {
     let args = Args::parse();
     if !args.time_scale.is_finite() || !(0.05..=10.0).contains(&args.time_scale) {
         return Err("time-scale must be in [0.05,10]".into());
+    }
+    if !args.volume.is_finite() || !(0.0..=1.0).contains(&args.volume) {
+        return Err("volume must be in [0,1]".into());
     }
     if args.list_adapters {
         let instance = gpu::instance(args.backend.bits(), None);
