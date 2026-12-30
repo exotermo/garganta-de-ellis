@@ -184,7 +184,7 @@ impl Mouth {
         to.center_m + self.map_direction(to, p - self.center_m)
     }
 }
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Copy, Serialize)]
 pub struct PortalPair {
     pub id: u64,
     pub destination: usize,

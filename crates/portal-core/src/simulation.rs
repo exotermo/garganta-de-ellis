@@ -7,6 +7,20 @@ use crate::{
     units::{EnergyJ, VolumeM3},
 };
 
+/// A portal left open by an earlier shot. It keeps its own cycle (opening, stable,
+/// collapsing) while the main state machine serves the next shot.
+#[derive(Debug, Clone, Copy)]
+struct Detached {
+    id: u64,
+    destination: usize,
+    impact: Impact,
+    stage: State,
+    entered: f64,
+    collapse_aperture: f64,
+    close_reason: Reason,
+    field_j: f64,
+}
+
 pub struct Simulation {
     config: Config,
     model: Ballistics,
@@ -31,6 +45,18 @@ pub struct Simulation {
     shot_plan: std::result::Result<crate::propulsion::ShotPlan, String>,
     fire_solution: Option<crate::handheld::FireSolution>,
     scan: Option<crate::handheld::SurfaceScan>,
+    /// Portals of earlier shots still open, oldest first.
+    detached: Vec<Detached>,
+    /// Field energy deposited by the newest shot, released when its portal ends.
+    current_field_j: f64,
+}
+fn aperture_at(c: &Config, stage: State, elapsed: f64, collapse_aperture: f64) -> f64 {
+    match stage {
+        State::Opening => smoothstep(elapsed / c.portal.opening_s),
+        State::Stable => 1.0,
+        State::Collapsing => collapse_aperture * (1.0 - smoothstep(elapsed / c.portal.collapse_s)),
+        _ => 0.0,
+    }
 }
 impl Simulation {
     pub fn new(config: Config) -> Result<Self> {
@@ -69,6 +95,8 @@ impl Simulation {
             last_fire_assessment: None,
             collapse_aperture: 1.0,
             field_ledger: crate::network::FieldLedger::default(),
+            detached: Vec::new(),
+            current_field_j: 0.0,
         };
         sim.refresh_device(0.0);
         Ok(sim)
@@ -122,15 +150,17 @@ impl Simulation {
             .expect("finite validated energy balance");
     }
     fn miss(&mut self, reason: Reason, time: f64, events: &mut Vec<DomainEvent>) {
-        self.release_field(time, events);
+        let field = std::mem::take(&mut self.current_field_j);
+        self.release_field(field, time, events);
         self.projectile = None;
         self.emit(time, EventKind::ShotMissed { reason }, events);
         self.transition(State::Idle, time, events);
     }
-    fn release_field(&mut self, time: f64, events: &mut Vec<DomainEvent>) {
-        let heat_j = self.field_ledger.stored_j;
+    /// Field energy of one portal (or failed shot) returned as heat.
+    fn release_field(&mut self, amount_j: f64, time: f64, events: &mut Vec<DomainEvent>) {
+        let heat_j = amount_j.min(self.field_ledger.stored_j);
         if heat_j > 0.0 {
-            self.field_ledger.stored_j = 0.0;
+            self.field_ledger.stored_j -= heat_j;
             self.field_ledger.released_to_heat_j += heat_j;
             self.emit(time, EventKind::FieldReleased { heat_j }, events);
         }
@@ -146,8 +176,138 @@ impl Simulation {
             .map_or(self.config.device.fire_threshold_j, |p| p.required_charge_j)
     }
     fn holding_power(&self) -> f64 {
-        self.network_plan()
+        self.holding_power_to(self.destination)
+    }
+    fn holding_power_to(&self, destination: usize) -> f64 {
+        self.config
+            .network
+            .enabled
+            .then(|| crate::network::plan(&self.config, destination, self.energy.get()))
             .map_or(self.config.device.drain_power_w, |p| p.maintenance_w)
+    }
+    /// Put the newest shot's open portal aside so the main state can serve a new shot.
+    fn detach_current(&mut self) {
+        if let (State::Opening | State::Stable | State::Collapsing, Some(impact)) =
+            (self.state, self.last_impact)
+        {
+            self.detached.push(Detached {
+                id: self.shots_fired,
+                destination: self.destination,
+                impact,
+                stage: self.state,
+                entered: self.state_entered,
+                collapse_aperture: self.collapse_aperture,
+                close_reason: self.close_reason,
+                field_j: std::mem::take(&mut self.current_field_j),
+            });
+        }
+    }
+    fn close_detached(
+        &mut self,
+        index: usize,
+        reason: Reason,
+        time: f64,
+        events: &mut Vec<DomainEvent>,
+    ) {
+        let d = &mut self.detached[index];
+        d.collapse_aperture =
+            aperture_at(&self.config, d.stage, time - d.entered, d.collapse_aperture);
+        d.stage = State::Collapsing;
+        d.entered = time;
+        d.close_reason = reason;
+        let id = d.id;
+        self.emit(time, EventKind::PortalClosing { id, reason }, events);
+    }
+    /// With the newest portal opening, collapse the oldest ones beyond `portal.max_open`.
+    fn enforce_limit(&mut self, time: f64, events: &mut Vec<DomainEvent>) {
+        loop {
+            let open: Vec<usize> = (0..self.detached.len())
+                .filter(|&i| self.detached[i].stage != State::Collapsing)
+                .collect();
+            if open.len() < self.config.portal.max_open {
+                return;
+            }
+            self.close_detached(open[0], Reason::PortalLimit, time, events);
+        }
+    }
+    /// Advance the earlier portals over `[start, end]`. Project rule: when the energy left
+    /// cannot hold every stable portal over this tick, the oldest ones close first (at the
+    /// start of the tick) until the rest is covered.
+    fn advance_detached(&mut self, start: f64, end: f64, events: &mut Vec<DomainEvent>) {
+        loop {
+            let need: f64 = self
+                .detached
+                .iter()
+                .filter(|d| d.stage == State::Stable)
+                .map(|d| {
+                    let left = (self.config.portal.stability_s - (start - d.entered)).max(0.0);
+                    self.holding_power_to(d.destination) * left.min(end - start)
+                })
+                .sum();
+            if need <= self.energy.get() + 1e-9 {
+                break;
+            }
+            let oldest = self
+                .detached
+                .iter()
+                .position(|d| d.stage == State::Stable)
+                .expect("a stable portal needs energy");
+            self.close_detached(oldest, Reason::EnergyDepleted, start, events);
+        }
+        let mut index = self.detached.len();
+        while index > 0 {
+            index -= 1;
+            let mut time = start;
+            while time < end - 1e-12 {
+                let d = self.detached[index];
+                let remaining = end - time;
+                match d.stage {
+                    State::Opening => {
+                        let at = d.entered + self.config.portal.opening_s;
+                        if at > end + 1e-12 {
+                            break;
+                        }
+                        time = at.max(time);
+                        let d = &mut self.detached[index];
+                        d.stage = State::Stable;
+                        d.entered = time;
+                        let (id, destination) = (d.id, d.destination);
+                        self.emit(time, EventKind::PortalOpened { id, destination }, events);
+                    }
+                    State::Stable => {
+                        let duration =
+                            (self.config.portal.stability_s - (time - d.entered)).max(0.0);
+                        let power = self.holding_power_to(d.destination);
+                        let dt = remaining.min(duration);
+                        self.set_energy(self.energy.get() - power * dt);
+                        time += dt;
+                        if duration <= remaining + 1e-12 {
+                            self.close_detached(index, Reason::DurationElapsed, time, events);
+                        } else {
+                            break;
+                        }
+                    }
+                    _ => {
+                        let at = d.entered + self.config.portal.collapse_s;
+                        if at > end + 1e-12 {
+                            break;
+                        }
+                        time = at.max(time);
+                        self.release_field(d.field_j, time, events);
+                        self.emit(
+                            time,
+                            EventKind::PortalClosed {
+                                id: d.id,
+                                reason: d.close_reason,
+                            },
+                            events,
+                        );
+                        self.detached.remove(index);
+                        break;
+                    }
+                }
+            }
+        }
     }
     fn close(&mut self, reason: Reason, time: f64, events: &mut Vec<DomainEvent>) {
         self.collapse_aperture = if self.state == State::Opening {
@@ -156,13 +316,18 @@ impl Simulation {
             1.0
         };
         self.close_reason = reason;
-        self.emit(time, EventKind::PortalClosing { reason }, events);
+        let id = self.shots_fired;
+        self.emit(time, EventKind::PortalClosing { id, reason }, events);
         self.transition(State::Collapsing, time, events);
     }
     fn command(&mut self, command: Command, time: f64, events: &mut Vec<DomainEvent>) {
         match command {
             Command::Fire => {
-                if self.state != State::Idle {
+                // One shot at a time; an open portal does not block the next shot.
+                if matches!(
+                    self.state,
+                    State::Charging | State::Firing | State::InFlight
+                ) {
                     self.emit(
                         time,
                         EventKind::CommandRejected {
@@ -190,6 +355,7 @@ impl Simulation {
                     if !self.check_fire(time, events) {
                         return;
                     }
+                    self.detach_current();
                     self.last_impact = None;
                     self.flight_s = 0.0;
                     let to = if self.energy.get() + 1e-8 >= self.energy_target() {
@@ -241,12 +407,19 @@ impl Simulation {
                     self.refresh_device(time);
                 }
             }
-            Command::Cancel => match self.state {
-                State::Idle | State::Collapsing => {}
-                State::Charging => self.transition(State::Idle, time, events),
-                State::Firing | State::InFlight => self.miss(Reason::Cancelled, time, events),
-                State::Opening | State::Stable => self.close(Reason::Cancelled, time, events),
-            },
+            Command::Cancel => {
+                match self.state {
+                    State::Idle | State::Collapsing => {}
+                    State::Charging => self.transition(State::Idle, time, events),
+                    State::Firing | State::InFlight => self.miss(Reason::Cancelled, time, events),
+                    State::Opening | State::Stable => self.close(Reason::Cancelled, time, events),
+                }
+                for i in 0..self.detached.len() {
+                    if self.detached[i].stage != State::Collapsing {
+                        self.close_detached(i, Reason::Cancelled, time, events);
+                    }
+                }
+            }
         }
     }
     fn check_fire(&mut self, time: f64, events: &mut Vec<DomainEvent>) -> bool {
@@ -275,9 +448,11 @@ impl Simulation {
     pub fn step(&mut self, commands: &[Command]) -> Vec<DomainEvent> {
         let h = self.config.simulation.step_s;
         let mut time = self.tick as f64 * h;
+        let start = time;
         self.tick += 1;
         let end = self.tick as f64 * h;
         let mut events = Vec::new();
+        let first_sequence = self.sequence;
         for &command in commands {
             self.command(command, time, &mut events);
         }
@@ -324,6 +499,7 @@ impl Simulation {
                         self.set_energy(self.energy.get() - plan.shot_debit_j);
                         self.field_ledger.deposited_j += plan.deposited_field_j;
                         self.field_ledger.stored_j += plan.deposited_field_j;
+                        self.current_field_j = plan.deposited_field_j;
                         self.field_ledger.conversion_loss_j += plan.conversion_loss_j;
                         self.emit(
                             time,
@@ -458,6 +634,7 @@ impl Simulation {
                                 self.set_energy(
                                     self.energy.get() - self.config.device.opening_cost_j,
                                 );
+                                self.enforce_limit(time, &mut events);
                                 self.transition(State::Opening, time, &mut events);
                                 if self.config.network.enabled {
                                     self.emit(
@@ -504,6 +681,7 @@ impl Simulation {
                         self.emit(
                             time,
                             EventKind::PortalOpened {
+                                id: self.shots_fired,
                                 destination: self.destination,
                             },
                             &mut events,
@@ -535,10 +713,12 @@ impl Simulation {
                     let dt = remaining.min(needed);
                     time += dt;
                     if needed <= remaining + 1e-12 {
-                        self.release_field(time, &mut events);
+                        let field = std::mem::take(&mut self.current_field_j);
+                        self.release_field(field, time, &mut events);
                         self.emit(
                             time,
                             EventKind::PortalClosed {
+                                id: self.shots_fired,
                                 reason: self.close_reason,
                             },
                             &mut events,
@@ -548,19 +728,70 @@ impl Simulation {
                 }
             }
         }
+        self.advance_detached(start, end, &mut events);
+        // Earlier portals interleave with the main chain: order by time (stable) and
+        // renumber, so sequence and time stay monotonic together.
+        events.sort_by(|a, b| a.time_s.total_cmp(&b.time_s));
+        for (i, e) in events.iter_mut().enumerate() {
+            e.sequence = first_sequence + 1 + i as u64;
+        }
         events
+    }
+    fn portal_views(&self, time_s: f64, aperture: f64) -> Vec<PortalView> {
+        let pair = |id, destination, impact: Impact, aperture| {
+            self.config
+                .network
+                .enabled
+                .then(|| crate::network::PortalPair {
+                    id,
+                    destination,
+                    entry: impact.mouth(),
+                    exit: crate::network::exit(&self.config, destination),
+                    aperture,
+                })
+        };
+        let mut out: Vec<PortalView> = self
+            .detached
+            .iter()
+            .map(|d| {
+                let aperture = aperture_at(
+                    &self.config,
+                    d.stage,
+                    time_s - d.entered,
+                    d.collapse_aperture,
+                );
+                PortalView {
+                    id: d.id,
+                    destination: d.destination,
+                    stage: d.stage,
+                    stage_entered_s: d.entered,
+                    aperture,
+                    impact: d.impact,
+                    pair: pair(d.id, d.destination, d.impact, aperture),
+                }
+            })
+            .collect();
+        if matches!(
+            self.state,
+            State::Opening | State::Stable | State::Collapsing
+        ) && let Some(impact) = self.last_impact
+        {
+            out.push(PortalView {
+                id: self.shots_fired,
+                destination: self.destination,
+                stage: self.state,
+                stage_entered_s: self.state_entered,
+                aperture,
+                impact,
+                pair: pair(self.shots_fired, self.destination, impact, aperture),
+            });
+        }
+        out
     }
     pub fn snapshot(&self) -> Snapshot {
         let time_s = self.tick as f64 * self.config.simulation.step_s;
         let elapsed = (time_s - self.state_entered).max(0.0);
-        let aperture = match self.state {
-            State::Opening => smoothstep(elapsed / self.config.portal.opening_s),
-            State::Stable => 1.0,
-            State::Collapsing => {
-                self.collapse_aperture * (1.0 - smoothstep(elapsed / self.config.portal.collapse_s))
-            }
-            _ => 0.0,
-        };
+        let aperture = aperture_at(&self.config, self.state, elapsed, self.collapse_aperture);
         let remaining_s = if self.state == State::Stable {
             let timer = (self.config.portal.stability_s - elapsed).max(0.0);
             if self.holding_power() > 0.0 {
@@ -572,6 +803,7 @@ impl Simulation {
             0.0
         };
         Snapshot {
+            portals: self.portal_views(time_s, aperture),
             field_ledger: self.field_ledger,
             energy_plan: self.network_plan(),
             portal_pair: if self.config.network.enabled

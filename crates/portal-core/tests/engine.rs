@@ -216,7 +216,8 @@ fn surface_too_small_and_energy_depletion_have_distinct_reasons() {
     assert!(cycle(&mut sim).iter().any(|e| matches!(
         e.kind,
         EventKind::PortalClosing {
-            reason: Reason::EnergyDepleted
+            reason: Reason::EnergyDepleted,
+            ..
         }
     )));
     near(sim.snapshot().energy_j, 0.0, 1e-8);

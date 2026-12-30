@@ -6,6 +6,18 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
+### Adicionado
+- Vários portais abertos ao mesmo tempo: um tiro novo não fecha os portais abertos, e dá para disparar até acabar o fluido.
+  - `portal.max_open` (padrão 8, de 1 a 8): além desse número, o mais antigo colapsa com `portal_limit`.
+  - Com a energia insuficiente para manter todos durante o passo, os mais antigos fecham primeiro (`energy_depleted`).
+  - `Cancel` fecha todos. Cada portal devolve como calor o próprio campo depositado.
+  - O snapshot traz `portals` (do mais antigo ao mais novo, com `id`, `stage`, `aperture`, `impact` e o par); `PortalOpened`, `PortalClosing` e `PortalClosed` trazem o `id` do disparo.
+  - O corpo atravessa qualquer portal aberto e estável; na volta por uma saída compartilhada, vale o mais novo.
+  - A película é absorvida em todas as bocas, e o som do colapso sai de cada uma.
+
+### Alterado
+- Um disparo só é recusado com `busy` enquanto outro carrega, dispara ou voa.
+
 ## [0.11.0] — 2026-12-30
 
 ### Adicionado

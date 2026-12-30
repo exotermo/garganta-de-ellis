@@ -87,6 +87,9 @@ pub struct PortalConfig {
     /// Project rule (hypothesis): which faces accept an opening; `any` adds the ground and
     /// the faces of the solid boxes to the target wall.
     pub surfaces: crate::opening::PortalSurfaces,
+    /// Project rule: how many portals may be open at once. A new shot does not close the
+    /// open ones; past this count the oldest starts collapsing (`portal_limit`).
+    pub max_open: usize,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -180,6 +183,7 @@ impl Default for PortalConfig {
             slide_to_fit: false,
             anchor_margin_m: 0.10,
             surfaces: crate::opening::PortalSurfaces::TargetWall,
+            max_open: 8,
         }
     }
 }
@@ -348,6 +352,7 @@ impl Config {
             0.5 * p.width_m.min(p.height_m),
             "portal.anchor_margin_m",
         )?;
+        check((1..=8).contains(&p.max_open), "portal.max_open in 1..=8")?;
         check(
             !p.destinations.is_empty() && p.destinations.len() <= 16,
             "portal.destinations length",

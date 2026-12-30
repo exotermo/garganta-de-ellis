@@ -1025,33 +1025,34 @@ impl LiquidEffects {
     /// is the ellipse of semi-axes `(W/2·σ, H/2)·√aperture` around the opening center, with
     /// the slit width `σ` of the rift (family 40).
     fn absorb_into_opening(&mut self, c: &Config, s: &Snapshot) {
-        let Some(impact) = s.last_impact else {
-            return;
-        };
-        if s.aperture <= 0.0 {
-            return;
-        }
-        let mouth = impact.mouth();
-        let scale = s.aperture.sqrt();
-        // A box face is told apart from the others of the same box by its plane.
-        let reach = 3.0 * self.fluid.spacing_m;
-        // While the rift is still a slit, only the visible slit takes the film in.
-        let slit = crate::rift::slit_width(&c.render.rift, s.aperture);
-        let (a, b) = (
-            c.portal.width_m * 0.5 * scale * slit,
-            c.portal.height_m * 0.5 * scale,
-        );
-        let before = self.fluid.particles.len();
-        self.fluid.particles.retain(|p| {
-            let q = p.position - impact.opening_center_m;
-            if !p.film.is_some_and(|f| f.surface == impact.surface)
-                || q.dot(mouth.normal).abs() > reach
-            {
-                return true;
+        // Every open portal (0.12.0: several may be open at once).
+        for view in &s.portals {
+            if view.aperture <= 0.0 {
+                continue;
             }
-            (q.dot(mouth.right) / a).powi(2) + (q.dot(mouth.up) / b).powi(2) > 1.0
-        });
-        self.fluid.stats.absorbed += (before - self.fluid.particles.len()) as u64;
+            let impact = view.impact;
+            let mouth = impact.mouth();
+            let scale = view.aperture.sqrt();
+            // A box face is told apart from the others of the same box by its plane.
+            let reach = 3.0 * self.fluid.spacing_m;
+            // While the rift is still a slit, only the visible slit takes the film in.
+            let slit = crate::rift::slit_width(&c.render.rift, view.aperture);
+            let (a, b) = (
+                c.portal.width_m * 0.5 * scale * slit,
+                c.portal.height_m * 0.5 * scale,
+            );
+            let before = self.fluid.particles.len();
+            self.fluid.particles.retain(|p| {
+                let q = p.position - impact.opening_center_m;
+                if !p.film.is_some_and(|f| f.surface == impact.surface)
+                    || q.dot(mouth.normal).abs() > reach
+                {
+                    return true;
+                }
+                (q.dot(mouth.right) / a).powi(2) + (q.dot(mouth.up) / b).powi(2) > 1.0
+            });
+            self.fluid.stats.absorbed += (before - self.fluid.particles.len()) as u64;
+        }
         self.fluid.stats.active_particles = self.fluid.particles.len();
     }
 }
