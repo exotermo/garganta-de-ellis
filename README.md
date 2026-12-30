@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue)](#apêndice-d--licença)
-![Versão 0.10.0](https://img.shields.io/badge/vers%C3%A3o-0.10.0-informational)
+![Versão 0.11.0](https://img.shields.io/badge/vers%C3%A3o-0.11.0-informational)
 ![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange)
 
 ![Ida e volta em primeira pessoa pelo par de portais](docs/imagens/travessia-portais.gif)
@@ -90,7 +90,7 @@ O guia [docs/TRANSFERENCIA.md](docs/TRANSFERENCIA.md) mostra como usar o Cargo d
 ### Conferir a instalação
 
 ```bash
-bash scripts/check.sh                              # formatação, Clippy e 108 testes
+bash scripts/check.sh                              # formatação, Clippy e 123 testes
 bash scripts/run.sh desktop --list-adapters        # adaptadores gráficos encontrados
 bash scripts/run.sh desktop --gpu-probe --backend vulkan --fallback   # teste fora da tela
 ```
@@ -438,6 +438,9 @@ Decisões tomadas depois, registradas em [docs/CONTEXTO.md](docs/CONTEXTO.md):
 - **Trajetória sem correções pós-newtonianas (0.9.1).** Elas são de ~10⁻¹⁰ m e quebrariam os replays sem efeito mensurável. A estimativa aparece na página.
 - **Fluido que molha a superfície (0.10.0).** O gel passa a aderir e a escorrer como película, em vez de quicar e cair. Partículas assentadas saem do cálculo de pressão, o que tirou o travamento do impacto.
 - **Abertura que desliza para caber (0.10.0).** Perto de uma borda, o centro do portal vai para dentro da parede, e a marca de fluido continua dentro da abertura. A regra fica ligada nos perfis do aparelho e da rede e desligada no `Config` padrão.
+- **Portal em qualquer face, padrão na parede (0.11.0).** O chão e as caixas aceitam a abertura só com `portal.surfaces="any"`. O `Config` padrão mantém a parede-alvo, para os replays e cenários antigos não mudarem de comportamento.
+- **Sair do chão exige subir (0.11.0).** Uma boca no chão só devolve o corpo se `v² ≥ 2gh`. Sem essa regra, o corpo sairia sem altura e cairia de novo no portal.
+- **Som gerado no código, fora do núcleo (0.11.0).** Nenhum arquivo de áudio entra no repositório, e o núcleo continua sem som e determinístico. O `cpal` fica só no desktop, e o sintetizador puro é testável sem placa de som.
 - **Medição e homologação física ficam para a última etapa**, por decisão do autor.
 
 ## Capítulo 10 — Linha do tempo das versões
@@ -461,7 +464,7 @@ O projeto foi desenvolvido **sem controle de versão** até a publicação, em 2
 | 0.9.0 | Página do tecido do espaço-tempo (campo fraco e garganta de Ellis) |
 | 0.9.1 | A Terra como fonte dominante; publicação no GitHub |
 | 0.10.0 | Fluido que molha e escorre na superfície sem travar, nuvem de CO₂ e portal ajustado perto das bordas |
-| 0.11.0 | Jato que se fragmenta, respingo, mancha visível e gel com tensão de escoamento |
+| 0.11.0 | Jato que se fragmenta, respingo, mancha visível e gel com tensão de escoamento; portal no chão e nas caixas, com travessia pelo chão; som sintetizado |
 
 ## Capítulo 11 — Complicações e superações
 
@@ -536,22 +539,25 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 ## Capítulo 12 — Testes e integração contínua
 
 ```bash
-bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 108 testes
-bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 6 testes gráficos
+bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 123 testes
+bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 7 testes gráficos e 1 de dispositivo de som
 python3 -I scripts/verify-docs.py                                # links, âncoras, MathML e exemplos numéricos
 ```
 
-- **108 testes automáticos**, entre eles:
+- **123 testes automáticos**, entre eles:
   - física e recursos;
   - óptica de Ellis (com convergência);
   - replay e PNG;
   - calibração e ambiente;
   - fluido PBF, película na parede e drenagem;
-  - abertura ajustada perto das bordas;
-  - corpo, travessia e mouse/toque;
+  - abertura ajustada perto das bordas e em qualquer superfície;
+  - quebra do jato, respingo e película com tensão de escoamento;
+  - corpo, travessia (inclusive pelo chão) e mouse/toque;
+  - som: espacialização, atraso, duração, nível e determinismo;
   - aparelho na mão e propulsão;
   - espaço-tempo, incluindo a integral numérica da energia da garganta contra a fórmula fechada.
-- **6 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais e a arma 3D com a tela no topo.
+- **7 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais, a arma 3D com a tela no topo e o portal no chão.
+- **1 teste de dispositivo de som** (`--ignored`): abre a saída padrão com volume zero e confere que o callback consome as amostras. O CI o pula, porque não tem placa de som.
 - **1 medição de desempenho** (`--ignored`, em `--release`): o custo por quadro do disparo do perfil de CO₂, na máquina em que roda. É diagnóstico de desenvolvimento, não homologação:
 
   ```bash
@@ -563,13 +569,13 @@ python3 -I scripts/verify-docs.py                                # links, âncor
 | Job | O que faz |
 |---|---|
 | `check` | Formatação, Clippy e testes, com o Rust de `rust-toolchain.toml` |
-| `gpu` | Os 6 testes gráficos com **Vulkan por software** (Mesa lavapipe) |
+| `gpu` | Os 7 testes gráficos com **Vulkan por software** (Mesa lavapipe) |
 | `docs` | Verificador documental somente leitura |
 | `release-build` | Build release travado de `portal-desktop` e `portal-cli` |
 
 Cada tag `vX.Y.Z` dispara [`.github/workflows/release.yml`](.github/workflows/release.yml), que compila e publica os binários Linux com as notas do [CHANGELOG](CHANGELOG.md).
 
-**O que o CI não cobre:** GPU física, janela de verdade, RDP, celular, FPS e o hardware alvo. Vulkan por software confere o resultado dos shaders, não o desempenho nem os drivers. A homologação física é a última etapa ([hardware e drivers](docs/hardware-e-drivers.md)).
+**O que o CI não cobre:** GPU física, janela de verdade, RDP, celular, FPS, som audível e o hardware alvo. Vulkan por software confere o resultado dos shaders, não o desempenho nem os drivers. A homologação física é a última etapa ([hardware e drivers](docs/hardware-e-drivers.md)).
 
 ## Capítulo 13 — Como contribuir
 

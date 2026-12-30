@@ -1,0 +1,429 @@
+{
+ "adapter": {
+  "name": "AMD Radeon RX 580 2048SP (RADV POLARIS10)",
+  "backend": "Vulkan",
+  "device_type": "DiscreteGpu",
+  "driver": "radv",
+  "driver_info": "Mesa 26.3.2"
+ },
+ "appliance_tested": false,
+ "audio_out": "r11f.wav",
+ "commands": [
+  {
+   "command": {
+    "type": "fire"
+   },
+   "tick": 0
+  }
+ ],
+ "frames": [
+  {
+   "aperture": 0.0,
+   "charge": 1.0,
+   "index": 0,
+   "output": "r11f/frame-0000.png",
+   "particles": 0,
+   "repeat_matches": true,
+   "state": "IDLE",
+   "time_s": 0.0
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 1,
+   "output": "r11f/frame-0001.png",
+   "particles": 533,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.008333333333333333
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 2,
+   "output": "r11f/frame-0002.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.016666666666666666
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 3,
+   "output": "r11f/frame-0003.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.025
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 4,
+   "output": "r11f/frame-0004.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.03333333333333333
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 5,
+   "output": "r11f/frame-0005.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.041666666666666664
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 6,
+   "output": "r11f/frame-0006.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.05
+  },
+  {
+   "aperture": 0.0,
+   "charge": 0.95,
+   "index": 7,
+   "output": "r11f/frame-0007.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "IN_FLIGHT",
+   "time_s": 0.058333333333333334
+  },
+  {
+   "aperture": 1.2017373889767195e-05,
+   "charge": 0.85,
+   "index": 8,
+   "output": "r11f/frame-0008.png",
+   "particles": 768,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.06666666666666667
+  },
+  {
+   "aperture": 0.00017052193318488836,
+   "charge": 0.85,
+   "index": 9,
+   "output": "r11f/frame-0009.png",
+   "particles": 755,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.075
+  },
+  {
+   "aperture": 0.0005114122923497817,
+   "charge": 0.85,
+   "index": 10,
+   "output": "r11f/frame-0010.png",
+   "particles": 752,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.08333333333333333
+  },
+  {
+   "aperture": 0.001032630838215723,
+   "charge": 0.85,
+   "index": 11,
+   "output": "r11f/frame-0011.png",
+   "particles": 751,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.09166666666666666
+  },
+  {
+   "aperture": 0.0017321199576139893,
+   "charge": 0.85,
+   "index": 12,
+   "output": "r11f/frame-0012.png",
+   "particles": 750,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.1
+  },
+  {
+   "aperture": 0.0026078220373758542,
+   "charge": 0.85,
+   "index": 13,
+   "output": "r11f/frame-0013.png",
+   "particles": 749,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.10833333333333334
+  },
+  {
+   "aperture": 0.0036576794643325937,
+   "charge": 0.85,
+   "index": 14,
+   "output": "r11f/frame-0014.png",
+   "particles": 748,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.11666666666666667
+  },
+  {
+   "aperture": 0.004879634625315486,
+   "charge": 0.85,
+   "index": 15,
+   "output": "r11f/frame-0015.png",
+   "particles": 746,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.125
+  },
+  {
+   "aperture": 0.023282122932498796,
+   "charge": 0.85,
+   "index": 16,
+   "output": "r11f/frame-0016.png",
+   "particles": 734,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.2
+  },
+  {
+   "aperture": 0.053957861029133664,
+   "charge": 0.85,
+   "index": 17,
+   "output": "r11f/frame-0017.png",
+   "particles": 712,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.275
+  },
+  {
+   "aperture": 0.09540684891522005,
+   "charge": 0.85,
+   "index": 18,
+   "output": "r11f/frame-0018.png",
+   "particles": 687,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.35
+  },
+  {
+   "aperture": 0.14612908659075804,
+   "charge": 0.85,
+   "index": 19,
+   "output": "r11f/frame-0019.png",
+   "particles": 622,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.425
+  },
+  {
+   "aperture": 0.20462457405574758,
+   "charge": 0.85,
+   "index": 20,
+   "output": "r11f/frame-0020.png",
+   "particles": 548,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.5
+  },
+  {
+   "aperture": 0.26939331131018873,
+   "charge": 0.85,
+   "index": 21,
+   "output": "r11f/frame-0021.png",
+   "particles": 490,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.575
+  },
+  {
+   "aperture": 0.3389352983540813,
+   "charge": 0.85,
+   "index": 22,
+   "output": "r11f/frame-0022.png",
+   "particles": 445,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.65
+  },
+  {
+   "aperture": 0.4117505351874255,
+   "charge": 0.85,
+   "index": 23,
+   "output": "r11f/frame-0023.png",
+   "particles": 399,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.725
+  },
+  {
+   "aperture": 0.48633902181022143,
+   "charge": 0.85,
+   "index": 24,
+   "output": "r11f/frame-0024.png",
+   "particles": 365,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.8
+  },
+  {
+   "aperture": 0.5612007582224687,
+   "charge": 0.85,
+   "index": 25,
+   "output": "r11f/frame-0025.png",
+   "particles": 330,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.875
+  },
+  {
+   "aperture": 0.6348357444241676,
+   "charge": 0.85,
+   "index": 26,
+   "output": "r11f/frame-0026.png",
+   "particles": 314,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 0.95
+  },
+  {
+   "aperture": 0.705743980415318,
+   "charge": 0.85,
+   "index": 27,
+   "output": "r11f/frame-0027.png",
+   "particles": 300,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.025
+  },
+  {
+   "aperture": 0.7724254661959201,
+   "charge": 0.85,
+   "index": 28,
+   "output": "r11f/frame-0028.png",
+   "particles": 293,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.1
+  },
+  {
+   "aperture": 0.8333802017659737,
+   "charge": 0.85,
+   "index": 29,
+   "output": "r11f/frame-0029.png",
+   "particles": 286,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.175
+  },
+  {
+   "aperture": 0.8871081871254788,
+   "charge": 0.85,
+   "index": 30,
+   "output": "r11f/frame-0030.png",
+   "particles": 280,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.25
+  },
+  {
+   "aperture": 0.9321094222744354,
+   "charge": 0.85,
+   "index": 31,
+   "output": "r11f/frame-0031.png",
+   "particles": 276,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.325
+  },
+  {
+   "aperture": 0.9668839072128437,
+   "charge": 0.85,
+   "index": 32,
+   "output": "r11f/frame-0032.png",
+   "particles": 272,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.4
+  },
+  {
+   "aperture": 0.9899316419407036,
+   "charge": 0.85,
+   "index": 33,
+   "output": "r11f/frame-0033.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.475
+  },
+  {
+   "aperture": 0.999752626458015,
+   "charge": 0.85,
+   "index": 34,
+   "output": "r11f/frame-0034.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "OPENING",
+   "time_s": 1.55
+  },
+  {
+   "aperture": 1.0,
+   "charge": 0.8493866248947266,
+   "index": 35,
+   "output": "r11f/frame-0035.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "STABLE",
+   "time_s": 1.625
+  },
+  {
+   "aperture": 1.0,
+   "charge": 0.8486366248947278,
+   "index": 36,
+   "output": "r11f/frame-0036.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "STABLE",
+   "time_s": 1.7
+  },
+  {
+   "aperture": 1.0,
+   "charge": 0.8478866248947289,
+   "index": 37,
+   "output": "r11f/frame-0037.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "STABLE",
+   "time_s": 1.775
+  },
+  {
+   "aperture": 1.0,
+   "charge": 0.84713662489473,
+   "index": 38,
+   "output": "r11f/frame-0038.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "STABLE",
+   "time_s": 1.8499999999999999
+  },
+  {
+   "aperture": 1.0,
+   "charge": 0.8463866248947312,
+   "index": 39,
+   "output": "r11f/frame-0039.png",
+   "particles": 268,
+   "repeat_matches": true,
+   "state": "STABLE",
+   "time_s": 1.925
+  }
+ ],
+ "height": 480,
+ "particle_solver": "CPU PBF",
+ "physics_step_s": 0.004166666666666667,
+ "surface_and_portal": "GPU WGSL",
+ "time_basis": "simulation time; repeated readback identical",
+ "version": "0.11.0",
+ "width": 640,
+ "window_tested": false
+}
