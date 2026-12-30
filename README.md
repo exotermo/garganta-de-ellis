@@ -79,6 +79,8 @@ bash scripts/run.sh desktop        # abre a janela
 
 Os scripts usam o Rust de `.tools/` quando ele existe, ou o do sistema. A primeira compilação baixa as dependências. Depois disso, `bash scripts/check.sh --offline` funciona sem rede.
 
+O som da janela usa **cpal** (ALSA no Linux). Para compilar, o sistema precisa dos cabeçalhos do ALSA: `sudo dnf install alsa-lib-devel` (Fedora) ou `sudo apt install libasound2-dev` (Debian/Ubuntu). Sem dispositivo de saída (por exemplo, numa sessão RDP sem áudio), a janela avisa e segue em silêncio.
+
 A janela usa **winit + wgpu**, com Vulkan ou GLES. Os efeitos precisam de alvos `RGBA32Float` renderizáveis. Se o driver recusar, use `--backend vulkan` ou o renderizador de referência na CPU, `--cpu-renderer`.
 
 ### Windows
@@ -168,6 +170,7 @@ O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](
 - **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
 - **Portal em qualquer superfície (0.11.0):** com `portal.surfaces="any"` (perfis do aparelho e da rede), o chão e as faces das caixas também aceitam a abertura. No chão, a elipse se alonga na direção do tiro. O corpo cai por ela e sai em pé pela outra boca; para voltar por uma boca no chão, precisa de `v² ≥ 2gh` (`too_slow_to_rise`). Família 55.
+- **Som sintetizado (0.11.0):** arma, líquido, portal e ambiente, gerados no código e espacializados pela câmera. `--volume`, `--mute` e `--audio-out arquivo.wav` nos modos sem janela. Sem dispositivo, a janela segue em silêncio. [Manual](docs/som.md), família 56.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
 

@@ -1,6 +1,6 @@
 # Documentação do portal-sim
 
-**Comece pelo [livro no README](../README.md)**: instalação, uso, arquitetura, a matemática das 52 famílias, as decisões e a história do projeto. Esta página é o índice dos manuais detalhados. O repositório público é [exotermo/garganta-de-ellis](https://github.com/exotermo/garganta-de-ellis); as regras de colaboração estão em [CONTRIBUTING.md](../CONTRIBUTING.md) e as versões no [CHANGELOG](../CHANGELOG.md).
+**Comece pelo [livro no README](../README.md)**: instalação, uso, arquitetura, a matemática das 56 famílias, as decisões e a história do projeto. Esta página é o índice dos manuais detalhados. O repositório público é [exotermo/garganta-de-ellis](https://github.com/exotermo/garganta-de-ellis); as regras de colaboração estão em [CONTRIBUTING.md](../CONTRIBUTING.md) e as versões no [CHANGELOG](../CHANGELOG.md).
 
 Pesquisa e planejamento revistos em **2026-10-18**. Fontes `latest` podem mudar; links versionados são preferidos para reproduzir decisões.
 
@@ -30,7 +30,15 @@ A versão **0.7.1** acrescentou [controles por toque para celular/RDP](controles
 
 A versão **0.7.2** trouxe [navegação de desktop pelo mouse](controles-mouse.md): caminhada por botão mantido, arrasto absoluto para olhar, roda para passos e clique do meio para disparar. A suíte passou a 72 testes automáticos; a física e as 46 famílias MathML permaneceram iguais. A **0.7.3** tornou as bocas unilaterais ([registro](pesquisa/unilateral-2026-10-18/README.md)).
 
-A versão atual é **0.9.1**: a página do [tecido do espaço-tempo](tecido-espaco-tempo.md) passou a incluir a Terra, que é a fonte dominante ([registro](pesquisa/terra-espaco-tempo-2026-10-19/README.md)). A 0.9.0 trouxe a página. Ela acompanha a simulação ao vivo e mostra o campo fraco das massas reais e a garganta de Ellis exigida pelas equações de Einstein ([família 50](matematica/50-tecido-espaco-tempo/README.md), [registro](pesquisa/tecido-espaco-tempo-2026-10-19/README.md)). Na 0.8.1, o [dispositivo na mão](dispositivo-mao.md) ganhou um modelo 3D de arma com empunhadura, corpo quadrado e tela no topo, que mostra a tela do cálculo da CLI, além da câmera de inspeção `I` ([registro](pesquisa/modelo-arma-2026-10-18/README.md)). A 0.8.0 trouxe o dispositivo: pose de pegada, tela de 300×300, telêmetro multizona, ajuste de tiro por Newton com nivelamento na saída, propulsão por CO₂ ou mola e comando `aim` na CLI. São 87 testes automáticos, 6 gráficos explícitos e **49 famílias MathML** ([registro](pesquisa/dispositivo-mao-2026-10-18/README.md)).
+A versão atual é **0.11.0**:
+
+- [película com tensão de escoamento, quebra do jato e respingo](renderizacao-fluidos.md) (famílias 53 e 54);
+- [portal em qualquer superfície e travessia pelo chão](movimentacao-e-travessia.md) (família 55);
+- [som sintetizado](som.md) (família 56).
+
+A **0.10.0** corrigiu o travamento do fluido na abertura e trouxe a película de molhamento e o portal ajustado perto das bordas ([registro](pesquisa/fluido-portal-borda-2026-12-29/README.md)).
+
+A **0.9.1**: a página do [tecido do espaço-tempo](tecido-espaco-tempo.md) passou a incluir a Terra, que é a fonte dominante ([registro](pesquisa/terra-espaco-tempo-2026-10-19/README.md)). A 0.9.0 trouxe a página. Ela acompanha a simulação ao vivo e mostra o campo fraco das massas reais e a garganta de Ellis exigida pelas equações de Einstein ([família 50](matematica/50-tecido-espaco-tempo/README.md), [registro](pesquisa/tecido-espaco-tempo-2026-10-19/README.md)). Na 0.8.1, o [dispositivo na mão](dispositivo-mao.md) ganhou um modelo 3D de arma com empunhadura, corpo quadrado e tela no topo, que mostra a tela do cálculo da CLI, além da câmera de inspeção `I` ([registro](pesquisa/modelo-arma-2026-10-18/README.md)). A 0.8.0 trouxe o dispositivo: pose de pegada, tela de 300×300, telêmetro multizona, ajuste de tiro por Newton com nivelamento na saída, propulsão por CO₂ ou mola e comando `aim` na CLI. São 87 testes automáticos, 6 gráficos explícitos e **49 famílias MathML** ([registro](pesquisa/dispositivo-mao-2026-10-18/README.md)).
 
 ## Ordem de leitura
 

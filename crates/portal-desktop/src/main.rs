@@ -208,7 +208,23 @@ fn run() -> Result<()> {
     if let Some(web) = &spacetime {
         println!("Tecido do espaço-tempo: http://{}/", web.address);
     }
+    let sound = if args.mute {
+        None
+    } else {
+        match audio::Speaker::open(args.volume) {
+            Ok(speaker) => {
+                println!("Som: {}", speaker.description);
+                Some(speaker)
+            }
+            Err(e) => {
+                eprintln!("portal-desktop: sem som ({e}); seguindo em silêncio");
+                None
+            }
+        }
+    };
     let mut app = App {
+        sound,
+        focused: true,
         mouse_controls: args.mouse_controls,
         mouse_navigation: mouse_navigation::MouseNavigation::default(),
         touch_controls: args.touch_controls,
@@ -248,6 +264,9 @@ fn run() -> Result<()> {
     Ok(())
 }
 struct App {
+    /// Live sound; None when muted or without an output device (e.g. RDP).
+    sound: Option<audio::Speaker>,
+    focused: bool,
     mouse_controls: bool,
     mouse_navigation: mouse_navigation::MouseNavigation,
     touch_controls: bool,
@@ -279,6 +298,41 @@ struct App {
     next_spacetime: Instant,
 }
 impl App {
+    /// Sound for one tick, heard from the view camera (or the configured scene camera).
+    fn play_tick(&mut self, events: &[portal_core::domain::DomainEvent], traversals: u32, dt: f64) {
+        if self.sound.is_none() {
+            return;
+        }
+        let s = self.sim.snapshot();
+        let listener = self.view_camera(&s).map_or(
+            audio::Track::scene_listener(&self.config),
+            audio::Track::listener,
+        );
+        let body = self
+            .player
+            .as_ref()
+            .map(|p| portal_render::audio::BodyMotion {
+                feet_m: p.feet_m,
+                velocity_m_s: p.velocity_m_s,
+                grounded: p.grounded,
+                height_m: p.height(&self.config),
+                traversals,
+            });
+        let splashed = self.renderer.liquid.fluid.stats.splashed;
+        let ducked = self.paused || !self.focused;
+        if let Some(sound) = &mut self.sound {
+            sound.tick(
+                &self.config,
+                &s,
+                events,
+                listener,
+                body,
+                splashed,
+                ducked,
+                dt,
+            );
+        }
+    }
     fn view_camera(&self, s: &portal_core::Snapshot) -> Option<portal_core::player::ViewPose> {
         if self.inspect_device {
             return Some(effects::inspection_camera(s));
@@ -445,7 +499,11 @@ impl App {
         } else {
             elapsed * self.time_scale
         })?;
-        if !self.paused {
+        let mut traversals = 0u32;
+        if self.paused {
+            // Paused: keep the ambience going, lowered.
+            self.play_tick(&[], 0, elapsed.min(0.1));
+        } else {
             for tick in 0..batch.ticks {
                 let events = self.sim.step(if tick == 0 { &self.commands } else { &[] });
                 self.renderer.observe(&self.sim.snapshot(), &events)?;
@@ -464,18 +522,22 @@ impl App {
                                 .forward)
                             .clamp(-1.0, 1.0);
                     }
-                    for event in player.step(
+                    let crossed = player.step(
                         &self.config,
                         &self.sim.snapshot(),
                         input,
                         self.config.simulation.step_s,
-                    )? {
+                    )?;
+                    traversals += crossed.len() as u32;
+                    for event in crossed {
                         println!(
                             "{}",
                             serde_json::json!({"type":"human_traversal", "event":event})
                         );
                     }
                 }
+                self.play_tick(&events, traversals, self.config.simulation.step_s);
+                traversals = 0;
                 if tick == 0 {
                     self.commands.clear();
                 }
@@ -620,7 +682,9 @@ impl ApplicationHandler for App {
                     self.stop_movement();
                 }
             }
+            WindowEvent::Focused(true) => self.focused = true,
             WindowEvent::Focused(false) => {
+                self.focused = false;
                 self.stop_movement();
                 self.cursor_position = None;
                 self.capture_cursor(false);
