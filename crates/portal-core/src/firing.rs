@@ -3,7 +3,7 @@ use crate::{
     Config, Error, Result,
     domain::Reason,
     environment::{self, EnvironmentSnapshot, Weather},
-    physics::ballistics::{Body, Wall, predict_wall_impact_at},
+    physics::ballistics::{Body, predict_impact_at},
     scene::{self, RangeHit, Surface},
 };
 use serde::{Deserialize, Serialize};
@@ -64,6 +64,9 @@ pub struct PredictedImpact {
     pub body: Body,
     /// Center of the opening anchored at the predicted mark, if it fits.
     pub opening_center_m: Option<crate::math::Vec3>,
+    /// Face of the predicted mark and the placed opening, if it fits.
+    pub surface: Surface,
+    pub opening: Option<crate::opening::Opening>,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct Assessment {
@@ -102,7 +105,7 @@ pub fn assess(c: &Config, time_s: f64) -> Result<Assessment> {
     match &first_solid {
         None => reasons.push(Reason::NoSolidTarget),
         Some(hit) => {
-            if hit.surface != Surface::TargetWall {
+            if !crate::opening::accepts(c, hit.surface) {
                 reasons.push(Reason::TargetOccluded);
             }
             if hit.distance_m < p.min_distance_m {
@@ -119,9 +122,10 @@ pub fn assess(c: &Config, time_s: f64) -> Result<Assessment> {
     let mut prediction_error = None;
     // A failed environmental/range check needs no expensive trajectory evaluation.
     let predicted_impact = if reasons.is_empty() {
-        match predict_wall_impact_at(c, c.world.aim, c.fluid.muzzle_speed_m_s, time_s) {
-            Ok((flight_s, body)) => {
-                let opening_center_m = Wall::from_config(c).opening_center(c, body.position);
+        match predict_impact_at(c, c.world.aim, c.fluid.muzzle_speed_m_s, time_s) {
+            Ok((flight_s, body, surface)) => {
+                let opening = crate::opening::opening(c, surface, body.position, c.world.aim);
+                let opening_center_m = opening.map(|o| o.center_m);
                 if opening_center_m.is_none() {
                     reasons.push(Reason::SurfaceTooSmall);
                 }
@@ -138,6 +142,8 @@ pub fn assess(c: &Config, time_s: f64) -> Result<Assessment> {
                     flight_s,
                     body,
                     opening_center_m,
+                    surface,
+                    opening,
                 })
             }
             Err(error) => {

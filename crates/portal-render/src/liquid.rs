@@ -900,20 +900,7 @@ fn on_face(c: &Config, f: Film, p: Vec3, r: f64, detach: f64) -> (Vec3, Option<F
     }
     (p, Some(f))
 }
-pub(crate) fn box_normal(p: Vec3, b: &portal_core::scene::SolidBox) -> Vec3 {
-    [
-        ((p.x - b.min_m.x).abs(), Vec3::new(-1.0, 0.0, 0.0)),
-        ((p.x - b.max_m.x).abs(), Vec3::new(1.0, 0.0, 0.0)),
-        ((p.y - b.min_m.y).abs(), -Vec3::Y),
-        ((p.y - b.max_m.y).abs(), Vec3::Y),
-        ((p.z - b.min_m.z).abs(), -Vec3::Z),
-        ((p.z - b.max_m.z).abs(), Vec3::Z),
-    ]
-    .into_iter()
-    .min_by(|a, b| a.0.total_cmp(&b.0))
-    .unwrap()
-    .1
-}
+pub(crate) use portal_core::scene::box_normal;
 struct Emission {
     start: f64,
     next: usize,
@@ -1032,8 +1019,9 @@ impl LiquidEffects {
         self.last_tick = s.tick;
         Ok(())
     }
-    /// Project rule: the open mouth replaces the wall it grows on, so the film there loses
-    /// its support and is taken in by the opening (the mark anchors the field). The opening
+    /// Project rule: the open mouth replaces the face it grows on (wall, ground or a box
+    /// face), so the film there loses its support and is taken in by the opening (the mark
+    /// anchors the field). The opening
     /// is the ellipse of semi-axes `(W/2·σ, H/2)·√aperture` around the opening center, with
     /// the slit width `σ` of the rift (family 40).
     fn absorb_into_opening(&mut self, c: &Config, s: &Snapshot) {
@@ -1043,8 +1031,10 @@ impl LiquidEffects {
         if s.aperture <= 0.0 {
             return;
         }
-        let wall = Wall::from_config(c);
+        let mouth = impact.mouth();
         let scale = s.aperture.sqrt();
+        // A box face is told apart from the others of the same box by its plane.
+        let reach = 3.0 * self.fluid.spacing_m;
         // While the rift is still a slit, only the visible slit takes the film in.
         let slit = crate::rift::slit_width(&c.render.rift, s.aperture);
         let (a, b) = (
@@ -1053,11 +1043,13 @@ impl LiquidEffects {
         );
         let before = self.fluid.particles.len();
         self.fluid.particles.retain(|p| {
-            if !p.film.is_some_and(|f| f.surface == Surface::TargetWall) {
+            let q = p.position - impact.opening_center_m;
+            if !p.film.is_some_and(|f| f.surface == impact.surface)
+                || q.dot(mouth.normal).abs() > reach
+            {
                 return true;
             }
-            let q = p.position - impact.opening_center_m;
-            (q.dot(wall.right) / a).powi(2) + (q.dot(wall.up) / b).powi(2) > 1.0
+            (q.dot(mouth.right) / a).powi(2) + (q.dot(mouth.up) / b).powi(2) > 1.0
         });
         self.fluid.stats.absorbed += (before - self.fluid.particles.len()) as u64;
         self.fluid.stats.active_particles = self.fluid.particles.len();

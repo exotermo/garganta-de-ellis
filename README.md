@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 54 famílias de equações](#capítulo-8--as-54-famílias-de-equações)
+  - [Capítulo 8 — As 55 famílias de equações](#capítulo-8--as-55-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -167,6 +167,7 @@ O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](
 - **O fluido na superfície (0.10.0):** o gel molha a face que atinge e escorre como película, e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
 - **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
+- **Portal em qualquer superfície (0.11.0):** com `portal.surfaces="any"` (perfis do aparelho e da rede), o chão e as faces das caixas também aceitam a abertura. No chão, a elipse se alonga na direção do tiro. O corpo cai por ela e sai em pé pela outra boca; para voltar por uma boca no chão, precisa de `v² ≥ 2gh` (`too_slow_to_rise`). Família 55.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
 
@@ -278,7 +279,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 54 famílias de equações
+## Capítulo 8 — As 55 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -383,6 +384,7 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | [48](docs/matematica/48-propulsao-mola/README.md) | Propulsão por mola | `E = ½kx²`, `v = √(2ηE/m)` | F/E |
 | [49](docs/matematica/49-dispositivo-mao/README.md) | Pose, telêmetro, ajuste de tiro e tela 3D | Newton `x_{k+1} = x_k − J⁻¹e(x_k)` | N/R |
 | [52](docs/matematica/52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | `c = clamp(marca)`, aceita se `(Δx/(a−m))² + (Δy/(b−m))² ≤ 1` | R |
+| [55](docs/matematica/55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | eixo longo `u` segue o tiro no chão; elipse afim ao círculo unitário; sai do chão se `v_n² ≥ 2gh` | R |
 
 ### 8.8 Tempo, calibração e validação
 
@@ -650,7 +652,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (54 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (55 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

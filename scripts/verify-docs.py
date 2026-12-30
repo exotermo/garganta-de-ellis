@@ -326,6 +326,12 @@ _xi=_t/(1200*9.80665*0.008);_up=_n/(_n+1)*(1200*9.80665/_K)**(1/_n)*(0.008*(1-_x
 check_rel('hb_plug_cm_s',_up*100,4.29131858506024)
 check_rel('hb_mean_cm_s',_up*(1-(1-_xi)*_n/(2*_n+1))*100,3.922706029160362)
 check_rel('co2_cloud_30ml_ml',0.0006363388598392375*188.9*293.15/101325*1e6,347.77126054100876)
+# 55 — portal on any surface and floor traversal
+check_rel('floor_slide_ellipse',(.4/1.3)**2,0.09467455621301776)
+check_rel('floor_deep_ellipse',(1.35/1.3)**2,1.0784023668639056)
+check_rel('box_face_slide_ellipse',(.2/.6)**2,1/9)
+check_rel('floor_fall_speed_m_s',_m.sqrt(2*9.80665*1.75/2),4.142660678839144)
+check_rel('floor_climb_speed_m_s',_m.sqrt(2*9.80665*1.75),5.85860691632405)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,

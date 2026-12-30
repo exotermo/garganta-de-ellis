@@ -62,6 +62,7 @@ Abra [index.xhtml](index.xhtml) em um navegador com suporte a MathML para visual
 | [52-ancoragem-borda](52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | Regra de projeto (hipótese) |
 | [53-jato-respingo](53-jato-respingo/README.md) | Fragmentação do jato, respingo e mancha no impacto | Correlações conhecidas com reologia não calibrada; visual |
 | [54-pelicula-escoamento](54-pelicula-escoamento/README.md) | Película com tensão de escoamento e absorção pela abertura | Modelo visual de Herschel–Bulkley e regra de projeto |
+| [55-portal-superficies](55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | Regra de projeto |
 
 ## Formato e convenções
 

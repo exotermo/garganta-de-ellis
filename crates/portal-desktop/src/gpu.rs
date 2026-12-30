@@ -611,6 +611,71 @@ mod tests {
         assert!(changed_pixels(&linked, &gpu.offscreen(&overlay).unwrap()) > 25);
     }
 
+    #[test]
+    #[ignore = "requires a Vulkan fallback adapter; run explicitly with --ignored"]
+    fn a_floor_portal_is_drawn_in_the_ground_along_the_mouth_basis() {
+        use portal_core::player::ViewPose;
+        let _guard = GPU_TEST_LOCK.lock().unwrap();
+        let mut c =
+            Config::from_toml(include_str!("../../../config/network/traversal.toml")).unwrap();
+        c.render.width = 320;
+        c.render.height = 240;
+        let target = Vec3::new(0.0, 0.0, 1.6);
+        c.world.aim = (target - c.world.emitter_m).normalized().unwrap();
+        let mut sim = Simulation::new(c.clone()).unwrap();
+        for tick in 0..1200 {
+            sim.step(if tick == 0 {
+                &[portal_core::Command::Fire]
+            } else {
+                &[]
+            });
+        }
+        let s = sim.snapshot();
+        assert_eq!(s.state, State::Stable);
+        let entry = s.portal_pair.as_ref().unwrap().entry;
+        assert!(entry.normal.y > 0.999);
+        let mut gpu =
+            pollster::block_on(Gpu::new(None, None, wgpu::Backends::VULKAN, true, 320, 240))
+                .unwrap();
+        gpu.enable_effects(&c, None).unwrap();
+        let fluid = Fluid::new(c.render.liquid.clone(), 1e-6).unwrap();
+        let overlay = Frame {
+            width: 320,
+            height: 240,
+            rgba: vec![0; 320 * 240 * 4],
+        };
+        // Look straight down onto the mouth from 2.5 m.
+        let eye = entry.center_m + Vec3::Y * 2.5 - entry.up * 0.01;
+        gpu.set_camera(Some(ViewPose {
+            position_m: eye,
+            forward: (entry.center_m - eye).normalized().unwrap(),
+            up: Vec3::Y,
+        }));
+        let mut render = |s: &portal_core::Snapshot| {
+            gpu.update_effects(s, &fluid, LiquidView::Surface);
+            gpu.offscreen(&overlay).unwrap()
+        };
+        let open = render(&s);
+        let mut closed = s.clone();
+        closed.aperture = 0.0;
+        closed.portal_pair = None;
+        let floor = render(&closed);
+        let center = |f: &Frame| {
+            let mut changed = 0;
+            for y in 100..140 {
+                for x in 140..180 {
+                    let i = (y * 320 + x) * 4;
+                    let (a, b) = (&f.rgba[i..i + 3], &floor.rgba[i..i + 3]);
+                    changed += usize::from(a.iter().zip(b).any(|(a, b)| a.abs_diff(*b) > 3));
+                }
+            }
+            changed
+        };
+        // The middle of the view is the mouth, not the checkered floor.
+        assert!(center(&open) > 1400, "{}", center(&open));
+        assert!(changed_pixels(&floor, &open) > 8000);
+        assert_eq!(open.rgba, render(&s).rgba);
+    }
     fn changed_pixels(a: &Frame, b: &Frame) -> usize {
         a.rgba
             .as_chunks::<4>()

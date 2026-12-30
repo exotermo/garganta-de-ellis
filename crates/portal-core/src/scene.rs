@@ -46,7 +46,7 @@ impl SolidBox {
         (far >= 0.0).then_some(near)
     }
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Surface {
     TargetWall,
@@ -90,6 +90,21 @@ pub fn validate(c: &Config) -> Result<()> {
         }
     }
     Ok(())
+}
+/// Outward normal of the box face nearest to `p` (ties: −x, +x, −y, +y, −z, +z).
+pub fn box_normal(p: Vec3, b: &SolidBox) -> Vec3 {
+    [
+        ((p.x - b.min_m.x).abs(), Vec3::new(-1.0, 0.0, 0.0)),
+        ((p.x - b.max_m.x).abs(), Vec3::new(1.0, 0.0, 0.0)),
+        ((p.y - b.min_m.y).abs(), -Vec3::Y),
+        ((p.y - b.max_m.y).abs(), Vec3::Y),
+        ((p.z - b.min_m.z).abs(), -Vec3::Z),
+        ((p.z - b.max_m.z).abs(), Vec3::Z),
+    ]
+    .into_iter()
+    .min_by(|a, b| a.0.total_cmp(&b.0))
+    .unwrap()
+    .1
 }
 /// Distance along a normalized aim ray to the first known solid surface. None is not zero.
 pub fn range(c: &Config, origin: Vec3, aim: Vec3) -> Option<RangeHit> {
