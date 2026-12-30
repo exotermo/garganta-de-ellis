@@ -597,12 +597,27 @@ impl Simulation {
                                 self.miss(Reason::GroundImpact, time, &mut events);
                             }
                         } else {
+                            // A molded mark follows the jet as it arrives, not the barrel.
+                            let heading = if self.config.portal.drape {
+                                impact.velocity
+                            } else {
+                                self.config.world.aim
+                            };
                             let opening = crate::opening::opening(
                                 &self.config,
                                 hit.surface,
                                 impact.position,
-                                self.config.world.aim,
+                                heading,
                             );
+                            let drape =
+                                opening.filter(|_| self.config.portal.drape).and_then(|o| {
+                                    crate::drape::Drape::new(
+                                        &self.config,
+                                        impact.position,
+                                        o.normal,
+                                        heading,
+                                    )
+                                });
                             let (normal, up) = crate::opening::frame(
                                 &self.config,
                                 hit.surface,
@@ -617,6 +632,7 @@ impl Simulation {
                                 surface: hit.surface,
                                 opening_normal: opening.map_or(normal, |o| o.normal),
                                 opening_up: opening.map_or(up, |o| o.up),
+                                drape,
                             });
                             self.emit(
                                 time,

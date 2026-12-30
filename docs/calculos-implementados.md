@@ -60,6 +60,7 @@ A especificação permanece em [46 pastas MathML](matematica/README.md). A tabel
 | 54 — Película com escoamento | [liquid.rs](../crates/portal-render/src/liquid.rs) | Drenagem de Herschel–Bulkley, espessura local, relaxação e absorção da película pela abertura (regra de projeto) |
 | 55 — Portal em qualquer superfície | [opening.rs](../crates/portal-core/src/opening.rs), [player.rs](../crates/portal-core/src/player.rs) | Orientação e encaixe exato da elipse na face, deslize em grade, queda pela boca no chão e subida `v_n² ≥ 2gh` (regra de projeto) |
 | 56 — Som sintetizado | [audio.rs](../crates/portal-render/src/audio.rs) | Velocidade do som pela temperatura, `1/r`, pan de potência constante, atraso `r/c`, passa-baixa da distância, assobio de Strouhal, nível do impacto e síntese dos sons |
+| 57 — Portal moldado | [drape.rs](../crates/portal-core/src/drape.rs), [player.rs](../crates/portal-core/src/player.rs) | Seção do jato pela dose e pela incidência, marca projetada com oclusão, travessia por qualquer face molhada e volta pela linha do jato |
 
 ## Extensões que não são resultados físicos
 

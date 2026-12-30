@@ -4,6 +4,7 @@ pub mod calibration;
 pub mod clock;
 pub mod config;
 pub mod domain;
+pub mod drape;
 pub mod environment;
 pub mod firing;
 pub mod geodesy;

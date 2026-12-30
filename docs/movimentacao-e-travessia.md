@@ -69,6 +69,17 @@ Enquanto a boca de entrada está fora da parede-alvo, a parede é um sólido com
 
 Uma boca na face de uma caixa abre e absorve a película, mas o corpo não atravessa a caixa. A matemática está na [família 55](matematica/55-portal-superficies/README.md).
 
+### Marca moldada ao terreno (0.12.0)
+
+Com `portal.drape=true` (perfis do aparelho e `mobile`), o portal é a marca que o jato deixou na cena. A marca é a seção elíptica do jato projetada ao longo do tiro. Ela dobra da caixa para o chão, some atrás de sólidos e se alonga com a incidência. A caixa de teste, menor que a elipse, passa a aceitar o tiro.
+
+- **Entrar.** Onde a marca está estável, qualquer face molhada deixa de ser sólida para o corpo cuja pegada inteira nela está molhada: a parede, o chão ou a face de uma caixa. O corpo cruza quando o centro passa pela face.
+- **Sair.** O ponto de cruzamento, medido na seção do jato, dá o ponto de saída. Se o corpo não couber ali, ele desliza para o centro da saída. A velocidade gira pelo referencial da face, e o corpo continua em pé.
+- **Voltar.** A linha do jato pelo ponto da saída acha a face de onde o corpo sai. Subir de uma face horizontal exige `v_n² ≥ 2gh` (`too_slow_to_rise`).
+- **Corpo maior que a marca.** Se a marca molha a face mas não a pegada inteira, a passagem é recusada com `body_does_not_fit`.
+
+Com vários portais abertos (`portal.max_open`), qualquer um deles atravessa; na volta por uma saída compartilhada, vale o mais novo. A matemática está na [família 57](matematica/57-portal-moldado/README.md). O perfil `traversal.toml` continua com a abertura plana.
+
 As causas aparecem no HUD: `portal_inactive`, `body_does_not_fit`, `exit_blocked`, `unsupported_orientation`, `overlapping_mouths`, `too_slow_to_rise` ou contato sólido. As ondas da borda são artísticas; a elipse nominal é a geometria usada para passagem.
 
 O cenário [traversal.toml](../config/network/traversal.toml) usa uma abertura de **1,40 × 2,80 m**, parede de 3,60 m e âncoras maiores. O centro vertical remoto foi alinhado ao impacto previsto desse disparo (`y ≈ 1,24939212427 m`), permitindo a volta sobre o mesmo chão. Se mudar balística, emissor ou mira, reavalie a altura das âncoras. A elipse de 0,90 × 1,90 m do perfil anterior fica elevada e não comporta esse corpo em pé junto ao chão; `--walk` não ignora essa restrição.

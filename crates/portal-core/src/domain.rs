@@ -167,6 +167,8 @@ pub struct Impact {
     pub surface: crate::scene::Surface,
     pub opening_normal: Vec3,
     pub opening_up: Vec3,
+    /// Mark molded to the terrain (`portal.drape`); None for a flat opening.
+    pub drape: Option<crate::drape::Drape>,
 }
 impl Impact {
     /// The entry mouth anchored at this impact.

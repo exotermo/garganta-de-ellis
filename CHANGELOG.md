@@ -15,6 +15,14 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
   - O corpo atravessa qualquer portal aberto e estável; na volta por uma saída compartilhada, vale o mais novo.
   - A película é absorvida em todas as bocas, e o som do colapso sai de cada uma.
 
+- Portal moldado ao terreno (família 57), com `portal.drape = true` nos perfis do aparelho e `mobile`.
+  - A marca é a seção elíptica do jato projetada ao longo do tiro: dobra da caixa para o chão, some atrás de sólidos e se alonga `1/cos θ` com a incidência, mantendo a área `A = V/h_p` (`portal.film_thickness_m`).
+  - Toda face aceita, menos a face externa da parede. A caixa de teste, menor que a elipse, deixa de recusar com `surface_too_small`.
+  - `portal.min_incidence_cos` (0,2) limita o alongamento rasante; `portal.drape_depth_m` (0 = `b·(1 + tan θ)`) limita o alcance ao longo do tiro.
+  - Travessia por qualquer face molhada: o corpo entra onde a pegada inteira está molhada e sai pelo ponto correspondente da seção do jato, deslizando para o centro da saída se não couber. Na volta, a linha do jato acha a face de saída.
+  - `impact.drape` traz a seção; a película é absorvida onde a marca molha.
+  - O perfil `traversal` e o `Config` padrão continuam com a abertura plana.
+
 ### Alterado
 - Um disparo só é recusado com `busy` enquanto outro carrega, dispara ou voa.
 
