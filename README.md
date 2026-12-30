@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue)](#apêndice-d--licença)
-![Versão 0.10.0](https://img.shields.io/badge/vers%C3%A3o-0.10.0-informational)
+![Versão 0.11.0](https://img.shields.io/badge/vers%C3%A3o-0.11.0-informational)
 ![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange)
 
 ![Ida e volta em primeira pessoa pelo par de portais](docs/imagens/travessia-portais.gif)
@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 52 famílias de equações](#capítulo-8--as-52-famílias-de-equações)
+  - [Capítulo 8 — As 56 famílias de equações](#capítulo-8--as-56-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -79,6 +79,8 @@ bash scripts/run.sh desktop        # abre a janela
 
 Os scripts usam o Rust de `.tools/` quando ele existe, ou o do sistema. A primeira compilação baixa as dependências. Depois disso, `bash scripts/check.sh --offline` funciona sem rede.
 
+O som da janela usa **cpal** (ALSA no Linux). Para compilar, o sistema precisa dos cabeçalhos do ALSA: `sudo dnf install alsa-lib-devel` (Fedora) ou `sudo apt install libasound2-dev` (Debian/Ubuntu). Sem dispositivo de saída (por exemplo, numa sessão RDP sem áudio), a janela avisa e segue em silêncio.
+
 A janela usa **winit + wgpu**, com Vulkan ou GLES. Os efeitos precisam de alvos `RGBA32Float` renderizáveis. Se o driver recusar, use `--backend vulkan` ou o renderizador de referência na CPU, `--cpu-renderer`.
 
 ### Windows
@@ -88,7 +90,7 @@ O guia [docs/TRANSFERENCIA.md](docs/TRANSFERENCIA.md) mostra como usar o Cargo d
 ### Conferir a instalação
 
 ```bash
-bash scripts/check.sh                              # formatação, Clippy e 105 testes
+bash scripts/check.sh                              # formatação, Clippy e 123 testes
 bash scripts/run.sh desktop --list-adapters        # adaptadores gráficos encontrados
 bash scripts/run.sh desktop --gpu-probe --backend vulkan --fallback   # teste fora da tela
 ```
@@ -158,14 +160,17 @@ bash scripts/run.sh desktop --config config/handheld/co2.toml --mouse-controls -
 O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](docs/dispositivo-mao.md)).
 
 - **Propulsão real e simples:**
-  - **CO₂ regulado** (`co2.toml`): cartucho de 12 g e regulador de 10 bar. Dá 38,8 m/s e 13,5 J por dose, com 36 cargas por cartucho;
+  - **CO₂ regulado** (`co2.toml`): cartucho de 12 g e regulador de 10 bar. Dá 38,8 m/s e 27,1 J por dose de 30 ml, com 20 cargas por cartucho;
   - **mola, estilo airsoft** (`spring.toml`): 40 m/s.
 - **Ajuste automático de tiro:** o método de Newton calcula elevação e azimute para o jato cair no alvo apesar da gravidade, do arrasto e do vento.
 - **Nivelamento com a saída:** o alvo sobe ou desce até a altura do centro da boca de saída, para o piso continuar dos dois lados.
 - **Tela de 300×300:** mostra o telêmetro 4×4, se o portal e o corpo cabem, o ajuste de tiro, a energia **real** do disparo, a carga **fictícia** do campo e o rumo. `H` mostra uma cópia ampliada no canto.
 - **Arma 3D (0.8.1):** cano quadrado, câmara de carga transparente, empunhadura de pistola, guarda-mato e uma **tela inclinada no topo** com a mesma imagem da CLI. `I` liga uma câmera de inspeção.
-- **O fluido na superfície (0.10.0):** o gel molha a face que atinge e se espalha numa película de ~5 cm que escorre devagar (~1,5 cm/s), e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
+- **O fluido na superfície (0.10.0):** o gel molha a face que atinge e escorre como película, e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
+- **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
+- **Portal em qualquer superfície (0.11.0):** com `portal.surfaces="any"` (perfis do aparelho e da rede), o chão e as faces das caixas também aceitam a abertura. No chão, a elipse se alonga na direção do tiro. O corpo cai por ela e sai em pé pela outra boca; para voltar por uma boca no chão, precisa de `v² ≥ 2gh` (`too_slow_to_rise`). Família 55.
+- **Som sintetizado (0.11.0):** arma, líquido, portal e ambiente, gerados no código e espacializados pela câmera. `--volume`, `--mute` e `--audio-out arquivo.wav` nos modos sem janela. Sem dispositivo, a janela segue em silêncio. [Manual](docs/som.md), família 56.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
 
@@ -277,7 +282,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 52 famílias de equações
+## Capítulo 8 — As 56 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -318,6 +323,9 @@ Legenda da natureza: **F** física conhecida · **E** engenharia ou modelo efeti
 | [33](docs/matematica/33-superficie-fluido/README.md) | Superfície em espaço de imagem | profundidade + filtro bilateral | V |
 | [34](docs/matematica/34-optica-fluido/README.md) | Reflexão, refração e absorção | Fresnel, Snell, `T = e^(−σL)` | F/V |
 | [51](docs/matematica/51-pelicula-molhamento/README.md) | Película, drenagem e parede molhada | Nusselt `u = n/(2n+1)(ρg/K)^{1/n} δ^{(n+1)/n}`; Lekner–Dorf `a_w = a(1−r_e)(1−r_i)/(1−a r_i)` | F/V |
+| [53](docs/matematica/53-jato-respingo/README.md) | Quebra do jato, respingo e mancha | Pilch–Erdman `We_g > 12(1+1,077 Oh^1,6)`; Mundo `K = We^½ Re^¼ > 57,7`; Laan `β`; calota `V = πh(3a²+h²)/6` | F/V |
+| [54](docs/matematica/54-pelicula-escoamento/README.md) | Película com tensão de escoamento | `τ_w = ρgδ ≤ τ_y` parada; `u = u_p(1 − (1−ξ)n/(2n+1))` | F/V + R |
+| [56](docs/matematica/56-som-sintetizado/README.md) | Som sintetizado e espacialização | `c = 331,3√(1+T/273,15)`, `g = r₀/r`, `L = g cos θ`, `R = g sin θ`, `τ = r/c` | F/V |
 
 ### 8.3 Relatividade
 
@@ -380,6 +388,7 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | [48](docs/matematica/48-propulsao-mola/README.md) | Propulsão por mola | `E = ½kx²`, `v = √(2ηE/m)` | F/E |
 | [49](docs/matematica/49-dispositivo-mao/README.md) | Pose, telêmetro, ajuste de tiro e tela 3D | Newton `x_{k+1} = x_k − J⁻¹e(x_k)` | N/R |
 | [52](docs/matematica/52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | `c = clamp(marca)`, aceita se `(Δx/(a−m))² + (Δy/(b−m))² ≤ 1` | R |
+| [55](docs/matematica/55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | eixo longo `u` segue o tiro no chão; elipse afim ao círculo unitário; sai do chão se `v_n² ≥ 2gh` | R |
 
 ### 8.8 Tempo, calibração e validação
 
@@ -429,6 +438,9 @@ Decisões tomadas depois, registradas em [docs/CONTEXTO.md](docs/CONTEXTO.md):
 - **Trajetória sem correções pós-newtonianas (0.9.1).** Elas são de ~10⁻¹⁰ m e quebrariam os replays sem efeito mensurável. A estimativa aparece na página.
 - **Fluido que molha a superfície (0.10.0).** O gel passa a aderir e a escorrer como película, em vez de quicar e cair. Partículas assentadas saem do cálculo de pressão, o que tirou o travamento do impacto.
 - **Abertura que desliza para caber (0.10.0).** Perto de uma borda, o centro do portal vai para dentro da parede, e a marca de fluido continua dentro da abertura. A regra fica ligada nos perfis do aparelho e da rede e desligada no `Config` padrão.
+- **Portal em qualquer face, padrão na parede (0.11.0).** O chão e as caixas aceitam a abertura só com `portal.surfaces="any"`. O `Config` padrão mantém a parede-alvo, para os replays e cenários antigos não mudarem de comportamento.
+- **Sair do chão exige subir (0.11.0).** Uma boca no chão só devolve o corpo se `v² ≥ 2gh`. Sem essa regra, o corpo sairia sem altura e cairia de novo no portal.
+- **Som gerado no código, fora do núcleo (0.11.0).** Nenhum arquivo de áudio entra no repositório, e o núcleo continua sem som e determinístico. O `cpal` fica só no desktop, e o sintetizador puro é testável sem placa de som.
 - **Medição e homologação física ficam para a última etapa**, por decisão do autor.
 
 ## Capítulo 10 — Linha do tempo das versões
@@ -452,6 +464,7 @@ O projeto foi desenvolvido **sem controle de versão** até a publicação, em 2
 | 0.9.0 | Página do tecido do espaço-tempo (campo fraco e garganta de Ellis) |
 | 0.9.1 | A Terra como fonte dominante; publicação no GitHub |
 | 0.10.0 | Fluido que molha e escorre na superfície sem travar, nuvem de CO₂ e portal ajustado perto das bordas |
+| 0.11.0 | Jato que se fragmenta, respingo, mancha visível e gel com tensão de escoamento; portal no chão e nas caixas, com travessia pelo chão; som sintetizado |
 
 ## Capítulo 11 — Complicações e superações
 
@@ -511,6 +524,9 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 15. **A película não aparecia na imagem.**
     - Causa: um gel transparente de 3 mm quase não absorve nem reflete luz. Na vida real também é assim.
     - Solução: o escurecimento de superfície molhada de Lekner e Dorf. Depois, um teste da elipse da boca, para a mancha não aparecer flutuando dentro do portal aberto.
+17. **O gel antigo não respingava, e o novo sumia da imagem (0.11.0).**
+    - Causa: o gel que engrossava (`Oh≈360`) não podia se quebrar nem respingar. Com o gel novo, o spray virava partículas soltas, e uma película real (~0,4 mm) é muito mais fina que uma partícula (3,4 mm), então a mancha saía pontilhada.
+    - Solução: gotas em grupos de 6 partículas; espalhamento de Laan no impacto; e cada partícula na superfície desenhada como uma calota pousada com o próprio volume. O critério de Mundo ganhou o limite `Oh<1`, sem o qual o gel antigo "respingaria".
 16. **Perto das quinas o disparo era recusado.**
     - Causa: a abertura precisava caber centrada no ponto de impacto.
     - Solução: a regra de ancoragem da [família 52](docs/matematica/52-ancoragem-borda/README.md).
@@ -523,22 +539,25 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 ## Capítulo 12 — Testes e integração contínua
 
 ```bash
-bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 105 testes
-bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 6 testes gráficos
+bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 123 testes
+bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 7 testes gráficos e 1 de dispositivo de som
 python3 -I scripts/verify-docs.py                                # links, âncoras, MathML e exemplos numéricos
 ```
 
-- **105 testes automáticos**, entre eles:
+- **123 testes automáticos**, entre eles:
   - física e recursos;
   - óptica de Ellis (com convergência);
   - replay e PNG;
   - calibração e ambiente;
   - fluido PBF, película na parede e drenagem;
-  - abertura ajustada perto das bordas;
-  - corpo, travessia e mouse/toque;
+  - abertura ajustada perto das bordas e em qualquer superfície;
+  - quebra do jato, respingo e película com tensão de escoamento;
+  - corpo, travessia (inclusive pelo chão) e mouse/toque;
+  - som: espacialização, atraso, duração, nível e determinismo;
   - aparelho na mão e propulsão;
   - espaço-tempo, incluindo a integral numérica da energia da garganta contra a fórmula fechada.
-- **6 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais e a arma 3D com a tela no topo.
+- **7 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais, a arma 3D com a tela no topo e o portal no chão.
+- **1 teste de dispositivo de som** (`--ignored`): abre a saída padrão com volume zero e confere que o callback consome as amostras. O CI o pula, porque não tem placa de som.
 - **1 medição de desempenho** (`--ignored`, em `--release`): o custo por quadro do disparo do perfil de CO₂, na máquina em que roda. É diagnóstico de desenvolvimento, não homologação:
 
   ```bash
@@ -550,13 +569,13 @@ python3 -I scripts/verify-docs.py                                # links, âncor
 | Job | O que faz |
 |---|---|
 | `check` | Formatação, Clippy e testes, com o Rust de `rust-toolchain.toml` |
-| `gpu` | Os 6 testes gráficos com **Vulkan por software** (Mesa lavapipe) |
+| `gpu` | Os 7 testes gráficos com **Vulkan por software** (Mesa lavapipe) |
 | `docs` | Verificador documental somente leitura |
 | `release-build` | Build release travado de `portal-desktop` e `portal-cli` |
 
 Cada tag `vX.Y.Z` dispara [`.github/workflows/release.yml`](.github/workflows/release.yml), que compila e publica os binários Linux com as notas do [CHANGELOG](CHANGELOG.md).
 
-**O que o CI não cobre:** GPU física, janela de verdade, RDP, celular, FPS e o hardware alvo. Vulkan por software confere o resultado dos shaders, não o desempenho nem os drivers. A homologação física é a última etapa ([hardware e drivers](docs/hardware-e-drivers.md)).
+**O que o CI não cobre:** GPU física, janela de verdade, RDP, celular, FPS, som audível e o hardware alvo. Vulkan por software confere o resultado dos shaders, não o desempenho nem os drivers. A homologação física é a última etapa ([hardware e drivers](docs/hardware-e-drivers.md)).
 
 ## Capítulo 13 — Como contribuir
 
@@ -643,7 +662,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (52 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (56 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

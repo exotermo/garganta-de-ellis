@@ -68,7 +68,7 @@ A pegada padrão passou de `(0,16; −0,15; 0,55)` para `(0,10; −0,14; 0,62)` 
 
 | Bloco | Conteúdo |
 |---|---|
-| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `PORTAL AJUSTADO` (cabe depois de deslizar para dentro da parede), `CORPO PASSA` |
+| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `PORTAL AJUSTADO` (cabe depois de deslizar na face), `CORPO PASSA`. Com `portal.surfaces="any"`: `NAO CABE AQUI` (face aceita, mas a abertura não cabe) e `SUPERFICIE RECUSADA` (fora da parede); com `target_wall`, `NAO E PAREDE` |
 | Ajuste | Retículo com o desvio entre visada e cano; `EL`/`AZ` em graus, tempo de voo, erro residual, `TRAVADO`; `NIVEL SAIDA` quando o alvo foi nivelado |
 | Disparo real | Pressão e massa de CO₂ (ou energia da mola), velocidade, energia cinética, recuo, cargas de gás restantes |
 | Fluido e campo | Fluido restante e carga do campo **fictício**, separados da energia real |
@@ -84,7 +84,8 @@ A pegada padrão passou de `(0,16; −0,15; 0,55)` para `(0,10; −0,14; 0,62)` 
 - **Propulsão.** Os modos `co2` e `spring` derivam `fluid.muzzle_speed_m_s` do modelo físico. O CO₂ é debitado a cada disparo (evento `propellant_used`). Abaixo de `min_gauge_pa`, o disparo é recusado com `propellant_depleted`.
 - **Energia.** A energia real do disparo (dezenas de joules) não se mistura com o orçamento fictício do campo (megajoules).
 - **Abertura ajustada perto das bordas (0.10.0).** Com `portal.slide_to_fit=true` (ligado nos perfis do aparelho), uma marca perto da borda não bloqueia mais o disparo. O centro da abertura desliza para dentro da parede, e a marca de fluido continua dentro da abertura, a pelo menos `portal.anchor_margin_m` (0,10 m) da borda. Só uma marca muito perto de uma quina, ou uma parede menor que a abertura, ainda dá `surface_too_small`. É uma regra de projeto: [família 52](matematica/52-ancoragem-borda/README.md).
-- **Nuvem de CO₂ (0.10.0, visual).** O gás de cada disparo, ~0,34 g ou ~185 ml expandido ao ar, forma na boca do cano uma névoa de condensação que cresce e some em ~0,3 s ([família 47](matematica/47-propulsao-co2/README.md)).
+- **Dose e gel (0.11.0).** O perfil de CO₂ dispara 30 ml de um gel com tensão de escoamento (reservatório de 240 ml, 8 doses). Isso dá 27,1 J por dose e 20 cargas por cartucho. O jato se quebra em gotas e respinga no alvo ([família 53](matematica/53-jato-respingo/README.md)).
+- **Nuvem de CO₂ (0.10.0, visual).** O gás de cada disparo, ~0,64 g ou ~350 ml expandido ao ar desde a 0.11.0, forma na boca do cano uma névoa de condensação que cresce e some em ~0,3 s ([família 47](matematica/47-propulsao-co2/README.md)).
 
 ## Configuração
 

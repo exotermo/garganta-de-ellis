@@ -227,10 +227,15 @@ pub fn render(
     }
     let mut depth = vec![f64::INFINITY; len];
     let mut thickness = vec![0.0_f64; len];
-    let radius = fluid.spacing_m * c.render.liquid.surface_radius_factor;
-    let mass_weight = fluid.particle_volume_m3 / (4.0 / 3.0 * PI * radius.powi(3));
     for particle in &fluid.particles {
-        let Some((cx, cy, z)) = camera.project(particle.position) else {
+        // A wetting parcel is a sessile cap: the solid clips its sphere to the parcel volume.
+        let (center, radius, cap) = fluid.splat(particle);
+        let mass_weight = if cap {
+            1.0
+        } else {
+            fluid.particle_volume_m3 / (4.0 / 3.0 * PI * radius.powi(3))
+        };
+        let Some((cx, cy, z)) = camera.project(center) else {
             continue;
         };
         if z <= radius + 0.02 {

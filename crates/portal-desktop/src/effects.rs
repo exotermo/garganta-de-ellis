@@ -4,7 +4,7 @@ use portal_render::{liquid::Fluid, optics::OpticalMap};
 
 const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Rgba32Float;
-const UNIFORM_VECTORS: usize = 26 + 64;
+const UNIFORM_VECTORS: usize = 29 + 64;
 
 pub struct Effects {
     pub touch_controls: bool,
@@ -657,6 +657,17 @@ impl Effects {
             (self.device_screen.mip_level_count() - 1) as f32,
             0.0,
         ]);
+        // Entry mouth basis: the wall, the ground or a box face. `right` keeps the wall
+        // convention (normal × vertical), opposite to `Mouth::right`.
+        let entry = s
+            .portal_pair
+            .as_ref()
+            .map(|p| p.entry)
+            .or(s.last_impact.map(|i| i.mouth()));
+        let (en, eu, er) = entry.map_or((normal, wu, wr), |m| (m.normal, m.up, -m.right));
+        uniforms.push(v(er, 0.0));
+        uniforms.push(v(eu, 0.0));
+        uniforms.push(v(en, f64::from(entry.is_some() || c.world.wall_solid)));
         for i in 0..32 {
             if let Some(b) = c.world.obstacles.get(i) {
                 uniforms.push(v(b.min_m, 0.));
@@ -673,14 +684,16 @@ impl Effects {
         } else {
             0
         };
-        let radius = fluid.spacing_m * l.surface_radius_factor;
+        // A wetting parcel is drawn as a sessile cap; a negative age marks it for the shader.
         let data = bytes(
             fluid
                 .particles
                 .iter()
                 .take(self.count as usize)
                 .flat_map(|p| {
-                    [v(p.position, radius), v(p.velocity, p.age_s)]
+                    let (center, radius, cap) = fluid.splat(p);
+                    let age = if cap { -1.0 - p.age_s } else { p.age_s };
+                    [v(center, radius), v(p.velocity, age)]
                         .into_iter()
                         .flatten()
                 }),

@@ -107,6 +107,11 @@ pub fn draw(c: &Config, s: &Snapshot) -> Frame {
             f.text(6, 56, "SEM SUPERFICIE", AMBER);
         }
     }
+    let accepted = s
+        .first_solid
+        .as_ref()
+        .is_some_and(|hit| portal_core::opening::accepts(c, hit.surface));
+    let any = c.portal.surfaces == portal_core::opening::PortalSurfaces::Any;
     if let Some(scan) = &s.scan {
         zones(&mut f, c, scan, 6, 70, 76);
         f.text(
@@ -118,6 +123,10 @@ pub fn draw(c: &Config, s: &Snapshot) -> Frame {
                 "PORTAL CABE"
             } else if scan.uniform_target_wall {
                 "BORDA PROXIMA"
+            } else if accepted {
+                "NAO CABE AQUI"
+            } else if any {
+                "SUPERFICIE RECUSADA"
             } else {
                 "NAO E PAREDE"
             },
@@ -341,6 +350,7 @@ pub fn draw(c: &Config, s: &Snapshot) -> Frame {
             None if s.fire_solution.as_ref().is_some_and(|f| f.converged) => {
                 ("PRONTO / DISPARAR".into(), CYAN)
             }
+            None if any => ("MIRE EM UMA SUPERFICIE".into(), WHITE),
             None => ("MIRE NA PAREDE ALVO".into(), WHITE),
         }
     } else {

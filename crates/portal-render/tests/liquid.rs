@@ -1,5 +1,6 @@
 use portal_core::{
     Command, Config, Simulation, liquid_settings::LiquidSettings, math::Vec3, scene::SolidBox,
+    scene::Surface,
 };
 use portal_render::{Renderer, liquid::Fluid, liquid_surface};
 
@@ -166,7 +167,7 @@ fn tick_driven_liquid_is_independent_of_render_schedule_and_reset_clears_it() {
     assert!(a.liquid.fluid.particles.is_empty());
 }
 #[test]
-fn shot_wets_the_wall_as_a_spread_settled_film_that_drains_slowly() {
+fn shot_breaks_up_splashes_and_leaves_a_held_film_on_the_wall() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../config/handheld/co2.toml"
@@ -180,33 +181,148 @@ fn shot_wets_the_wall_as_a_spread_settled_film_that_drains_slowly() {
         r.observe(&sim.snapshot(), &events).unwrap();
     }
     let f = &r.liquid.fluid;
-    let wall = portal_core::physics::ballistics::Wall::from_config(&c);
-    assert_eq!(f.particles.len(), c.render.liquid.particles_per_shot);
-    let (mut lo, mut hi) = (Vec3::new(1e9, 1e9, 0.0), Vec3::new(-1e9, -1e9, 0.0));
-    for p in &f.particles {
-        let film = p.film.expect("every particle wets the wall");
-        assert_eq!(film.surface, portal_core::scene::Surface::TargetWall);
-        assert!(p.settled);
-        let q = p.position - wall.center;
-        let gap = q.dot(film.normal);
-        assert!(
-            (gap - f.radius_m()).abs() < 0.03 * f.radius_m(),
-            "on the face plane: {gap}"
-        );
-        lo = Vec3::new(lo.x.min(q.dot(wall.right)), lo.y.min(q.dot(wall.up)), 0.0);
-        hi = Vec3::new(hi.x.max(q.dot(wall.right)), hi.y.max(q.dot(wall.up)), 0.0);
-        // Power-law film drainage: about 1.5 cm/s downward on the vertical wall.
-        assert!(
-            p.velocity.y < 0.0 && p.velocity.y > -0.03,
-            "{:?}",
-            p.velocity
-        );
-    }
-    // Spread by incompressibility into a disc of a few centimeters (Laan et al. ~5.8 cm).
-    let (w, h) = (hi.x - lo.x, hi.y - lo.y);
+    let n = c.render.liquid.particles_per_shot;
+    assert_eq!(f.stats.emitted, n as u64);
+    // The 4 m shot passes the ~2.9 m intact core: every parcel is spray on arrival.
+    assert_eq!(f.stats.broken_up, n as u64);
+    assert!(f.stats.splashed > 0);
+    // The opening takes in the film inside it; splash marks around it stay on the wall.
     assert!(
-        (0.04..0.08).contains(&w) && (0.04..0.08).contains(&h),
-        "{w} x {h}"
+        f.stats.absorbed as usize * 3 > n,
+        "absorbed {}",
+        f.stats.absorbed
+    );
+    assert_eq!(f.particles.len() + f.stats.absorbed as usize, n);
+    let wall = portal_core::physics::ballistics::Wall::from_config(&c);
+    let s = sim.snapshot();
+    let center = s.last_impact.unwrap().opening_center_m;
+    let scale = s.aperture.sqrt();
+    let slit = portal_render::rift::slit_width(&c.render.rift, s.aperture);
+    let yield_thickness = c.fluid.yield_stress_pa / (c.fluid.density_kg_m3 * c.earth.gravity_m_s2);
+    let mut on_ground = 0;
+    for p in &f.particles {
+        let Some(film) = p.film else { continue };
+        if film.surface == Surface::Ground {
+            on_ground += 1;
+        }
+        if film.surface != Surface::TargetWall {
+            continue;
+        }
+        let q = p.position - center;
+        let e = (q.dot(wall.right) / (0.7 * scale * slit)).powi(2)
+            + (q.dot(wall.up) / (1.4 * scale)).powi(2);
+        assert!(e > 1.0, "film left inside the open mouth");
+        let gap = (p.position - wall.center).dot(film.normal) - f.radius_m();
+        assert!((-1e-9..3.0 * f.spacing_m).contains(&gap), "gap {gap}");
+        // Thinner than the yield thickness τ_y/(ρg) ≈ 5.1 mm, so the film holds still.
+        assert!(p.thickness_m < yield_thickness);
+        assert!(p.settled && p.velocity.length() < 1e-9, "{:?}", p.velocity);
+        assert!(p.footprint_m >= f.radius_m());
+    }
+    assert!(on_ground > 0, "splash droplets land on the ground");
+}
+#[test]
+fn a_wetting_parcel_is_drawn_as_a_sessile_cap_of_its_own_volume() {
+    use portal_render::liquid::{Film, cap_height};
+    let v = 3.9e-8;
+    for a in [0.002, 0.0084, 0.02] {
+        let h = cap_height(v, a);
+        let volume = std::f64::consts::PI * h * (3.0 * a * a + h * h) / 6.0;
+        assert!((volume - v).abs() < 1e-12 * v, "{a}: {volume}");
+    }
+    let mut f = Fluid::new(LiquidSettings::default(), v).unwrap();
+    f.add(Vec3::new(0.0, 0.5, 0.0), Vec3::ZERO, 0.0).unwrap();
+    let (center, radius, cap) = f.splat(&f.particles[0]);
+    assert!(!cap && center == Vec3::new(0.0, 0.5, 0.0));
+    assert!((radius - f.spacing_m * 0.95).abs() < 1e-15);
+    let p = &mut f.particles[0];
+    p.film = Some(Film {
+        normal: Vec3::Y,
+        plane_m: 0.5 - 0.48 * v.cbrt(),
+        surface: Surface::Ground,
+    });
+    p.footprint_m = 0.0084;
+    let (center, radius, cap) = f.splat(&f.particles[0]);
+    let h = cap_height(v, 0.0084);
+    // The cap stands h above the face and its base circle has the footprint radius.
+    assert!(cap);
+    assert!((center.y + radius - (0.5 - 0.48 * v.cbrt()) - h).abs() < 1e-12);
+    let below = 0.5 - 0.48 * v.cbrt() - center.y;
+    assert!((radius * radius - below * below - 0.0084 * 0.0084).abs() < 1e-12);
+}
+#[test]
+fn herschel_bulkley_film_holds_below_the_yield_thickness_and_sags_above() {
+    let mut c = Config::default();
+    c.fluid.consistency_pa_sn = 6.0;
+    c.fluid.flow_index = 0.45;
+    c.fluid.yield_stress_pa = 60.0;
+    let flow = portal_render::liquid::FilmFlow::from_config(&c, 0.0034);
+    let wall = Vec3::new(0.0, 0.0, -1.0);
+    assert_eq!(
+        flow.drainage_at(wall, 0.004),
+        Vec3::ZERO,
+        "4 mm < 5.1 mm holds"
+    );
+    let delta: f64 = 0.008;
+    let (n, k, rho, g, ty): (f64, f64, f64, f64, f64) = (0.45, 6.0, 1200.0, 9.80665, 60.0);
+    let xi = ty / (rho * g * delta);
+    let plug =
+        n / (n + 1.0) * (rho * g / k).powf(1.0 / n) * (delta * (1.0 - xi)).powf((n + 1.0) / n);
+    let expected = plug * (1.0 - (1.0 - xi) * n / (2.0 * n + 1.0));
+    let u = flow.drainage_at(wall, delta);
+    assert!(
+        (u.y + expected).abs() < 1e-12 * expected,
+        "{u:?} vs {expected}"
+    );
+    assert!((0.03..0.05).contains(&expected), "{expected}");
+    // A held film stops within a tenth of a second: τ_y/γ̇ diverges as it slows.
+    let mut v = Vec3::new(0.0, -0.2, 0.0);
+    for _ in 0..24 {
+        v = flow.velocity(wall, v, 1.0 / 240.0, 0.004);
+    }
+    assert!(v.length() < 1e-6, "{v:?}");
+}
+#[test]
+fn breakup_and_splash_criteria_follow_reitz_pilch_erdman_and_mundo() {
+    use portal_render::liquid::{Rheology, SPLASH_K, splash_fraction};
+    let mut c = Config::default();
+    let legacy = Rheology::from_config(&c);
+    // The shear-thickening legacy gel (Oh ≈ 360) never breaks up nor splashes.
+    assert!(legacy.breakup_length(38.78, 0.0053).is_none());
+    assert!(
+        legacy.splash_number(36.0, 0.0042) > SPLASH_K,
+        "Mundo alone would splash"
+    );
+    assert!(legacy.ohnesorge(0.0042, 36.0 / 0.0042) > 1.0);
+    assert_eq!(
+        legacy.splash_share(36.0, 0.0042),
+        0.0,
+        "outside the fit: deposits"
+    );
+    c.fluid.consistency_pa_sn = 6.0;
+    c.fluid.flow_index = 0.45;
+    c.fluid.yield_stress_pa = 60.0;
+    c.fluid.surface_tension_n_m = 0.06;
+    let r = Rheology::from_config(&c);
+    let d: f64 = 0.0053049;
+    let core = r.breakup_length(38.78, d).expect("gas Weber 160 > 12.3");
+    let expected = 10.0 * d * (1200.0_f64 / r.air_density).sqrt();
+    assert!((core - expected).abs() < 1e-12 * expected);
+    let mu = 60.0 / (36.0 / 0.0042) + 6.0 * (36.0_f64 / 0.0042).powf(-0.55);
+    let k = (1200.0 * 36.0 * 36.0 * 0.0042 / 0.06_f64).sqrt()
+        * (1200.0 * 36.0 * 0.0042 / mu).powf(0.25);
+    assert!((r.splash_number(36.0, 0.0042) - k).abs() < 1e-9 * k);
+    assert_eq!(splash_fraction(SPLASH_K), 0.0);
+    assert!((0.33..0.35).contains(&splash_fraction(k)));
+    assert_eq!(r.splash_share(36.0, 0.0042), splash_fraction(k));
+    let half = (4.0 * std::f64::consts::PI / 4.12 * (r.air_density / 1200.0).sqrt() * 3f64.sqrt()
+        / 6.0)
+        .atan();
+    assert!((r.spray_half_angle() - half).abs() < 1e-15);
+    assert!(
+        (1.5..1.7).contains(&half.to_degrees()),
+        "{}",
+        half.to_degrees()
     );
 }
 #[test]
@@ -232,6 +348,7 @@ fn film_drainage_follows_the_power_law_nusselt_velocity() {
         Vec3::new(0.0, 0.0, -1.0),
         Vec3::new(3.0, 0.0, 5.0),
         1.0 / 240.0,
+        0.0034,
     );
     assert_eq!(v.z, 0.0);
     assert!((v - wall).length() < 1e-5, "{v:?}");

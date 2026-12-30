@@ -60,6 +60,10 @@ Abra [index.xhtml](index.xhtml) em um navegador com suporte a MathML para visual
 | [50-tecido-espaco-tempo](50-tecido-espaco-tempo/README.md) | Campo fraco das massas, relógios e garganta de Ellis com densidade de energia exigida | Relatividade geral linearizada e equações de Einstein; garganta hipotética |
 | [51-pelicula-molhamento](51-pelicula-molhamento/README.md) | Película, molhamento, drenagem e escurecimento da superfície | Modelo visual com leis conhecidas e reologia não calibrada |
 | [52-ancoragem-borda](52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | Regra de projeto (hipótese) |
+| [53-jato-respingo](53-jato-respingo/README.md) | Fragmentação do jato, respingo e mancha no impacto | Correlações conhecidas com reologia não calibrada; visual |
+| [54-pelicula-escoamento](54-pelicula-escoamento/README.md) | Película com tensão de escoamento e absorção pela abertura | Modelo visual de Herschel–Bulkley e regra de projeto |
+| [55-portal-superficies](55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | Regra de projeto |
+| [56-som-sintetizado](56-som-sintetizado/README.md) | Som sintetizado e espacialização | Acústica (forma) e síntese artística |
 
 ## Formato e convenções
 

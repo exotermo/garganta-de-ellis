@@ -119,11 +119,12 @@ pub struct SurfaceScan {
     pub nearest_m: Option<f64>,
     /// Every zone sees the target wall: the sighted patch is one known plane.
     pub uniform_target_wall: bool,
-    /// The aperture ellipse fits on the wall around the desired impact.
+    /// The aperture ellipse fits on the sighted face around the desired impact.
     pub portal_fits: bool,
-    /// It fits only after sliding into the wall (`portal.slide_to_fit`).
+    /// It fits only after sliding along the face (`portal.slide_to_fit`).
     pub portal_adjusted: bool,
-    /// A standing body on the ground fits inside that aperture (player capsule rule).
+    /// The body fits that aperture: standing in front of an upright mouth, or dropping
+    /// into one in the floor (player capsule rule).
     pub body_fits: bool,
 }
 /// n×n zones over the field of view, like a multi-zone ToF sensor; beyond max range is None.
@@ -162,17 +163,23 @@ pub fn scan(c: &Config, pose: DevicePose, destination: usize) -> SurfaceScan {
             .as_ref()
             .is_some_and(|hit| hit.surface == Surface::TargetWall)
     });
-    let wall = Wall::from_config(c);
-    let target = desired_target(c, pose, destination).map(|(_, target, _)| target);
-    let opening = target.and_then(|t| wall.opening_center(c, t));
+    let target = desired_target(c, pose, destination);
+    let opening = target
+        .as_ref()
+        .and_then(|(hit, t, _)| crate::opening::opening(c, hit.surface, *t, pose.sight));
     let portal_fits = opening.is_some();
     let portal_adjusted = target
+        .as_ref()
         .zip(opening)
-        .is_some_and(|(t, o)| (t - o).length() > 1e-9);
+        .is_some_and(|((_, t, _), o)| (*t - o.center_m).length() > 1e-9);
     let body_fits = opening.is_some_and(|o| {
-        let mouth = crate::network::Mouth::new(o, wall.normal, wall.up);
-        let feet = Vec3::new(o.x, c.world.ground_y_m, o.z);
-        crate::player::body_fits(c, mouth, feet, c.player.height_m)
+        // Standing in front of an upright mouth, or dropping into one in the floor.
+        let feet = if o.normal.y.abs() < 0.5 {
+            Vec3::new(o.center_m.x, c.world.ground_y_m, o.center_m.z)
+        } else {
+            o.center_m
+        };
+        crate::player::body_fits(c, o.mouth(), feet, c.player.height_m)
     });
     SurfaceScan {
         zones,
@@ -183,16 +190,18 @@ pub fn scan(c: &Config, pose: DevicePose, destination: usize) -> SurfaceScan {
         body_fits,
     }
 }
-/// Sighted target-wall reading and the desired impact derived from it, with a flag for
-/// exit levelling. None if the sight does not rest on the target wall within range.
+/// Sighted reading on a face that accepts an opening and the desired impact derived from
+/// it, with a flag for exit levelling (target wall only). None if the sight does not rest
+/// on such a face within range.
 pub fn desired_target(
     c: &Config,
     pose: DevicePose,
     destination: usize,
 ) -> Option<(RangeHit, Vec3, bool)> {
-    let hit = sighted(c, pose).filter(|hit| hit.surface == Surface::TargetWall)?;
+    let hit = sighted(c, pose).filter(|hit| crate::opening::accepts(c, hit.surface))?;
     let wall = Wall::from_config(c);
-    if c.handheld.level_with_exit
+    if hit.surface == Surface::TargetWall
+        && c.handheld.level_with_exit
         && c.network.enabled
         && destination < c.network.destinations.len()
         && wall.up.y > 0.9
@@ -241,12 +250,12 @@ pub fn rotate_sight(sight: Vec3, elevation_rad: f64, azimuth_rad: f64) -> Option
         -d.x * sin + d.z * cos,
     ))
 }
-/// First crossing of the infinite target-wall plane, ignoring other solids. The
-/// verifying prediction (`firing::assess`) still reports ground and obstacles.
+/// First crossing of the infinite plane of the sighted face, ignoring other solids. The
+/// verifying prediction (`firing::assess`) still reports the real first contact.
 fn plane_impact(
     c: &Config,
     model: &Ballistics,
-    wall: &Wall,
+    plane: &crate::network::Mouth,
     origin: Vec3,
     direction: Vec3,
     speed: f64,
@@ -263,7 +272,7 @@ fn plane_impact(
             return None;
         }
         if let Some((dt, hit)) =
-            model.crossing_at(body, h, wall.center, wall.normal, launch_s + time)
+            model.crossing_at(body, h, plane.center_m, plane.normal, launch_s + time)
         {
             return Some((time + dt, hit.position));
         }
@@ -286,14 +295,15 @@ pub fn solve(
 ) -> Option<FireSolution> {
     let (hit, target, levelled) = desired_target(c, pose, destination)?;
     let model = Ballistics::from_config(c);
-    let wall = Wall::from_config(c);
+    let (normal, up) = crate::opening::frame(c, hit.surface, hit.position_m, pose.sight)?;
+    let plane = crate::network::Mouth::new(target, normal, up);
     let speed = c.fluid.muzzle_speed_m_s;
     let limit = c.handheld.max_correction_degrees.to_radians();
     let error = |x: [f64; 2]| -> Option<([f64; 2], f64, Vec3, Vec3)> {
         let d = rotate_sight(pose.sight, x[0], x[1])?;
-        let (t, p) = plane_impact(c, &model, &wall, pose.emitter_m, d, speed, launch_s)?;
+        let (t, p) = plane_impact(c, &model, &plane, pose.emitter_m, d, speed, launch_s)?;
         let miss = p - target;
-        Some(([miss.dot(wall.right), miss.dot(wall.up)], t, p, d))
+        Some(([miss.dot(plane.right), miss.dot(plane.up)], t, p, d))
     };
     // Initial elevation: the angle to the target plus the drag-free drop g t²/2.
     let to_target = target - pose.emitter_m;

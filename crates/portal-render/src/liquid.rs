@@ -20,6 +20,17 @@ pub struct Particle {
     /// A wetting particle that is uncompressed and only drains with its film. It moves with
     /// the drainage and is a fixed boundary for arriving liquid, skipping the pressure solve.
     pub settled: bool,
+    /// Stable identity for the deterministic breakup and splash draws.
+    pub id: u64,
+    /// Age at which the jet parcel leaves the intact core and becomes spray.
+    pub breakup_s: f64,
+    /// Part of a spray or splash droplet, outside the intact jet core.
+    pub broken: bool,
+    /// Local film thickness estimated from the wetting neighbors, in meters.
+    pub thickness_m: f64,
+    /// Radius of the patch this parcel covers after spreading on impact (Laan et al. 2014);
+    /// 0 while it is not wetting a face. Drawn as a sessile cap, see [`Fluid::splat`].
+    pub footprint_m: f64,
 }
 /// A particle that wets a solid face stays on the face plane (`normal·x = plane_m + r`) and
 /// drains along it like a thin power-law film. It leaves the face only past the face edge.
@@ -39,6 +50,12 @@ pub struct LiquidStats {
     pub neighbor_pairs: u64,
     pub max_density_ratio: f64,
     pub peak_density_ratio: f64,
+    /// Parcels that left the intact jet core as spray.
+    pub broken_up: u64,
+    /// Parcels ejected as splash droplets on impact.
+    pub splashed: u64,
+    /// Wall film taken in by the growing opening it anchors.
+    pub absorbed: u64,
 }
 pub struct Fluid {
     pub particles: Vec<Particle>,
@@ -165,13 +182,57 @@ impl Fluid {
     pub fn radius_m(&self) -> f64 {
         self.spacing_m * 0.48
     }
+    /// Sphere that draws a parcel: `(center, radius, cap)`. In flight it is the parcel sphere
+    /// of radius `spacing · surface_radius_factor`. A parcel wetting a face is a sessile
+    /// spherical cap of base radius `a` (its footprint) and the parcel volume
+    /// `V = π h (3a² + h²)/6`, drawn as the part of a sphere of radius `R = (a² + h²)/(2h)`
+    /// that stands out of the face; `cap` is then true and the solid clips the rest.
+    pub fn splat(&self, p: &Particle) -> (Vec3, f64, bool) {
+        let sphere = self.spacing_m * self.settings.surface_radius_factor;
+        match p.film {
+            Some(f) if p.footprint_m > sphere => {
+                let a = p.footprint_m;
+                let h = cap_height(self.particle_volume_m3, a);
+                let big = (a * a + h * h) / (2.0 * h);
+                let base = p.position - f.normal * (p.position.dot(f.normal) - f.plane_m);
+                (base + f.normal * (h - big), big, true)
+            }
+            _ => (p.position, sphere, false),
+        }
+    }
     pub fn add(&mut self, position: Vec3, velocity: Vec3, age_s: f64) -> Result<()> {
+        self.add_jet(position, velocity, age_s, f64::INFINITY)
+    }
+    /// Adds a jet parcel that breaks up into spray at age `breakup_s`.
+    pub fn add_jet(
+        &mut self,
+        position: Vec3,
+        velocity: Vec3,
+        age_s: f64,
+        breakup_s: f64,
+    ) -> Result<()> {
+        if breakup_s.is_nan() || breakup_s < 0.0 {
+            return Err(Error("invalid visual breakup time".into()));
+        }
         if !position.is_finite() || !velocity.is_finite() || !age_s.is_finite() || age_s < 0.0 {
             return Err(Error("invalid visual particle".into()));
         }
         if self.particles.len() >= self.settings.max_particles {
+            // A new parcel replaces the oldest settled film; with none, it is dropped.
+            let oldest = self
+                .particles
+                .iter()
+                .enumerate()
+                .filter(|(_, p)| p.settled)
+                .max_by(|a, b| a.1.age_s.total_cmp(&b.1.age_s))
+                .map(|(i, _)| i);
             self.stats.budget_dropped += 1;
-            return Ok(());
+            match oldest {
+                Some(i) => {
+                    self.particles.remove(i);
+                }
+                None => return Ok(()),
+            }
         }
         self.particles.push(Particle {
             position,
@@ -179,6 +240,11 @@ impl Fluid {
             age_s,
             film: None,
             settled: false,
+            id: self.stats.emitted,
+            breakup_s,
+            broken: false,
+            thickness_m: self.spacing_m,
+            footprint_m: 0.0,
         });
         self.stats.emitted += 1;
         self.stats.active_particles = self.particles.len();
@@ -220,13 +286,41 @@ impl Fluid {
         // The closed demo tank pools liquid in volume; wetting films are for the device scene.
         let adhesion = self.settings.adhesion && self.container.is_none();
         let film = FilmFlow::from_config(c, self.spacing_m);
+        let rheology = Rheology::from_config(c);
+        let spread = rheology.spray_half_angle().tan();
+        let mut incoming = vec![Vec3::ZERO; n];
+        let clear = Clearance::new(c, self.container);
+        let detach = 3.0 * self.spacing_m;
         for (i, p) in self.particles.iter_mut().enumerate() {
             if let Some(f) = p.film {
-                p.velocity = film.velocity(f.normal, p.velocity, dt);
-                let (position, f) = on_face(c, f, p.position + p.velocity * dt, radius);
+                let normal_speed = p.velocity.dot(f.normal) + film.gravity.dot(f.normal) * dt;
+                p.velocity = film.velocity(f.normal, p.velocity, dt, p.thickness_m)
+                    + f.normal * normal_speed;
+                let (position, f) = on_face(c, f, p.position + p.velocity * dt, radius, detach);
                 p.film = f;
+                if f.is_none() {
+                    p.footprint_m = 0.0;
+                }
                 positions.push(position);
                 continue;
+            }
+            if !p.broken && p.age_s >= p.breakup_s {
+                // Aerodynamic breakup: the parcel leaves the core with a lateral velocity
+                // inside the spray cone (Reitz and Bracco 1982).
+                p.broken = true;
+                p.breakup_s = f64::INFINITY;
+                self.stats.broken_up += 1;
+                let speed = p.velocity.length();
+                if let Some(axis) = p.velocity.normalized() {
+                    let helper = if axis.y.abs() < 0.9 { Vec3::Y } else { Vec3::Z };
+                    let a = axis.cross(helper).normalized().unwrap();
+                    let b = axis.cross(a);
+                    // Parcels break up in groups that fly on as one droplet.
+                    let drop = p.id / DROPLET_PARCELS;
+                    let phi = 2.0 * PI * draw(drop, 1);
+                    let lateral = speed * spread * draw(drop, 2).sqrt();
+                    p.velocity += (a * phi.cos() + b * phi.sin()) * lateral;
+                }
             }
             let b = Body {
                 position: p.position,
@@ -236,7 +330,12 @@ impl Fluid {
                 return Err(Error("visual particle drag under-resolved".into()));
             }
             p.velocity += model.acceleration_at(b, time_s) * dt;
+            incoming[i] = p.velocity;
             let predicted = p.position + p.velocity * dt;
+            if clear.of(p.position, (predicted - p.position).length() + radius) {
+                positions.push(predicted);
+                continue;
+            }
             let (position, contact) = collide(c, p.position, predicted, radius, self.container);
             positions.push(position);
             contacts[i] = contact;
@@ -297,9 +396,16 @@ impl Fluid {
                 }
                 if let Some(f) = self.particles[i].film {
                     // A wetting particle spreads in its face plane; it never needs a ray cast.
-                    let (p, f) = on_face(c, f, positions[i] + delta[i], radius);
+                    let (p, f) = on_face(c, f, positions[i] + delta[i], radius, detach);
                     positions[i] = p;
                     self.particles[i].film = f;
+                    if f.is_none() {
+                        self.particles[i].footprint_m = 0.0;
+                    }
+                    continue;
+                }
+                if clear.of(positions[i], delta[i].length() + radius) {
+                    positions[i] += delta[i];
                     continue;
                 }
                 let (p, contact) = collide(
@@ -321,8 +427,17 @@ impl Fluid {
             .zip(&old)
             .map(|(a, b)| (*a - *b) / dt)
             .collect();
-        self.neighbors.build(&positions, h, &awake);
+        // Settled film particles also get lists every few steps, for their local thickness;
+        // in between they keep the last value.
+        let refresh = self.stats.substeps.is_multiple_of(THICKNESS_EVERY);
+        let listed: Vec<bool> = self
+            .particles
+            .iter()
+            .map(|p| !p.settled || refresh && p.film.is_some())
+            .collect();
+        self.neighbors.build(&positions, h, &listed);
         let neighbors = &self.neighbors;
+        let diameter = (6.0 * volume / PI).cbrt();
         for i in 0..n {
             let mut v = velocities[i];
             for &j in neighbors.of(i) {
@@ -331,12 +446,49 @@ impl Fluid {
                     * (self.settings.viscosity * volume * poly6(d.dot(d), h));
             }
             if let Some(f) = self.particles[i].film {
-                v = v - f.normal * v.dot(f.normal);
+                // On the face itself the liquid cannot move into it; a lifted layer can.
+                let gap = positions[i].dot(f.normal) - f.plane_m - radius;
+                if gap < 1e-9 && v.dot(f.normal) < 0.0 || !awake[i] {
+                    v = v - f.normal * v.dot(f.normal);
+                }
             } else if let Some((normal, surface)) = contacts[i] {
-                if let (true, Some(surface)) = (adhesion, surface) {
+                let impact = incoming[i];
+                let normal_speed = (-impact.dot(normal)).max(0.0);
+                let share = rheology.splash_share(normal_speed, diameter);
+                let id = self.particles[i].id / DROPLET_PARCELS;
+                if let (true, Some(_)) = (adhesion, surface)
+                    && draw(id, 3) < share
+                {
+                    // Splash (Mundo et al. 1995): a deterministic share of the parcels is
+                    // ejected as droplets close to the surface; the rest wets it.
+                    let tangential = impact - normal * impact.dot(normal);
+                    let base = tangential.normalized().unwrap_or_else(|| {
+                        let helper = if normal.y.abs() < 0.9 {
+                            Vec3::Y
+                        } else {
+                            Vec3::Z
+                        };
+                        normal.cross(helper).normalized().unwrap()
+                    });
+                    let side = normal.cross(base);
+                    let azimuth = (draw(id, 4) - 0.5) * 1.5 * PI;
+                    let along = base * azimuth.cos() + side * azimuth.sin();
+                    let elevation = (10.0 + 30.0 * draw(id, 5)).to_radians();
+                    let speed = normal_speed * (0.2 + 0.3 * draw(id, 6));
+                    v = (along * elevation.cos() + normal * elevation.sin()) * speed
+                        + tangential * 0.3;
+                    self.particles[i].broken = true;
+                    self.stats.splashed += 1;
+                } else if let (true, Some(surface)) = (adhesion, surface) {
                     // Wetting: the normal momentum is absorbed and the tangential part relaxes
                     // through `FilmFlow` from the next step on.
                     v = v - normal * v.dot(normal);
+                    self.particles[i].broken = false;
+                    // The droplet spreads to β d (Laan et al. 2014), shared by its parcels.
+                    let drop = (DROPLET_PARCELS as f64).cbrt() * diameter;
+                    let patch = rheology.spread_factor(normal_speed, drop) * drop * 0.5
+                        / (DROPLET_PARCELS as f64).sqrt();
+                    self.particles[i].footprint_m = patch.max(radius);
                     self.particles[i].film = Some(Film {
                         normal,
                         plane_m: positions[i].dot(normal) - radius,
@@ -365,16 +517,42 @@ impl Fluid {
         // Same positions and support as `max_density_ratio`, reusing the final lists; with
         // settled film particles it is the maximum over the awake ones.
         let densities = densities(&positions, &self.neighbors, h, volume);
-        self.stats.max_density_ratio = densities.iter().copied().fold(0.0, f64::max);
-        for i in (0..n).filter(|&i| awake[i]) {
+        self.stats.max_density_ratio = densities
+            .iter()
+            .zip(&awake)
+            .filter(|(_, a)| **a)
+            .map(|(d, _)| *d)
+            .fold(0.0, f64::max);
+        // Local thickness: wetting volume within the support over the support disc.
+        let disc = PI * h * h;
+        for i in (0..n).filter(|&i| listed[i]) {
+            if let Some(f) = self.particles[i].film {
+                let count = self
+                    .neighbors
+                    .of(i)
+                    .iter()
+                    .filter(|&&j| {
+                        self.particles[j]
+                            .film
+                            .is_some_and(|g| g.surface == f.surface && g.normal == f.normal)
+                    })
+                    .count();
+                self.particles[i].thickness_m = count as f64 * volume / disc;
+            }
+        }
+        for i in (0..n).filter(|&i| listed[i]) {
             let p = &self.particles[i];
             self.particles[i].settled = p.film.is_some_and(|f| {
                 densities[i] <= SETTLED_DENSITY
-                    && (p.velocity - film.drainage(f.normal)).length() < SETTLED_M_S
+                    && (p.velocity - film.drainage_at(f.normal, p.thickness_m)).length()
+                        < SETTLED_M_S
             });
         }
         // Compressed liquid wakes the settled film it presses on.
-        for i in (0..n).filter(|&i| awake[i] && densities[i] > SETTLED_DENSITY) {
+        let pressing: Vec<usize> = (0..n)
+            .filter(|&i| listed[i] && !self.particles[i].settled && densities[i] > SETTLED_DENSITY)
+            .collect();
+        for i in pressing {
             for &j in self.neighbors.of(i) {
                 self.particles[j].settled = false;
             }
@@ -386,6 +564,10 @@ impl Fluid {
         Ok(())
     }
 }
+/// Parcels per spray or splash droplet: they share their breakup and splash draws.
+pub const DROPLET_PARCELS: u64 = 6;
+/// Substeps between thickness updates of settled film particles (30 ms at 240 Hz).
+const THICKNESS_EVERY: u64 = 8;
 /// Speed relative to the film drainage below which a wetting particle is settled.
 const SETTLED_M_S: f64 = 0.02;
 /// Density ratio tolerated in a settled film: the usual few-percent PBF compression error.
@@ -401,6 +583,37 @@ fn densities(positions: &[Vec3], neighbors: &Neighbors, h: f64, volume: f64) -> 
                 .sum::<f64>()
         })
         .collect()
+}
+/// Conservative test that a sphere around a point touches no solid, so the ray cast of
+/// [`collide`] can be skipped. It never skips a real contact.
+struct Clearance<'a> {
+    c: &'a Config,
+    wall: Option<Wall>,
+    tank: bool,
+}
+impl<'a> Clearance<'a> {
+    fn new(c: &'a Config, tank: Option<(Vec3, Vec3)>) -> Self {
+        Self {
+            c,
+            wall: c.world.wall_solid.then(|| Wall::from_config(c)),
+            tank: tank.is_some(),
+        }
+    }
+    fn of(&self, p: Vec3, reach: f64) -> bool {
+        let margin = reach * 1.01 + 1e-6;
+        !self.tank
+            && p.y - self.c.world.ground_y_m > margin
+            && self
+                .wall
+                .as_ref()
+                .is_none_or(|w| (p - w.center).dot(w.normal).abs() > margin)
+            && self.c.world.obstacles.iter().all(|b| {
+                let dx = (b.min_m.x - p.x).max(0.0).max(p.x - b.max_m.x);
+                let dy = (b.min_m.y - p.y).max(0.0).max(p.y - b.max_m.y);
+                let dz = (b.min_m.z - p.z).max(0.0).max(p.z - b.max_m.z);
+                dx * dx + dy * dy + dz * dz > margin * margin
+            })
+    }
 }
 fn collide(
     c: &Config,
@@ -476,55 +689,186 @@ fn collide(
     }
     (p, normal)
 }
-/// Thin-film drainage of the power-law liquid `τ = K γ̇ⁿ` on a face (Nusselt film).
-/// Mean velocity `u = n/(2n+1) (ρ g_t / K)^{1/n} δ^{(n+1)/n}` for a film of thickness δ,
-/// here one particle spacing; tangential velocity relaxes to it with `τ_v = ρ δ² / μ_eff`,
-/// `μ_eff = K γ̇^{n-1}`, `γ̇ = |v_t| / δ`. Visual model with uncalibrated rheology.
+/// Herschel–Bulkley liquid `τ = τ_y + K γ̇ⁿ` (`τ_y = 0` is the plain power law), with the
+/// dimensionless groups used for the jet breakup and splash criteria. Visual model with
+/// uncalibrated rheology.
+#[derive(Debug, Clone, Copy)]
+pub struct Rheology {
+    pub density: f64,
+    pub consistency: f64,
+    pub flow_index: f64,
+    pub yield_stress: f64,
+    pub surface_tension: f64,
+    pub air_density: f64,
+}
+/// Splash threshold of the Mundo number `K = We^½ Re^¼` (Mundo et al. 1995).
+pub const SPLASH_K: f64 = 57.7;
+/// Reitz core-length constant `C` in `L = C d √(ρ_l/ρ_g)`; reported between 7 and 16.
+pub const CORE_LENGTH_C: f64 = 10.0;
+/// Reitz–Bracco nozzle constant `A = 3 + 0.28 L/d` for an `L/d = 4` nozzle.
+pub const SPRAY_A: f64 = 4.12;
+impl Rheology {
+    pub fn from_config(c: &Config) -> Self {
+        Self {
+            density: c.fluid.density_kg_m3,
+            consistency: c.fluid.consistency_pa_sn,
+            flow_index: c.fluid.flow_index,
+            yield_stress: c.fluid.yield_stress_pa,
+            surface_tension: c.fluid.surface_tension_n_m,
+            air_density: c.environment.density_kg_m3(c.earth.air_density_kg_m3),
+        }
+    }
+    /// Apparent viscosity `μ = τ_y/γ̇ + K γ̇^{n−1}` in Pa s.
+    pub fn viscosity(&self, rate: f64) -> f64 {
+        let rate = rate.max(1e-9);
+        self.yield_stress / rate + self.consistency * rate.powf(self.flow_index - 1.0)
+    }
+    /// Ohnesorge number `μ/√(ρσd)` at the shear rate `rate`.
+    pub fn ohnesorge(&self, d: f64, rate: f64) -> f64 {
+        self.viscosity(rate) / (self.density * self.surface_tension * d).sqrt()
+    }
+    /// Mundo number `K = We^½ Re^¼` of an impact at normal speed `v` of a parcel of
+    /// diameter `d`, with the viscosity at the impact shear rate `v/d`.
+    pub fn splash_number(&self, v: f64, d: f64) -> f64 {
+        if v <= 0.0 {
+            return 0.0;
+        }
+        let mu = self.viscosity(v / d);
+        let we = self.density * v * v * d / self.surface_tension;
+        let re = self.density * v * d / mu;
+        we.sqrt() * re.powf(0.25)
+    }
+    /// Maximum spreading factor `β = D_max/d = Re^{1/5} √P/(A + √P)`, `P = We Re^{−2/5}`,
+    /// `A = 1.24` (Laan et al. 2014), with the viscosity at the impact shear rate `v/d`.
+    pub fn spread_factor(&self, v: f64, d: f64) -> f64 {
+        if v <= 0.0 {
+            return 1.0;
+        }
+        let mu = self.viscosity(v / d);
+        let re = self.density * v * d / mu;
+        let we = self.density * v * v * d / self.surface_tension;
+        let p = we * re.powf(-0.4);
+        (re.powf(0.2) * p.sqrt() / (1.24 + p.sqrt())).max(1.0)
+    }
+    /// Share of parcels splashed by an impact at normal speed `v`. Mundo's fit is for
+    /// drops of low viscosity; with `Oh ≥ 1` viscosity dominates and the drop only deposits.
+    pub fn splash_share(&self, v: f64, d: f64) -> f64 {
+        if v <= 0.0 || self.ohnesorge(d, v / d) >= 1.0 {
+            0.0
+        } else {
+            splash_fraction(self.splash_number(v, d))
+        }
+    }
+    /// Intact core length of a jet of speed `v` and diameter `d`, or `None` when the gas
+    /// Weber number stays below the Pilch–Erdman critical value `12(1 + 1.077 Oh^1.6)`.
+    pub fn breakup_length(&self, v: f64, d: f64) -> Option<f64> {
+        let we_gas = self.air_density * v * v * d / self.surface_tension;
+        let oh = self.ohnesorge(d, v / d);
+        let critical = 12.0 * (1.0 + 1.077 * oh.powf(1.6));
+        (we_gas > critical).then(|| CORE_LENGTH_C * d * (self.density / self.air_density).sqrt())
+    }
+    /// Spray half angle, `tan(θ/2) = (4π/A) √(ρ_g/ρ_l) √3/6` (Reitz and Bracco 1982).
+    pub fn spray_half_angle(&self) -> f64 {
+        (4.0 * PI / SPRAY_A * (self.air_density / self.density).sqrt() * 3f64.sqrt() / 6.0).atan()
+    }
+}
+/// Largest share of impacting parcels ejected as splash; a visual choice inside the 0.2–0.8
+/// range reported for drops, kept low because the yield-stress gel and the film it lands on
+/// damp the splash.
+pub const SPLASH_MAX_FRACTION: f64 = 0.35;
+/// Height `h` of a spherical cap of volume `v` and base radius `a`: the real root of
+/// `π h (3a² + h²)/6 = v`, by Newton from the thin-cap value `2v/(πa²)`.
+pub fn cap_height(v: f64, a: f64) -> f64 {
+    let mut h = 2.0 * v / (PI * a * a);
+    for _ in 0..8 {
+        let f = PI * h * (3.0 * a * a + h * h) / 6.0 - v;
+        h -= f / (PI * (a * a + h * h) / 2.0);
+    }
+    h
+}
+/// Share of impacting parcels ejected as splash: none up to `K_c`, rising toward the maximum.
+pub fn splash_fraction(k: f64) -> f64 {
+    if k <= SPLASH_K {
+        0.0
+    } else {
+        SPLASH_MAX_FRACTION * (1.0 - SPLASH_K / k)
+    }
+}
+/// Deterministic uniform draw in [0, 1) from a parcel identity and a salt (SplitMix64).
+fn draw(id: u64, salt: u64) -> f64 {
+    let mut z = id
+        .wrapping_mul(0x9e37_79b9_7f4a_7c15)
+        .wrapping_add(salt.wrapping_mul(0xbf58_476d_1ce4_e5b9));
+    z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    z ^= z >> 31;
+    (z >> 11) as f64 / (1u64 << 53) as f64
+}
+/// Thin-film drainage of the Herschel–Bulkley liquid on a face. With the wall stress
+/// `τ_w = ρ g_t δ` below `τ_y` the film holds. Otherwise the sheared layer is
+/// `δ_s = δ(1 − ξ)`, `ξ = τ_y/τ_w`, under a plug moving at
+/// `u_p = n/(n+1) (ρ g_t/K)^{1/n} δ_s^{(n+1)/n}`, and the mean velocity is
+/// `u = u_p (1 − (1 − ξ) n/(2n+1))`; for `τ_y = 0` this is the power-law Nusselt film.
+/// Tangential velocity relaxes to it with `τ_v = ρ δ²/μ`, `μ` the apparent viscosity at
+/// `γ̇ = max(|v_t − u|, |u|)/δ`.
 pub struct FilmFlow {
     gravity: Vec3,
-    density: f64,
-    consistency: f64,
-    flow_index: f64,
+    rheology: Rheology,
     thickness: f64,
 }
 impl FilmFlow {
     pub fn from_config(c: &Config, thickness_m: f64) -> Self {
         Self {
             gravity: Vec3::new(0.0, -c.earth.gravity_m_s2, 0.0),
-            density: c.fluid.density_kg_m3,
-            consistency: c.fluid.consistency_pa_sn,
-            flow_index: c.fluid.flow_index,
+            rheology: Rheology::from_config(c),
             thickness: thickness_m,
         }
     }
-    /// Mean drainage velocity on a face with outward `normal`.
+    /// Mean drainage velocity on a face with outward `normal`, at the default thickness.
     pub fn drainage(&self, normal: Vec3) -> Vec3 {
+        self.drainage_at(normal, self.thickness)
+    }
+    /// Mean drainage velocity of a film of thickness `delta`.
+    pub fn drainage_at(&self, normal: Vec3, delta: f64) -> Vec3 {
         let g_t = self.gravity - normal * self.gravity.dot(normal);
         let g = g_t.length();
         if g < 1e-12 {
             return Vec3::ZERO;
         }
-        let n = self.flow_index;
-        let u = n / (2.0 * n + 1.0)
-            * (self.density * g / self.consistency).powf(1.0 / n)
-            * self.thickness.powf((n + 1.0) / n);
+        let r = &self.rheology;
+        let wall_stress = r.density * g * delta;
+        if wall_stress <= r.yield_stress {
+            return Vec3::ZERO;
+        }
+        let xi = r.yield_stress / wall_stress;
+        let n = r.flow_index;
+        let sheared = delta * (1.0 - xi);
+        let plug = n / (n + 1.0)
+            * (r.density * g / r.consistency).powf(1.0 / n)
+            * sheared.powf((n + 1.0) / n);
+        let u = plug * (1.0 - (1.0 - xi) * n / (2.0 * n + 1.0));
         g_t * (u / g)
     }
     /// Velocity after `dt` on the face: no normal part, tangential part relaxed exactly
-    /// (exponential) toward the drainage velocity.
-    pub fn velocity(&self, normal: Vec3, v: Vec3, dt: f64) -> Vec3 {
-        let target = self.drainage(normal);
+    /// (exponential) toward the drainage velocity of a film of thickness `delta`.
+    pub fn velocity(&self, normal: Vec3, v: Vec3, dt: f64, delta: f64) -> Vec3 {
+        let target = self.drainage_at(normal, delta);
         let tangential = v - normal * v.dot(normal);
-        let rate = (tangential - target).length().max(target.length()) / self.thickness;
-        let viscosity = self.consistency * rate.max(1e-9).powf(self.flow_index - 1.0);
-        let tau = self.density * self.thickness * self.thickness / viscosity;
+        let rate = (tangential - target).length().max(target.length()) / delta;
+        let viscosity = self.rheology.viscosity(rate);
+        let tau = self.rheology.density * delta * delta / viscosity;
         target + (tangential - target) * (-dt / tau).exp()
     }
 }
-/// Keep a wetting particle on its face plane. Past the face edge the film ends and the
-/// particle falls freely; reaching the ground moves it to a ground film.
-fn on_face(c: &Config, f: Film, p: Vec3, r: f64) -> (Vec3, Option<Film>) {
-    let mut p = p + f.normal * (f.plane_m + r - p.dot(f.normal));
+/// Keep a wetting particle on or above its face plane. Liquid stacked more than `detach`
+/// above the face, or past the face edge, leaves the film and falls freely; reaching the
+/// ground moves it to a ground film.
+fn on_face(c: &Config, f: Film, p: Vec3, r: f64, detach: f64) -> (Vec3, Option<Film>) {
+    let gap = p.dot(f.normal) - f.plane_m - r;
+    let mut p = p + f.normal * (-gap).max(0.0);
+    if gap > detach {
+        return (p, None);
+    }
     let inside = match f.surface {
         Surface::Ground => true,
         Surface::TargetWall => Wall::from_config(c).fits(p, 0.0, 0.0),
@@ -556,20 +900,7 @@ fn on_face(c: &Config, f: Film, p: Vec3, r: f64) -> (Vec3, Option<Film>) {
     }
     (p, Some(f))
 }
-pub(crate) fn box_normal(p: Vec3, b: &portal_core::scene::SolidBox) -> Vec3 {
-    [
-        ((p.x - b.min_m.x).abs(), Vec3::new(-1.0, 0.0, 0.0)),
-        ((p.x - b.max_m.x).abs(), Vec3::new(1.0, 0.0, 0.0)),
-        ((p.y - b.min_m.y).abs(), -Vec3::Y),
-        ((p.y - b.max_m.y).abs(), Vec3::Y),
-        ((p.z - b.min_m.z).abs(), -Vec3::Z),
-        ((p.z - b.max_m.z).abs(), Vec3::Z),
-    ]
-    .into_iter()
-    .min_by(|a, b| a.0.total_cmp(&b.0))
-    .unwrap()
-    .1
-}
+pub(crate) use portal_core::scene::box_normal;
 struct Emission {
     start: f64,
     next: usize,
@@ -638,6 +969,9 @@ impl LiquidEffects {
                 / (c.fluid.muzzle_speed_m_s * c.render.liquid.discharge_s * PI))
                 .sqrt();
             let model = Ballistics::from_config(c);
+            let core = Rheology::from_config(c)
+                .breakup_length(c.fluid.muzzle_speed_m_s, 2.0 * nozzle)
+                .map_or(f64::INFINITY, |l| l / c.fluid.muzzle_speed_m_s);
             for emission in &mut self.emissions {
                 while emission.next < count {
                     let j = emission.next;
@@ -666,16 +1000,59 @@ impl LiquidEffects {
                         self.fluid.radius_m(),
                         None,
                     );
-                    self.fluid
-                        .add(position, body.velocity, (t + dt - birth).max(0.0))?;
+                    // A ragged breakup front: ±25 % around the Reitz core length.
+                    let id = self.fluid.stats.emitted;
+                    let breakup_s = core * (0.75 + 0.5 * draw(id, 7));
+                    self.fluid.add_jet(
+                        position,
+                        body.velocity,
+                        (t + dt - birth).max(0.0),
+                        breakup_s,
+                    )?;
                     emission.next += 1;
                 }
             }
             self.emissions.retain(|e| e.next < count);
         }
+        self.absorb_into_opening(c, s);
         self.last_time = s.time_s;
         self.last_tick = s.tick;
         Ok(())
+    }
+    /// Project rule: the open mouth replaces the face it grows on (wall, ground or a box
+    /// face), so the film there loses its support and is taken in by the opening (the mark
+    /// anchors the field). The opening
+    /// is the ellipse of semi-axes `(W/2·σ, H/2)·√aperture` around the opening center, with
+    /// the slit width `σ` of the rift (family 40).
+    fn absorb_into_opening(&mut self, c: &Config, s: &Snapshot) {
+        let Some(impact) = s.last_impact else {
+            return;
+        };
+        if s.aperture <= 0.0 {
+            return;
+        }
+        let mouth = impact.mouth();
+        let scale = s.aperture.sqrt();
+        // A box face is told apart from the others of the same box by its plane.
+        let reach = 3.0 * self.fluid.spacing_m;
+        // While the rift is still a slit, only the visible slit takes the film in.
+        let slit = crate::rift::slit_width(&c.render.rift, s.aperture);
+        let (a, b) = (
+            c.portal.width_m * 0.5 * scale * slit,
+            c.portal.height_m * 0.5 * scale,
+        );
+        let before = self.fluid.particles.len();
+        self.fluid.particles.retain(|p| {
+            let q = p.position - impact.opening_center_m;
+            if !p.film.is_some_and(|f| f.surface == impact.surface)
+                || q.dot(mouth.normal).abs() > reach
+            {
+                return true;
+            }
+            (q.dot(mouth.right) / a).powi(2) + (q.dot(mouth.up) / b).powi(2) > 1.0
+        });
+        self.fluid.stats.absorbed += (before - self.fluid.particles.len()) as u64;
+        self.fluid.stats.active_particles = self.fluid.particles.len();
     }
 }
 #[cfg(test)]

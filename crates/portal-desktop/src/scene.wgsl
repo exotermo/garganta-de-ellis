@@ -7,6 +7,7 @@ struct VisualState {
     rift_lens: vec4<f32>, rift_shape: vec4<f32>,
     network_phase: vec4<f32>, exit_right: vec4<f32>, exit_up: vec4<f32>, exit_normal: vec4<f32>,
     exit_center: vec4<f32>, exit_size: vec4<f32>, device: vec4<f32>,
+    entry_right: vec4<f32>, entry_up: vec4<f32>, entry_normal: vec4<f32>,
     boxes: array<vec4<f32>,64>,
 };
 @group(0) @binding(0) var<uniform> u: VisualState;

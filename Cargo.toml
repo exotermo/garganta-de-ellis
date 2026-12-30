@@ -4,7 +4,7 @@ default-members = ["crates/portal-cli"]
 resolver = "3"
 
 [workspace.package]
-version = "0.10.0"
+version = "0.11.0"
 edition = "2024"
 rust-version = "1.99.1"
 authors = ["Alexandre Tognato"]
@@ -24,6 +24,7 @@ font8x8 = "0.3"
 pollster = "0.4"
 wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "gles", "wgsl"] }
 winit = { version = "0.30", default-features = false, features = ["x11", "wayland", "wayland-dlopen", "rwh_06"] }
+cpal = "0.18"
 
 [profile.release]
 lto = "thin"

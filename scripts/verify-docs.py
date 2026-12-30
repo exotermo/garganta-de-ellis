@@ -297,6 +297,51 @@ check_rel('co2_cloud_r0_cm',(3*_V/(4*_m.pi))**(1/3)*100,3.53319825890158)
 check_rel('co2_isentropic_K',293.15*(101325/1101325)**(.29/1.29),171.4533452244146)
 check_rel('anchor_edge_ellipse',(.4/.6)**2,4/9)
 check_rel('anchor_corner_ellipse',(.65/.6)**2+(1.35/1.3)**2,2.2520134779750167)
+# 0.11.0: jet breakup and splash (53), Herschel-Bulkley film and absorption (54), 30 ml CO2 dose (47).
+_t,_K,_n,_s,_rg=60.0,6.0,0.45,0.06,1.225
+_mu=lambda r: _t/r+_K*r**(_n-1)
+_v=38.78358759406699;_d=_m.sqrt(4*30e-6/(_m.pi*_v*0.012))
+_oh=_mu(_v/_d)/_m.sqrt(1200*_s*_d)
+check_rel('jet_diameter_mm',_d*1e3,9.059434170977881)
+check_rel('jet_ohnesorge_hb',_oh,0.09209878083007544)
+check_rel('jet_gas_weber',_rg*_v**2*_d/_s,278.21585251810376)
+check_rel('jet_critical_weber',12*(1+1.077*_oh**1.6),12.28457920334778)
+check_rel('jet_core_m',10*_d*_m.sqrt(1200/_rg),2.835460830672971)
+check_rel('spray_half_angle_deg',_m.degrees(_m.atan(4*_m.pi/4.12*_m.sqrt(_rg/1200)*_m.sqrt(3)/6)),1.6114155504069556)
+_dp=(6*30e-6/768/_m.pi)**(1/3);_mp=_mu(36/_dp);_We=1200*36**2*_dp/_s;_Re=1200*36*_dp/_mp;_Km=_We**.5*_Re**.25
+check_rel('splash_mundo_K',_Km,2587.894178638681)
+check_rel('splash_share',0.35*(1-57.7/_Km),0.34219635788561364)
+_dg=6**(1/3)*_dp;_md=_mu(36/_dg);_Rd=1200*36*_dg/_md;_P=1200*36**2*_dg/_s*_Rd**-0.4
+_b=_Rd**0.2*_m.sqrt(_P)/(1.24+_m.sqrt(_P));_a=_b*_dg/2/_m.sqrt(6)
+check_rel('spread_beta_hb',_b,5.3483704025911205)
+check_rel('spread_patch_mm',_a*1e3,8.351287025056917)
+_h=2*30e-6/768/(_m.pi*_a*_a)
+for _ in range(8):
+    _h-=(_m.pi*_h*(3*_a*_a+_h*_h)/6-30e-6/768)/(_m.pi*(_a*_a+_h*_h)/2)
+check_rel('cap_height_mm',_h*1e3,0.35634432538241174)
+check_rel('legacy_splash_K',_m.sqrt(1200*36**2*0.0042/0.072)*(1200*36*0.0042/(0.8*(36/0.0042)**0.6))**0.25,300.47220342698535)
+check_rel('legacy_impact_ohnesorge',0.8*(36/0.0042)**0.6/_m.sqrt(1200*0.072*0.0042),304.1167892871739)
+check_rel('yield_thickness_mm',_t/(1200*9.80665)*1e3,5.098581064889641)
+_xi=_t/(1200*9.80665*0.008);_up=_n/(_n+1)*(1200*9.80665/_K)**(1/_n)*(0.008*(1-_xi))**((_n+1)/_n)
+check_rel('hb_plug_cm_s',_up*100,4.29131858506024)
+check_rel('hb_mean_cm_s',_up*(1-(1-_xi)*_n/(2*_n+1))*100,3.922706029160362)
+check_rel('co2_cloud_30ml_ml',0.0006363388598392375*188.9*293.15/101325*1e6,347.77126054100876)
+# 55 — portal on any surface and floor traversal
+check_rel('floor_slide_ellipse',(.4/1.3)**2,0.09467455621301776)
+check_rel('floor_deep_ellipse',(1.35/1.3)**2,1.0784023668639056)
+check_rel('box_face_slide_ellipse',(.2/.6)**2,1/9)
+check_rel('floor_fall_speed_m_s',_m.sqrt(2*9.80665*1.75/2),4.142660678839144)
+check_rel('floor_climb_speed_m_s',_m.sqrt(2*9.80665*1.75),5.85860691632405)
+# 56 — synthesized sound
+_c=lambda T:331.3*_m.sqrt(1+T/273.15)
+check_rel('sound_speed_20C',_c(20),343.21462268256795)
+check_rel('sound_delay_34m_s',34.32146/_c(20),0.1,1e-6)
+check_rel('sound_spread_4m_db',20*_m.log10(1/4),-12.041199826559248)
+check_rel('sound_air_cutoff_25m_hz',16000/(1+25/25),8000)
+check_rel('jet_whistle_hz',0.2*_v/_d,856.2033094365023)
+check_rel('shot_kinetic_j',0.5*30e-6*1200*_v**2,27.075000000000003)
+check_rel('co2_hiss_s',0.012+0.06+0.0006363388598392375/0.02,0.10381694299196187)
+check_rel('step_rate_hz',1.4/(0.415*1.75),1.927710843373494)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,

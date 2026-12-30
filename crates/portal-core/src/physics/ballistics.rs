@@ -227,6 +227,27 @@ pub fn predict_wall_impact_at(
     speed: f64,
     launch_s: f64,
 ) -> crate::Result<(f64, Body)> {
+    predict_impact_on(c, aim, speed, launch_s, |s| {
+        s == crate::scene::Surface::TargetWall
+    })
+    .map(|(t, body, _)| (t, body))
+}
+/// First predicted contact on a face that accepts an opening (`opening::accepts`).
+pub fn predict_impact_at(
+    c: &Config,
+    aim: Vec3,
+    speed: f64,
+    launch_s: f64,
+) -> crate::Result<(f64, Body, crate::scene::Surface)> {
+    predict_impact_on(c, aim, speed, launch_s, |s| crate::opening::accepts(c, s))
+}
+fn predict_impact_on(
+    c: &Config,
+    aim: Vec3,
+    speed: f64,
+    launch_s: f64,
+    accept: impl Fn(crate::scene::Surface) -> bool,
+) -> crate::Result<(f64, Body, crate::scene::Surface)> {
     c.validate()?;
     if !launch_s.is_finite() || !(0.0..=1e9).contains(&launch_s) {
         return Err(crate::Error("invalid prediction launch time".into()));
@@ -259,8 +280,8 @@ pub fn predict_wall_impact_at(
         }
         if let Some(hit) = crate::scene::first_contact(c, &model, body, launch_s + time, dt) {
             use crate::scene::Surface;
-            if hit.surface == Surface::TargetWall {
-                return Ok((time + hit.dt_s, hit.body));
+            if hit.surface != Surface::OutsideWall && accept(hit.surface) {
+                return Ok((time + hit.dt_s, hit.body, hit.surface));
             }
             return Err(crate::Error(match hit.surface {
                 Surface::Ground => "ground reached before wall".into(),
@@ -269,7 +290,7 @@ pub fn predict_wall_impact_at(
                     "solid obstacle {} reached before wall",
                     c.world.obstacles[index].id
                 ),
-                Surface::TargetWall => unreachable!(),
+                Surface::TargetWall => "target wall does not accept an opening".into(),
             }));
         }
         body = model.advance_at(body, dt, launch_s + time);

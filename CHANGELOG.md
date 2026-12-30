@@ -6,7 +6,37 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
-Nada ainda.
+## [0.11.0] — 2026-12-30
+
+### Adicionado
+- Gel com tensão de escoamento (Herschel–Bulkley): `fluid.yield_stress_pa` e `fluid.surface_tension_n_m`. Nos perfis do aparelho, a película fica parada até ~5 mm de espessura e, acima disso, escorre e pinga. Família 54.
+- Quebra do jato pelo Weber do ar (Pilch–Erdman), com núcleo de Reitz e cone de Reitz–Bracco. Respingo no impacto pelo número de Mundo, válido só com `Oh<1`. Família 53.
+- Mancha visível: cada gota se espalha pelo fator de Laan, e a partícula que molha uma superfície é desenhada como uma calota pousada com o próprio volume, na GPU e na referência da CPU.
+- A boca aberta absorve a película da face onde abriu, dentro da fenda ou da elipse (regra de projeto).
+- Portal em qualquer superfície: `portal.surfaces = "target_wall" | "any"` (padrão `target_wall`; `any` nos perfis do aparelho e da rede).
+  - O chão e as faces das caixas aceitam a abertura. No chão e no topo das caixas, o eixo longo segue a direção do tiro.
+  - Encaixe exato da elipse na face, com deslize em grade de 2 cm sem invadir caixas nem a parede.
+  - Previsão, avaliação, telêmetro e ajuste de Newton miram o plano real da face.
+  - O evento `impact` traz `surface`, `opening_normal` e `opening_up`; `last_impact` traz o mesmo.
+  - Família 55.
+- Travessia pelo chão: o corpo cai pela boca no chão e sai em pé pela outra, com a velocidade girada. Sair por uma boca no chão exige `v_n² ≥ 2gh`, senão `too_slow_to_rise`.
+- Os shaders desenham a boca na base dela (`entry_right/up/normal`), no chão e nas caixas. Teste gráfico novo do portal no piso.
+- Som sintetizado no código, sem gravações (família 56).
+  - `portal_render::audio`: `Director` transforma o snapshot e os eventos em sinais sonoros; `Synth` gera estéreo determinístico.
+  - Arma: gatilho, válvula, chiado do CO₂ pela massa de gás, regulador, mola e bipes. Líquido: assobio de Strouhal em voo, impacto pela energia e respingo granular. Portal: carga, abertura, zumbido, colapso e passagem. Ambiente: sala, vento, chuva, passos e pouso.
+  - Espacialização: velocidade do som pela temperatura, `1/r`, pan de potência constante, atraso `r/c` e passa-baixa da distância.
+  - `--audio-out arquivo.wav` grava o som do `--gpu-demo` e do `--walk-demo` sem placa de som; `--mute` e `--volume`.
+  - Saída ao vivo na janela por `cpal` (dependência nova, só no `portal-desktop`), ouvida da câmera. Sem dispositivo, avisa e segue em silêncio. Na pausa ou fora de foco, o som cai para −12 dB. [Manual](docs/som.md).
+  - Compilar no Linux exige os cabeçalhos do ALSA (`alsa-lib-devel` ou `libasound2-dev`); o CI os instala.
+
+### Alterado
+- Tela do aparelho: `NAO CABE AQUI` e `SUPERFICIE RECUSADA` com `surfaces="any"`; a parede-alvo sem a boca de entrada vira um sólido comum.
+- Perfil de CO₂: dose de 30 ml em 12 ms (jato de ~9 mm), reservatório de 240 ml, 768 partículas por disparo e vida de 8 s. Isso dá 27,1 J por dose e 20 cargas por cartucho.
+- No limite de partículas, a mais antiga já assentada dá lugar à nova, em vez de o disparo novo ser descartado.
+- Raios de colisão do fluido dispensados longe dos sólidos, e espessura da película assentada atualizada a cada 8 subpassos. No disparo de CO₂ sem janela, com o dobro de partículas, a média ficou em ~1,8 ms por quadro e o pior quadro entre 19,5 e 22,3 ms.
+- O replay exige a versão nova: os manifestos da 0.10.0 não são compatíveis.
+
+Registro: [liquido-superficie-som-2026-12-29](docs/pesquisa/liquido-superficie-som-2026-12-29/README.md).
 
 ## [0.10.0] — 2026-12-29
 

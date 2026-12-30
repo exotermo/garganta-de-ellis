@@ -11,6 +11,16 @@ dead_volume_ml=2.0
 min_gauge_pa=1.0e5
 device_mass_kg=1.2
 
+[fluid]
+# Yield-stress gel (Herschel–Bulkley, Carbopol-like): it holds on a wall as a thin layer,
+# thins under the impact shear and splashes, and a thick layer sags. Visual rheology, not measured.
+capsule_ml=240.0
+shot_ml=30.0
+consistency_pa_sn=6.0
+flow_index=0.45
+yield_stress_pa=60.0
+surface_tension_n_m=0.06
+
 [handheld]
 enabled=true
 grip_offset_m={x=0.10,y=-0.14,z=0.62}
@@ -36,12 +46,18 @@ height_m=2.8
 # Near an edge the opening slides into the wall; the fluid mark stays inside it (hypothesis).
 slide_to_fit=true
 anchor_margin_m=0.10
+# The ground and the faces of the boxes accept an opening too (hypothesis).
+surfaces="any"
 
 [render]
 width=960
 height=640
 [render.liquid]
-particles_per_shot=384
+particles_per_shot=768
+max_particles=2048
+lifetime_s=8.0
+# A short slug from the pressurized chamber: a thicker jet (~9 mm for 30 ml).
+discharge_s=0.012
 view="hud"
 
 [network]

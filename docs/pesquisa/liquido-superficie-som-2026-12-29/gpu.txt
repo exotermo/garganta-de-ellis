@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/main.rs (target/debug/deps/portal_desktop-fc579cd1309817c5)
+
+running 8 tests
+test audio::tests::the_default_device_drains_the_queue_at_volume_zero ... ok
+test gpu::tests::a_floor_portal_is_drawn_in_the_ground_along_the_mouth_basis ... ok
+test gpu::tests::connected_fronts_preserve_perspective_and_back_faces_stay_opaque ... ok
+test gpu::tests::gpu_render_graph_handles_growth_charge_occlusion_pause_and_bgra_readback ... ok
+test gpu::tests::handheld_device_is_drawn_in_the_lower_right_of_the_first_person_view ... ok
+test gpu::tests::human_camera_crosses_and_sees_the_entry_again_from_the_exit ... ok
+test gpu::tests::paired_exit_changes_the_view_and_respects_exit_orientation ... ok
+test gpu::tests::rift_bends_background_outside_aperture_without_moving_foreground_or_distant_pixels ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 44.81s
+

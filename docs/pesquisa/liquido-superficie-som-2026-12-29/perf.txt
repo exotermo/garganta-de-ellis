@@ -1,0 +1,2 @@
+quadros=120 medio=1.82 ms pior=22.27 ms
+quadros=120 medio=1.79 ms pior=19.76 ms

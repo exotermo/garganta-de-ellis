@@ -1,4 +1,5 @@
 //! CPU framebuffer, procedural skies and cached Ellis ray directions. No GPU dependency.
+pub mod audio;
 pub mod device_display;
 pub mod frame;
 pub mod hud;

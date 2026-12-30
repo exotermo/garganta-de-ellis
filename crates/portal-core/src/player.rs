@@ -127,6 +127,8 @@ pub enum MovementBlock {
     ExitBlocked,
     UnsupportedOrientation,
     OverlappingMouths,
+    /// Leaving through a mouth in the floor needs `v²/(2g) ≥ body height` to climb out.
+    TooSlowToRise,
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct Traversal {
@@ -164,8 +166,8 @@ impl Player {
             traversals: 0,
             blocked: None,
         };
-        if static_blocked(c, player.feet_m, c.player.height_m)
-            || planes(c, 0)
+        if static_blocked(c, None, player.feet_m, c.player.height_m)
+            || planes(c, None)
                 .iter()
                 .any(|p| p.overlaps(player.feet_m, c.player.height_m, c.player.radius_m))
         {
@@ -235,16 +237,35 @@ impl Player {
         if input.crouch {
             self.crouched = true;
         } else if self.crouched
-            && !Self::collides(c, s, self.feet_m, self.feet_m, c.player.height_m).0
+            && !Self::collides(
+                c,
+                s,
+                self.feet_m,
+                self.feet_m,
+                c.player.height_m,
+                self.velocity_m_s,
+            )
+            .0
         {
             self.crouched = false;
         }
         let height = self.height(c);
         // If a portal closes while the body straddles the plane, push it to a
         // free side. This is a gameplay recovery policy, not matter compression.
-        for plane in planes(c, s.destination) {
+        for plane in planes(c, Some(s)) {
             if plane.overlaps(self.feet_m, height, c.player.radius_m)
-                && Self::gate(c, s, plane.exit, self.feet_m, self.feet_m, height).is_err()
+                && plane.side().is_none_or(|exit| {
+                    Self::gate(
+                        c,
+                        s,
+                        exit,
+                        self.feet_m,
+                        self.feet_m,
+                        height,
+                        self.velocity_m_s,
+                    )
+                    .is_err()
+                })
             {
                 let center = self.feet_m + Vec3::Y * (height * 0.5);
                 let d = (center - plane.mouth.center_m).dot(plane.mouth.normal);
@@ -256,7 +277,7 @@ impl Player {
                     if d < 0.0 { 1.0 } else { -1.0 },
                 ] {
                     let next = self.feet_m + plane.mouth.normal * (side * (reach + SKIN) - d);
-                    if !Self::collides(c, s, self.feet_m, next, height).0 {
+                    if !Self::collides(c, s, self.feet_m, next, height, self.velocity_m_s).0 {
                         self.feet_m = next;
                         let vn = self.velocity_m_s.dot(plane.mouth.normal);
                         self.velocity_m_s = self.velocity_m_s - plane.mouth.normal * vn;
@@ -265,7 +286,7 @@ impl Player {
                 }
             }
         }
-        self.grounded = static_blocked(c, self.feet_m - Vec3::Y * SKIN, height);
+        self.grounded = static_blocked(c, Some(s), self.feet_m - Vec3::Y * SKIN, height);
         let flat = Vec3::new(self.forward.x, 0.0, self.forward.z)
             .normalized()
             .unwrap_or(Vec3::Z);
@@ -344,6 +365,7 @@ impl Player {
         approach_feet: Vec3,
         feet: Vec3,
         height: f64,
+        velocity: Vec3,
     ) -> std::result::Result<(), MovementBlock> {
         let pair = s
             .portal_pair
@@ -357,11 +379,22 @@ impl Player {
         } else {
             (pair.entry, pair.exit)
         };
-        if a.up.dot(Vec3::Y) < 1.0 - 1e-6 || b.up.dot(Vec3::Y) < 1.0 - 1e-6 {
+        // Upright mouths and mouths in a horizontal floor; tilted planes are not modelled.
+        let supported = |m: Mouth| {
+            m.up.dot(Vec3::Y) >= 1.0 - 1e-6
+                || (floor_mouth(m) && (m.center_m.y - c.world.ground_y_m).abs() < 1e-6)
+        };
+        if !supported(a) || !supported(b) {
             return Err(MovementBlock::UnsupportedOrientation);
         }
         if (a.center_m - b.center_m).length() < 4.0 * c.player.radius_m {
             return Err(MovementBlock::OverlappingMouths);
+        }
+        // A floor exit is a climb: a body moving into `a` must clear its own height,
+        // v²/(2g) ≥ h. One already leaving (or at rest) cannot cross, so it is not tested.
+        let into = -velocity.dot(a.normal);
+        if floor_mouth(b) && into > 0.0 && into * into < 2.0 * c.earth.gravity_m_s2 * height {
+            return Err(MovementBlock::TooSlowToRise);
         }
         // Only the front half-space connects. Use the position before the
         // proposed move, so a front approach can reach and cross the plane.
@@ -371,12 +404,17 @@ impl Player {
         }
         let center = feet + Vec3::Y * (height * 0.5);
         let projected = feet - a.normal * (center - a.center_m).dot(a.normal);
-        let mapped = a.map_point(b, projected);
+        let mapped = map_body(c, a, b, projected, height);
         if !body_fits(c, a, projected, height) || !body_fits(c, b, mapped, height) {
             return Err(MovementBlock::BodyDoesNotFit);
         }
-        if static_blocked(c, mapped, height)
-            || static_blocked(c, mapped + b.normal * (c.player.radius_m + SKIN), height)
+        if static_blocked(c, Some(s), mapped, height)
+            || static_blocked(
+                c,
+                Some(s),
+                mapped + b.normal * (c.player.radius_m + SKIN),
+                height,
+            )
         {
             return Err(MovementBlock::ExitBlocked);
         }
@@ -388,14 +426,19 @@ impl Player {
         approach_feet: Vec3,
         feet: Vec3,
         height: f64,
+        velocity: Vec3,
     ) -> (bool, Option<MovementBlock>) {
-        if static_blocked(c, feet, height) {
+        if static_blocked(c, Some(s), feet, height) {
             return (true, Some(MovementBlock::Solid));
         }
-        for plane in planes(c, s.destination) {
-            if plane.overlaps(feet, height, c.player.radius_m)
-                && let Err(reason) = Self::gate(c, s, plane.exit, approach_feet, feet, height)
-            {
+        for plane in planes(c, Some(s)) {
+            if !plane.overlaps(feet, height, c.player.radius_m) {
+                continue;
+            }
+            let Some(exit) = plane.side() else {
+                return (true, Some(MovementBlock::Solid));
+            };
+            if let Err(reason) = Self::gate(c, s, exit, approach_feet, feet, height, velocity) {
                 return (true, Some(reason));
             }
         }
@@ -410,7 +453,7 @@ impl Player {
     ) -> bool {
         let end = self.feet_m + delta;
         let height = self.height(c);
-        let (blocked, reason) = Self::collides(c, s, self.feet_m, end, height);
+        let (blocked, reason) = Self::collides(c, s, self.feet_m, end, height, self.velocity_m_s);
         if blocked {
             if delta.y.abs() < 1e-12 && delta.x.abs() + delta.z.abs() > 1e-12 {
                 self.blocked = reason;
@@ -439,28 +482,47 @@ impl Player {
             }
             if let Some((t, from_exit, a, b)) = crossing {
                 let at_plane = self.feet_m.lerp(end, t);
-                if let Err(reason) = Self::gate(c, s, from_exit, self.feet_m, at_plane, height) {
+                if let Err(reason) = Self::gate(
+                    c,
+                    s,
+                    from_exit,
+                    self.feet_m,
+                    at_plane,
+                    height,
+                    self.velocity_m_s,
+                ) {
                     self.blocked = Some(reason);
                     return false;
                 }
-                let mapped = a.map_point(b, end) + b.normal * SKIN;
+                let before = self.velocity_m_s;
+                let after = a.map_direction(b, before);
+                let mapped = map_body(c, a, b, end, height) + b.normal * SKIN;
                 // Validate egress in its own frame. The old source position
                 // can lie behind the destination wall even on a valid crossing.
-                if Self::collides(c, s, mapped, mapped, height).0 || events.len() >= 8 {
+                if Self::collides(c, s, mapped, mapped, height, after).0 || events.len() >= 8 {
                     self.blocked = Some(MovementBlock::ExitBlocked);
                     return false;
                 }
-                let before = self.velocity_m_s;
                 self.feet_m = mapped;
-                self.velocity_m_s = a.map_direction(b, before);
-                self.forward = a.map_direction(b, self.forward).normalized().unwrap();
+                self.velocity_m_s = after;
+                let turned = a.map_direction(b, self.forward);
+                let flat = |v: Vec3| Vec3::new(v.x, 0.0, v.z).normalized();
+                // The body stays upright; through a floor mouth it faces its new motion.
+                self.forward = if floor_mouth(a) || floor_mouth(b) {
+                    flat(after)
+                        .or(flat(b.normal))
+                        .or(flat(self.forward))
+                        .unwrap_or(Vec3::Z)
+                } else {
+                    turned.normalized().unwrap()
+                };
                 self.traversals += 1;
                 events.push(Traversal {
                     tick: s.tick,
                     pair_id: pair.id,
                     from_exit,
                     source_feet_m: at_plane,
-                    destination_feet_m: a.map_point(b, at_plane),
+                    destination_feet_m: map_body(c, a, b, at_plane, height),
                     velocity_before_m_s: before,
                     velocity_after_m_s: self.velocity_m_s,
                     kinetic_energy_j: 0.5 * c.player.mass_kg * before.dot(before),
@@ -486,9 +548,37 @@ pub fn body_fits(c: &Config, mouth: Mouth, feet: Vec3, height: f64) -> bool {
     (x / (c.portal.width_m * 0.5)).powi(2) + (y / (c.portal.height_m * 0.5)).powi(2) <= 1.0
 }
 
-/// Exact overlap of an upright capsule and configured AABBs; floor is a halfspace.
-fn static_blocked(c: &Config, feet: Vec3, height: f64) -> bool {
-    if feet.y < c.world.ground_y_m - 1e-8 {
+/// A mouth lying in a horizontal floor, opening upward.
+fn floor_mouth(m: Mouth) -> bool {
+    m.normal.y >= 1.0 - 1e-6
+}
+/// Where an upright body lands after the rigid mouth map: its center is mapped and it
+/// stays upright. Leaving a floor mouth through an upright one, it stands on the ground.
+fn map_body(c: &Config, a: Mouth, b: Mouth, feet: Vec3, height: f64) -> Vec3 {
+    let half = Vec3::Y * (height * 0.5);
+    let mut out = a.map_point(b, feet + half) - half;
+    if floor_mouth(a) && !floor_mouth(b) {
+        out.y = out.y.max(c.world.ground_y_m);
+    }
+    out
+}
+/// Whether an open, stable mouth in the floor lets this body through the ground.
+fn floor_open(c: &Config, s: &Snapshot, feet: Vec3, height: f64) -> bool {
+    let Some(pair) = s.portal_pair.as_ref() else {
+        return false;
+    };
+    s.state == State::Stable
+        && pair.aperture >= 1.0 - 1e-6
+        && [pair.entry, pair.exit].into_iter().any(|m| {
+            floor_mouth(m)
+                && (m.center_m.y - c.world.ground_y_m).abs() < 1e-6
+                && body_fits(c, m, feet, height)
+        })
+}
+/// Exact overlap of an upright capsule and configured AABBs; floor is a halfspace,
+/// open where a stable floor mouth holds the body's footprint.
+fn static_blocked(c: &Config, s: Option<&Snapshot>, feet: Vec3, height: f64) -> bool {
+    if feet.y < c.world.ground_y_m - 1e-8 && !s.is_some_and(|s| floor_open(c, s, feet, height)) {
         return true;
     }
     let radius = c.player.radius_m;
@@ -501,14 +591,33 @@ fn static_blocked(c: &Config, feet: Vec3, height: f64) -> bool {
         dx * dx + dy * dy + dz * dz < radius * radius - 1e-10
     })
 }
+#[derive(Clone, Copy, PartialEq)]
+enum Role {
+    /// The anchor wall without the entry mouth on it: plain solid.
+    Solid,
+    Entry,
+    Exit,
+}
 struct Plane {
     mouth: Mouth,
     width: f64,
     height: f64,
-    exit: bool,
+    role: Role,
 }
 impl Plane {
+    /// None for a solid plane, else whether it is the exit side.
+    fn side(&self) -> Option<bool> {
+        match self.role {
+            Role::Solid => None,
+            Role::Entry => Some(false),
+            Role::Exit => Some(true),
+        }
+    }
     fn overlaps(&self, feet: Vec3, height: f64, radius: f64) -> bool {
+        // A floor mouth only matters once the body is below the ground.
+        if floor_mouth(self.mouth) && feet.y >= self.mouth.center_m.y - 1e-8 {
+            return false;
+        }
         let p = feet + Vec3::Y * (height * 0.5) - self.mouth.center_m;
         let segment = height * 0.5 - radius;
         let extent = |axis: Vec3| radius + segment * axis.y.abs() + SKIN;
@@ -517,15 +626,33 @@ impl Plane {
             && p.dot(self.mouth.up).abs() < self.height * 0.5 + extent(self.mouth.up)
     }
 }
-fn planes(c: &Config, destination: usize) -> Vec<Plane> {
+fn planes(c: &Config, s: Option<&Snapshot>) -> Vec<Plane> {
     let mut out = vec![];
+    let destination = s.map_or(0, |s| s.destination);
+    let entry = s.and_then(|s| s.portal_pair.as_ref()).map(|p| p.entry);
     if c.world.wall_solid {
         let w = crate::physics::ballistics::Wall::from_config(c);
+        let on_wall = |m: Mouth| {
+            m.normal.dot(w.normal) > 1.0 - 1e-6
+                && (m.center_m - w.center).dot(w.normal).abs() < 1e-6
+        };
         out.push(Plane {
             mouth: Mouth::new(w.center, w.normal, w.up),
             width: w.width,
             height: w.height,
-            exit: false,
+            role: if entry.is_none_or(on_wall) {
+                Role::Entry
+            } else {
+                Role::Solid
+            },
+        });
+    }
+    if let Some(m) = entry.filter(|&m| floor_mouth(m)) {
+        out.push(Plane {
+            mouth: m,
+            width: c.portal.width_m,
+            height: c.portal.height_m,
+            role: Role::Entry,
         });
     }
     if c.network.enabled
@@ -535,7 +662,7 @@ fn planes(c: &Config, destination: usize) -> Vec<Plane> {
             mouth: crate::network::exit(c, destination),
             width: d.clearance_width_m,
             height: d.clearance_height_m,
-            exit: true,
+            role: Role::Exit,
         });
     }
     out

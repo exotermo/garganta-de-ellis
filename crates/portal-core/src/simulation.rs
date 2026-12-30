@@ -403,34 +403,54 @@ impl Simulation {
                         self.projectile = None;
                         if !impact.position.is_finite() || !impact.velocity.is_finite() {
                             self.miss(Reason::NumericalInstability, time, &mut events);
-                        } else if hit.surface == crate::scene::Surface::Ground {
-                            self.miss(Reason::GroundImpact, time, &mut events);
-                        } else if let crate::scene::Surface::Obstacle { index } = hit.surface {
-                            self.emit(
-                                time,
-                                EventKind::ObstacleImpact {
-                                    obstacle: self.config.world.obstacles[index].id.clone(),
-                                    position: impact.position,
-                                    flight_s: self.flight_s,
-                                },
-                                &mut events,
-                            );
-                            self.miss(Reason::ObstacleImpact, time, &mut events);
-                        } else if !self.wall.fits(impact.position, 0.0, 0.0) {
+                        } else if hit.surface == crate::scene::Surface::OutsideWall {
                             self.miss(Reason::OutsideWall, time, &mut events);
+                        } else if !crate::opening::accepts(&self.config, hit.surface) {
+                            if let crate::scene::Surface::Obstacle { index } = hit.surface {
+                                self.emit(
+                                    time,
+                                    EventKind::ObstacleImpact {
+                                        obstacle: self.config.world.obstacles[index].id.clone(),
+                                        position: impact.position,
+                                        flight_s: self.flight_s,
+                                    },
+                                    &mut events,
+                                );
+                                self.miss(Reason::ObstacleImpact, time, &mut events);
+                            } else {
+                                self.miss(Reason::GroundImpact, time, &mut events);
+                            }
                         } else {
-                            let opening = self.wall.opening_center(&self.config, impact.position);
+                            let opening = crate::opening::opening(
+                                &self.config,
+                                hit.surface,
+                                impact.position,
+                                self.config.world.aim,
+                            );
+                            let (normal, up) = crate::opening::frame(
+                                &self.config,
+                                hit.surface,
+                                impact.position,
+                                self.config.world.aim,
+                            )
+                            .unwrap_or((self.wall.normal, self.wall.up));
                             self.last_impact = Some(Impact {
                                 position: impact.position,
                                 flight_s: self.flight_s,
-                                opening_center_m: opening.unwrap_or(impact.position),
+                                opening_center_m: opening.map_or(impact.position, |o| o.center_m),
+                                surface: hit.surface,
+                                opening_normal: opening.map_or(normal, |o| o.normal),
+                                opening_up: opening.map_or(up, |o| o.up),
                             });
                             self.emit(
                                 time,
                                 EventKind::Impact {
                                     position: impact.position,
                                     flight_s: self.flight_s,
-                                    opening_center: opening,
+                                    surface: hit.surface,
+                                    opening_center: opening.map(|o| o.center_m),
+                                    opening_normal: opening.map(|o| o.normal),
+                                    opening_up: opening.map(|o| o.up),
                                 },
                                 &mut events,
                             );
@@ -440,17 +460,12 @@ impl Simulation {
                                 );
                                 self.transition(State::Opening, time, &mut events);
                                 if self.config.network.enabled {
-                                    let entry = crate::network::Mouth::new(
-                                        opening,
-                                        self.wall.normal,
-                                        self.wall.up,
-                                    );
                                     self.emit(
                                         time,
                                         EventKind::PortalPairLinked {
                                             id: self.shots_fired,
                                             destination: self.destination,
-                                            entry,
+                                            entry: opening.mouth(),
                                             exit: crate::network::exit(
                                                 &self.config,
                                                 self.destination,
@@ -567,11 +582,7 @@ impl Simulation {
                 self.last_impact.map(|impact| crate::network::PortalPair {
                     id: self.shots_fired,
                     destination: self.destination,
-                    entry: crate::network::Mouth::new(
-                        impact.opening_center_m,
-                        self.wall.normal,
-                        self.wall.up,
-                    ),
+                    entry: impact.mouth(),
                     exit: crate::network::exit(&self.config, self.destination),
                     aperture,
                 })
