@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/exotermo/garganta-de-ellis/actions/workflows/ci.yml)
 [![Licença: MIT OR Apache-2.0](https://img.shields.io/badge/licen%C3%A7a-MIT%20OR%20Apache--2.0-blue)](#apêndice-d--licença)
-![Versão 0.11.0](https://img.shields.io/badge/vers%C3%A3o-0.11.0-informational)
+![Versão 0.12.0](https://img.shields.io/badge/vers%C3%A3o-0.12.0-informational)
 ![Rust 1.99.1](https://img.shields.io/badge/rust-1.99.1-orange)
 
 ![Ida e volta em primeira pessoa pelo par de portais](docs/imagens/travessia-portais.gif)
@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 56 famílias de equações](#capítulo-8--as-56-famílias-de-equações)
+  - [Capítulo 8 — As 58 famílias de equações](#capítulo-8--as-58-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -170,6 +170,8 @@ O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](
 - **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
 - **Portal em qualquer superfície (0.11.0):** com `portal.surfaces="any"` (perfis do aparelho e da rede), o chão e as faces das caixas também aceitam a abertura. No chão, a elipse se alonga na direção do tiro. O corpo cai por ela e sai em pé pela outra boca; para voltar por uma boca no chão, precisa de `v² ≥ 2gh` (`too_slow_to_rise`). Família 55.
+- **Vários portais e marca moldada (0.12.0):** cada tiro abre um portal novo sem fechar os anteriores, até 8 (`portal.max_open`) ou até acabar o fluido. Com `portal.drape=true` (perfis do aparelho e `mobile`), a marca é a seção do jato projetada sobre a cena: dobra da caixa de teste para o chão, se alonga com o ângulo do tiro e mantém a área da dose. O corpo atravessa por qualquer face molhada. Família 57.
+- **Boca líquida (0.12.0):** a boca é uma película fina do gel. Reflete pouco de frente e vira espelho de lado (Fresnel e Airy), tremula com as ondas do impacto e tem menisco na borda. Em volta, a luz é desviada pela garganta de Ellis (`render.rift.throat_ratio`). O anel neon virou um brilho fraco. Família 58.
 - **Som sintetizado (0.11.0):** arma, líquido, portal e ambiente, gerados no código e espacializados pela câmera. `--volume`, `--mute` e `--audio-out arquivo.wav` nos modos sem janela. Sem dispositivo, a janela segue em silêncio. [Manual](docs/som.md), família 56.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
@@ -282,7 +284,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 56 famílias de equações
+## Capítulo 8 — As 58 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -371,6 +373,7 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | [35](docs/matematica/35-rasterizacao-gpu/README.md) | Profundidade e espessura na GPU | interseção raio-esfera por partícula | V |
 | [36](docs/matematica/36-portal-dinamico/README.md) | Borda e ondas do portal | soma de senoides no ângulo | V |
 | [38](docs/matematica/38-composicao-hdr/README.md) | Bloom e compressão tonal | `C/(1+C)` e composição sRGB | V |
+| [58](docs/matematica/58-optica-liquida/README.md) | Óptica da boca líquida | Airy `R = 4r² sin²(δ/2)/((1−r²)² + 4r² sin²(δ/2))`, `c = √(2σ/(ρh))`, `α = 2K(1/ρ) − π` | F/H/V |
 
 ### 8.6 Corpo e travessia
 
@@ -389,6 +392,7 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | [49](docs/matematica/49-dispositivo-mao/README.md) | Pose, telêmetro, ajuste de tiro e tela 3D | Newton `x_{k+1} = x_k − J⁻¹e(x_k)` | N/R |
 | [52](docs/matematica/52-ancoragem-borda/README.md) | Abertura ancorada na marca perto das bordas | `c = clamp(marca)`, aceita se `(Δx/(a−m))² + (Δy/(b−m))² ≤ 1` | R |
 | [55](docs/matematica/55-portal-superficies/README.md) | Portal em qualquer superfície e travessia pelo chão | eixo longo `u` segue o tiro no chão; elipse afim ao círculo unitário; sai do chão se `v_n² ≥ 2gh` | R |
+| [57](docs/matematica/57-portal-moldado/README.md) | Portal moldado ao terreno | `A = V/h_p`, `πab = A cos θ`, `b = κa`, `D = b(1 + tan θ)` | R |
 
 ### 8.8 Tempo, calibração e validação
 
@@ -406,7 +410,9 @@ Fases opostas sempre têm energia **positiva** contabilizada. Nenhuma energia é
 | O CO₂ daria 38,8 m/s? | Estimativa de engenharia: gás ideal, cartucho isotérmico, sem calibração |
 | Os relógios mudariam como mostrado? | Sim. São efeitos medidos em laboratório (relógios ópticos) e corrigidos no GPS |
 | O portal abriria? | **Não há física conhecida para isso.** A garganta exigiria energia negativa da ordem de uma massa de Júpiter |
-| A distorção ao redor é real? | Não. É um efeito visual (famílias 39–40), separado da óptica de Ellis do interior |
+| A distorção ao redor é real? | Desde a 0.12.0, é a deflexão exata das geodésicas de Ellis (família 58), mas aplicada a uma garganta hipotética, com o raio como parâmetro livre. A tela artística das famílias 39–40 continua como opção |
+| A boca refletiria assim? | Se fosse uma película de gel de ~10 µm, sim: Fresnel, Airy e as ondas de película livre são física conhecida. A película sobre a garganta é a hipótese |
+| A marca se moldaria assim? | É regra de projeto: a seção do jato projetada sobre a cena com a área da dose. O líquido real não para numa elipse exata |
 | O gel escorreria assim na parede? | Dentro do modelo, sim: película de Nusselt e espalhamento de Laan com a reologia do núcleo, que não foi medida. A tensão superficial é suposta |
 | O portal pode deslizar para longe da marca? | É regra de projeto: o campo é fictício. A marca precisa ficar dentro da abertura |
 | A energia do campo é real? | Não. É um orçamento fictício, mantido consistente e sempre positivo |
@@ -441,6 +447,9 @@ Decisões tomadas depois, registradas em [docs/CONTEXTO.md](docs/CONTEXTO.md):
 - **Portal em qualquer face, padrão na parede (0.11.0).** O chão e as caixas aceitam a abertura só com `portal.surfaces="any"`. O `Config` padrão mantém a parede-alvo, para os replays e cenários antigos não mudarem de comportamento.
 - **Sair do chão exige subir (0.11.0).** Uma boca no chão só devolve o corpo se `v² ≥ 2gh`. Sem essa regra, o corpo sairia sem altura e cairia de novo no portal.
 - **Som gerado no código, fora do núcleo (0.11.0).** Nenhum arquivo de áudio entra no repositório, e o núcleo continua sem som e determinístico. O `cpal` fica só no desktop, e o sintetizador puro é testável sem placa de som.
+- **Vários portais com orçamento por passo (0.12.0).** Um tiro novo não fecha os anteriores. Sem energia para todos no passo, os mais antigos fecham primeiro; o campo de cada um volta como calor.
+- **Marca moldada em vez de elipse plana (0.12.0).** A área vem da dose (`A = V/h_p`), e a forma vem da seção do jato e da incidência. Assim a caixa de teste, menor que a elipse, aceita o tiro. O `Config` padrão e o perfil `traversal` continuam com a abertura plana.
+- **Película livre e lente de Ellis, não água funda nem tela artística (0.12.0).** As ondas da boca usam a película com as duas faces livres, `c = √(2σ/(ρh))`, em vez da dispersão de águas profundas do plano. A lente usa a deflexão exata de Ellis, com o raio da garganta como parâmetro livre. A tela artística continua disponível.
 - **Medição e homologação física ficam para a última etapa**, por decisão do autor.
 
 ## Capítulo 10 — Linha do tempo das versões
@@ -465,6 +474,7 @@ O projeto foi desenvolvido **sem controle de versão** até a publicação, em 2
 | 0.9.1 | A Terra como fonte dominante; publicação no GitHub |
 | 0.10.0 | Fluido que molha e escorre na superfície sem travar, nuvem de CO₂ e portal ajustado perto das bordas |
 | 0.11.0 | Jato que se fragmenta, respingo, mancha visível e gel com tensão de escoamento; portal no chão e nas caixas, com travessia pelo chão; som sintetizado |
+| 0.12.0 | Vários portais ao mesmo tempo; marca moldada ao terreno e travessia por qualquer face molhada; boca líquida (película fina, ondas, menisco) e lente de Ellis |
 
 ## Capítulo 11 — Complicações e superações
 
@@ -539,12 +549,12 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 ## Capítulo 12 — Testes e integração contínua
 
 ```bash
-bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 123 testes
-bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 7 testes gráficos e 1 de dispositivo de som
+bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 139 testes
+bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 8 testes gráficos, 1 medição e 1 de dispositivo de som
 python3 -I scripts/verify-docs.py                                # links, âncoras, MathML e exemplos numéricos
 ```
 
-- **123 testes automáticos**, entre eles:
+- **139 testes automáticos**, entre eles:
   - física e recursos;
   - óptica de Ellis (com convergência);
   - replay e PNG;
@@ -552,11 +562,14 @@ python3 -I scripts/verify-docs.py                                # links, âncor
   - fluido PBF, película na parede e drenagem;
   - abertura ajustada perto das bordas e em qualquer superfície;
   - quebra do jato, respingo e película com tensão de escoamento;
+  - vários portais abertos, limite e orçamento de energia;
+  - marca moldada: dobra na caixa, tiro rasante, ida e volta por qualquer face;
+  - óptica da boca: integral elíptica, deflexão de Ellis contra o traçador de geodésicas, película fina e ondas;
   - corpo, travessia (inclusive pelo chão) e mouse/toque;
   - som: espacialização, atraso, duração, nível e determinismo;
   - aparelho na mão e propulsão;
   - espaço-tempo, incluindo a integral numérica da energia da garganta contra a fórmula fechada.
-- **7 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais, a arma 3D com a tela no topo e o portal no chão.
+- **8 testes gráficos** (`--ignored`): carga, crescimento, oclusão, pausa, distorção, perspectiva pelos dois lados do par, faces unilaterais, a arma 3D com a tela no topo, o portal no chão e a marca moldada na caixa com várias bocas ao mesmo tempo.
 - **1 teste de dispositivo de som** (`--ignored`): abre a saída padrão com volume zero e confere que o callback consome as amostras. O CI o pula, porque não tem placa de som.
 - **1 medição de desempenho** (`--ignored`, em `--release`): o custo por quadro do disparo do perfil de CO₂, na máquina em que roda. É diagnóstico de desenvolvimento, não homologação:
 
@@ -564,12 +577,18 @@ python3 -I scripts/verify-docs.py                                # links, âncor
   bash scripts/cargo.sh test --release -p portal-render --test liquid_perf -- --ignored --nocapture
   ```
 
+- **1 medição da GPU** (`--ignored`, em `--release`): o tempo do quadro com 0, 1 e 8 bocas, no adaptador físico se houver. Também é diagnóstico:
+
+  ```bash
+  PORTAL_PERF_FRAMES=60 bash scripts/cargo.sh test --release -p portal-desktop -- --ignored --nocapture frame_time_with_eight_mouths
+  ```
+
 **Integração contínua** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)), em toda branch do Git Flow e em todo Pull Request:
 
 | Job | O que faz |
 |---|---|
 | `check` | Formatação, Clippy e testes, com o Rust de `rust-toolchain.toml` |
-| `gpu` | Os 7 testes gráficos com **Vulkan por software** (Mesa lavapipe) |
+| `gpu` | Os 8 testes gráficos e a medição curta com **Vulkan por software** (Mesa lavapipe) |
 | `docs` | Verificador documental somente leitura |
 | `release-build` | Build release travado de `portal-desktop` e `portal-cli` |
 
@@ -662,7 +681,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (56 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (58 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

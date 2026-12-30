@@ -1157,4 +1157,86 @@ mod tests {
         let changed = changed_pixels(&open, &many);
         assert!(changed > 400, "two extra mouths changed {changed} pixels");
     }
+    /// Development diagnostic, not appliance homologation: wall time of `offscreen` (render
+    /// plus readback) with 0, 1 and 8 open mouths on the first physical adapter. Frames per
+    /// case from `PORTAL_PERF_FRAMES` (default 3, so software Vulkan in CI stays quick).
+    #[test]
+    #[ignore = "requires a Vulkan adapter; run explicitly with --ignored --nocapture"]
+    fn frame_time_with_eight_mouths() {
+        use portal_core::player::ViewPose;
+        use std::time::Instant;
+        let _guard = GPU_TEST_LOCK.lock().unwrap();
+        let frames: usize = std::env::var("PORTAL_PERF_FRAMES")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(3);
+        let mut c = Config::from_toml(include_str!("../../../config/handheld/co2.toml")).unwrap();
+        c.handheld.enabled = false;
+        c.player.enabled = false;
+        c.world.aim = Vec3::new(-0.6097, -0.2395, 0.7556).normalized().unwrap();
+        let (w, h) = (c.render.width, c.render.height);
+        let mut sim = Simulation::new(c.clone()).unwrap();
+        sim.step(&[portal_core::Command::Fire]);
+        for _ in 0..6000 {
+            let s = sim.snapshot();
+            if s.state == State::Stable && s.aperture >= 1.0 - 1e-6 {
+                break;
+            }
+            sim.step(&[]);
+        }
+        let one = sim.snapshot();
+        let mut eight = one.clone();
+        let drape = one.portals[0].impact.drape.unwrap();
+        for k in 1..8 {
+            let mut view = one.portals[0];
+            view.id += 100 + k;
+            view.pair = None;
+            let mut d = drape;
+            let angle = k as f64 * std::f64::consts::TAU / 7.0;
+            d.center_m += Vec3::new(2.5 * angle.cos(), 0.0, 2.5 * angle.sin() + 1.0);
+            view.impact.drape = Some(d);
+            eight.portals.insert(0, view);
+        }
+        let mut none = one.clone();
+        none.aperture = 0.0;
+        none.portal_pair = None;
+        none.portals.clear();
+        // A physical adapter when there is one; software Vulkan otherwise (CI).
+        let mut gpu = pollster::block_on(Gpu::new(None, None, wgpu::Backends::VULKAN, false, w, h))
+            .or_else(|_| {
+                pollster::block_on(Gpu::new(None, None, wgpu::Backends::VULKAN, true, w, h))
+            })
+            .unwrap();
+        gpu.enable_effects(&c, None).unwrap();
+        let fluid = Fluid::new(c.render.liquid.clone(), 1e-6).unwrap();
+        let overlay = Frame {
+            width: w,
+            height: h,
+            rgba: vec![0; (w * h * 4) as usize],
+        };
+        let eye = Vec3::new(0.9, 1.7, 0.1);
+        gpu.set_camera(Some(ViewPose {
+            position_m: eye,
+            forward: (Vec3::new(-1.4, 0.5, 2.05) - eye).normalized().unwrap(),
+            up: Vec3::Y,
+        }));
+        println!(
+            "adapter: {} ({})",
+            gpu.report["name"], gpu.report["driver_info"]
+        );
+        for (name, s) in [("0 bocas", &none), ("1 boca", &one), ("8 bocas", &eight)] {
+            gpu.update_effects(s, &fluid, LiquidView::Surface);
+            gpu.offscreen(&overlay).unwrap(); // warm-up
+            let mut times = Vec::new();
+            for _ in 0..frames {
+                let t = Instant::now();
+                gpu.update_effects(s, &fluid, LiquidView::Surface);
+                gpu.offscreen(&overlay).unwrap();
+                times.push(t.elapsed().as_secs_f64() * 1e3);
+            }
+            let mean = times.iter().sum::<f64>() / times.len() as f64;
+            let worst = times.iter().cloned().fold(0.0, f64::max);
+            println!("{name}: {w}x{h}, quadros={frames} medio={mean:.2} ms pior={worst:.2} ms");
+        }
+    }
 }

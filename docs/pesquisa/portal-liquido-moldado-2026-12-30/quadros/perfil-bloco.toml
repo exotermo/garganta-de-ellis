@@ -1,0 +1,113 @@
+# Bloco de teste: perfil co2.toml sem aparelho na mão e sem corpo, câmera fixa e tiro na aresta da caixa local_crate.
+# Usado só para os quadros desta pasta (render.rift padrão: lente de Ellis, throat_ratio 2).
+# Handheld device with a regulated 12 g CO2 cartridge. Simple engineering model:
+# isothermal cartridge at ambient temperature, Bernoulli nozzle, ideal-gas consumption.
+# The portal field remains fictional. SI units: meters, seconds, pascals.
+[propulsion]
+kind="co2"
+cartridge_g=12.0
+cartridge_volume_ml=16.0
+regulator_gauge_pa=1.0e6
+discharge_coefficient=0.95
+dead_volume_ml=2.0
+min_gauge_pa=1.0e5
+device_mass_kg=1.2
+
+[fluid]
+# Yield-stress gel (Herschel–Bulkley, Carbopol-like): it holds on a wall as a thin layer,
+# thins under the impact shear and splashes, and a thick layer sags. Visual rheology, not measured.
+capsule_ml=240.0
+shot_ml=30.0
+consistency_pa_sn=6.0
+flow_index=0.45
+yield_stress_pa=60.0
+surface_tension_n_m=0.06
+
+[handheld]
+enabled=false
+grip_offset_m={x=0.10,y=-0.14,z=0.62}
+auto_correction=true
+max_correction_degrees=20.0
+rangefinder_max_m=40.0
+scan_zones=4
+scan_fov_degrees=12.0
+display_px=300
+
+[player]
+enabled=false
+spawn_feet_m={x=0.0,y=0.0,z=-0.7}
+height_m=1.75
+radius_m=0.22
+eye_height_m=1.62
+mass_kg=75.0
+
+[portal]
+# An ellipse needs more clearance than a rectangular doorway of the same height.
+width_m=1.4
+height_m=2.8
+# Near an edge the opening slides into the wall; the fluid mark stays inside it (hypothesis).
+slide_to_fit=true
+anchor_margin_m=0.10
+# The ground and the faces of the boxes accept an opening too (hypothesis).
+surfaces="any"
+# The mark molds to the terrain: it folds over edges and stretches with the incidence (hypothesis).
+drape=true
+# Film of the mark: A = V/h_p = 30 ml / 9.744 µm ≈ 3.079 m² (the 1.40 × 2.80 m ellipse).
+film_thickness_m=9.744e-06
+
+[render]
+width=960
+height=640
+[render.liquid]
+particles_per_shot=768
+max_particles=2048
+lifetime_s=8.0
+# A short slug from the pressurized chamber: a thicker jet (~9 mm for 30 ml).
+discharge_s=0.012
+view="surface"
+camera_position_m={x=0.9,y=1.7,z=0.1}
+camera_target_m={x=-1.4,y=0.5,z=2.05}
+
+[network]
+enabled=true
+[[network.destinations]]
+name="ALPHA"
+position_m={x=0.0,y=1.24939212427,z=20.0}
+normal={x=0.0,y=0.0,z=1.0}
+anchor_confirmed=true
+clearance_width_m=3.0
+clearance_height_m=3.0
+[[network.destinations]]
+name="BETA"
+position_m={x=12.0,y=1.24939212427,z=12.0}
+normal={x=1.0,y=0.0,z=0.0}
+anchor_confirmed=true
+clearance_width_m=3.0
+clearance_height_m=3.0
+[[network.destinations]]
+name="GAMMA"
+position_m={x=10.0,y=1.3,z=25.0}
+anchor_confirmed=false
+clearance_width_m=3.0
+
+[firing]
+enabled=true
+[device]
+initial_energy_j=1e7
+
+[world]
+aim={x=-0.6097,y=-0.2395,z=0.7556}
+wall_height_m=3.6
+
+[[world.obstacles]]
+id="arrival_left"
+min_m={x=-2.0,y=0.0,z=23.0}
+max_m={x=-1.2,y=1.1,z=23.8}
+[[world.obstacles]]
+id="arrival_right"
+min_m={x=1.2,y=0.0,z=24.0}
+max_m={x=2.0,y=1.6,z=24.8}
+[[world.obstacles]]
+id="local_crate"
+min_m={x=-1.7,y=0.0,z=1.7}
+max_m={x=-1.1,y=0.8,z=2.4}

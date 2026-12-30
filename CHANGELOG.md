@@ -6,6 +6,10 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
+## [0.12.0] — 2026-12-30
+
+Replays gravados na 0.11.0 deixam de valer: o replay exige a versão exata do motor. Registro dos testes em [docs/pesquisa/portal-liquido-moldado-2026-12-30](docs/pesquisa/portal-liquido-moldado-2026-12-30/README.md).
+
 ### Adicionado
 - Vários portais abertos ao mesmo tempo: um tiro novo não fecha os portais abertos, e dá para disparar até acabar o fluido.
   - `portal.max_open` (padrão 8, de 1 a 8): além desse número, o mais antigo colapsa com `portal_limit`.
@@ -33,10 +37,12 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
   - `render.rift.lens = "ellis" | "artistic"` (padrão `ellis`).
   - `render.rift.throat_ratio` (padrão 2): semieixo da boca ÷ raio da garganta.
 - `PortalView.opened_s`: o instante em que a marca de cada portal pousou.
+- Medição da GPU `frame_time_with_eight_mouths` (`--ignored`): tempo do quadro com 0, 1 e 8 bocas. Na RX 580, 8 bocas a 960×640 levam ~7,2 ms com a leitura.
 
 ### Alterado
 - Um disparo só é recusado com `busy` enquanto outro carrega, dispara ou voa.
 - O anel neon da boca virou um brilho fraco do campo sobre o menisco, e a luz verde lançada nas superfícies em volta ficou 4× mais fraca.
+- Versão 0.12.0.
 - `network.wgsl` foi incorporado a `mouth.wgsl`. O tempo-limite da leitura de quadros da GPU subiu de 20 para 120 s, por causa do Vulkan em software.
 
 ## [0.11.0] — 2026-12-30
