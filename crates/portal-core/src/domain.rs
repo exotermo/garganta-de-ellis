@@ -70,6 +70,8 @@ pub enum Reason {
     FieldEnergyInsufficient,
     InvalidAim,
     PropellantDepleted,
+    /// More than `portal.max_open` portals: the oldest one collapses.
+    PortalLimit,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -110,13 +112,17 @@ pub enum EventKind {
         position: Vec3,
         flight_s: f64,
     },
+    /// `id` is the shot number (`shots_fired`) that opened the portal.
     PortalOpened {
+        id: u64,
         destination: usize,
     },
     PortalClosing {
+        id: u64,
         reason: Reason,
     },
     PortalClosed {
+        id: u64,
         reason: Reason,
     },
     PortalPairLinked {
@@ -168,10 +174,32 @@ impl Impact {
         crate::network::Mouth::new(self.opening_center_m, self.opening_normal, self.opening_up)
     }
 }
+/// One open portal (opening, stable or collapsing). The newest shot's portal follows the
+/// main `state`; earlier ones keep their own cycle after a new shot.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct PortalView {
+    pub id: u64,
+    pub destination: usize,
+    pub stage: State,
+    pub stage_entered_s: f64,
+    pub aperture: f64,
+    pub impact: Impact,
+    /// Entry and exit mouths, when `network.enabled`.
+    pub pair: Option<crate::network::PortalPair>,
+}
+impl PortalView {
+    /// Stable and fully open: the body may cross.
+    pub fn passable(&self) -> bool {
+        self.stage == State::Stable && self.aperture >= 1.0 - 1e-6
+    }
+}
 #[derive(Debug, Clone, Serialize)]
 pub struct Snapshot {
     pub field_ledger: crate::network::FieldLedger,
+    /// Pair of the newest shot's portal while the main `state` holds it open.
     pub portal_pair: Option<crate::network::PortalPair>,
+    /// Every open portal, oldest first; the newest shot's one (if open) is last.
+    pub portals: Vec<PortalView>,
     pub energy_plan: Option<crate::network::EnergyPlan>,
     pub environment: crate::environment::EnvironmentSnapshot,
     pub first_solid: Option<crate::scene::RangeHit>,

@@ -1,7 +1,7 @@
 //! Deterministic, upright kinematic human proxy. Not a biomechanical model.
 //! Capsule contacts use bounded substeps; aperture clearance uses a conservative
 //! rectangle enclosing its projection. Only stable, upright pairs are traversable.
-use crate::{Config, Error, Result, Snapshot, State, math::Vec3, network::Mouth};
+use crate::{Config, Error, Result, Snapshot, domain::PortalView, math::Vec3, network::Mouth};
 use serde::{Deserialize, Serialize};
 
 const SKIN: f64 = 0.002;
@@ -255,16 +255,19 @@ impl Player {
         for plane in planes(c, Some(s)) {
             if plane.overlaps(self.feet_m, height, c.player.radius_m)
                 && plane.side().is_none_or(|exit| {
-                    Self::gate(
-                        c,
-                        s,
-                        exit,
-                        self.feet_m,
-                        self.feet_m,
-                        height,
-                        self.velocity_m_s,
-                    )
-                    .is_err()
+                    plane.candidates.iter().all(|&i| {
+                        Self::gate(
+                            c,
+                            s,
+                            &s.portals[i],
+                            exit,
+                            self.feet_m,
+                            self.feet_m,
+                            height,
+                            self.velocity_m_s,
+                        )
+                        .is_err()
+                    })
                 })
             {
                 let center = self.feet_m + Vec3::Y * (height * 0.5);
@@ -358,20 +361,19 @@ impl Player {
         }
         Ok(events)
     }
+    #[allow(clippy::too_many_arguments)]
     fn gate(
         c: &Config,
         s: &Snapshot,
+        view: &PortalView,
         from_exit: bool,
         approach_feet: Vec3,
         feet: Vec3,
         height: f64,
         velocity: Vec3,
     ) -> std::result::Result<(), MovementBlock> {
-        let pair = s
-            .portal_pair
-            .as_ref()
-            .ok_or(MovementBlock::PortalInactive)?;
-        if s.state != State::Stable || pair.aperture < 1.0 - 1e-6 {
+        let pair = view.pair.as_ref().ok_or(MovementBlock::PortalInactive)?;
+        if !view.passable() {
             return Err(MovementBlock::PortalInactive);
         }
         let (a, b) = if from_exit {
@@ -431,6 +433,7 @@ impl Player {
         if static_blocked(c, Some(s), feet, height) {
             return (true, Some(MovementBlock::Solid));
         }
+        let center = feet + Vec3::Y * (height * 0.5);
         for plane in planes(c, Some(s)) {
             if !plane.overlaps(feet, height, c.player.radius_m) {
                 continue;
@@ -438,7 +441,28 @@ impl Player {
             let Some(exit) = plane.side() else {
                 return (true, Some(MovementBlock::Solid));
             };
-            if let Err(reason) = Self::gate(c, s, exit, approach_feet, feet, height, velocity) {
+            // Any open portal whose mouth lies on this plane may let the body through;
+            // when none does, report the reason of the nearest one.
+            let mut nearest: Option<(f64, MovementBlock)> = None;
+            let mut passed = plane.candidates.is_empty().then_some(false);
+            for &i in &plane.candidates {
+                let view = &s.portals[i];
+                let mouth = view.pair.map(|p| if exit { p.exit } else { p.entry });
+                match Self::gate(c, s, view, exit, approach_feet, feet, height, velocity) {
+                    Ok(()) => {
+                        passed = Some(true);
+                        break;
+                    }
+                    Err(reason) => {
+                        let d = mouth.map_or(f64::INFINITY, |m| (center - m.center_m).length());
+                        if nearest.is_none_or(|(best, _)| d < best) {
+                            nearest = Some((d, reason));
+                        }
+                    }
+                }
+            }
+            if passed != Some(true) {
+                let reason = nearest.map_or(MovementBlock::PortalInactive, |(_, r)| r);
                 return (true, Some(reason));
             }
         }
@@ -460,12 +484,15 @@ impl Player {
             }
             return false;
         }
-        if let Some(pair) = &s.portal_pair {
-            let mut crossing: Option<(f64, bool, Mouth, Mouth)> = None;
-            for (from_exit, a, b) in [
-                (false, pair.entry, pair.exit),
-                (true, pair.exit, pair.entry),
-            ] {
+        {
+            // Earliest crossing over every open pair; on a tie (several pairs share the
+            // exit) the newest portal wins.
+            let mut crossing: Option<(f64, bool, Mouth, Mouth, usize)> = None;
+            let mouths = s.portals.iter().enumerate().filter_map(|(i, v)| {
+                v.pair
+                    .map(|p| [(false, p.entry, p.exit, i), (true, p.exit, p.entry, i)])
+            });
+            for (from_exit, a, b, index) in mouths.flatten() {
                 let d0 = (self.feet_m + Vec3::Y * (height * 0.5) - a.center_m).dot(a.normal);
                 let d1 = (end + Vec3::Y * (height * 0.5) - a.center_m).dot(a.normal);
                 if d0 > 1e-10 && d1 <= 0.0 {
@@ -475,16 +502,19 @@ impl Player {
                     if !body_fits(c, a, feet, height) {
                         continue;
                     }
-                    if crossing.is_none_or(|hit| t < hit.0) {
-                        crossing = Some((t, from_exit, a, b));
+                    if crossing.is_none_or(|hit| t <= hit.0) {
+                        crossing = Some((t, from_exit, a, b, index));
                     }
                 }
             }
-            if let Some((t, from_exit, a, b)) = crossing {
+            if let Some((t, from_exit, a, b, index)) = crossing {
+                let view = &s.portals[index];
+                let pair_id = view.id;
                 let at_plane = self.feet_m.lerp(end, t);
                 if let Err(reason) = Self::gate(
                     c,
                     s,
+                    view,
                     from_exit,
                     self.feet_m,
                     at_plane,
@@ -519,7 +549,7 @@ impl Player {
                 self.traversals += 1;
                 events.push(Traversal {
                     tick: s.tick,
-                    pair_id: pair.id,
+                    pair_id,
                     from_exit,
                     source_feet_m: at_plane,
                     destination_feet_m: map_body(c, a, b, at_plane, height),
@@ -564,16 +594,15 @@ fn map_body(c: &Config, a: Mouth, b: Mouth, feet: Vec3, height: f64) -> Vec3 {
 }
 /// Whether an open, stable mouth in the floor lets this body through the ground.
 fn floor_open(c: &Config, s: &Snapshot, feet: Vec3, height: f64) -> bool {
-    let Some(pair) = s.portal_pair.as_ref() else {
-        return false;
-    };
-    s.state == State::Stable
-        && pair.aperture >= 1.0 - 1e-6
-        && [pair.entry, pair.exit].into_iter().any(|m| {
-            floor_mouth(m)
-                && (m.center_m.y - c.world.ground_y_m).abs() < 1e-6
-                && body_fits(c, m, feet, height)
+    s.portals.iter().filter(|v| v.passable()).any(|v| {
+        v.pair.is_some_and(|pair| {
+            [pair.entry, pair.exit].into_iter().any(|m| {
+                floor_mouth(m)
+                    && (m.center_m.y - c.world.ground_y_m).abs() < 1e-6
+                    && body_fits(c, m, feet, height)
+            })
         })
+    })
 }
 /// Exact overlap of an upright capsule and configured AABBs; floor is a halfspace,
 /// open where a stable floor mouth holds the body's footprint.
@@ -603,6 +632,8 @@ struct Plane {
     width: f64,
     height: f64,
     role: Role,
+    /// Indices in `Snapshot::portals` of the pairs with a mouth on this plane.
+    candidates: Vec<usize>,
 }
 impl Plane {
     /// None for a solid plane, else whether it is the exit side.
@@ -628,42 +659,67 @@ impl Plane {
 }
 fn planes(c: &Config, s: Option<&Snapshot>) -> Vec<Plane> {
     let mut out = vec![];
-    let destination = s.map_or(0, |s| s.destination);
-    let entry = s.and_then(|s| s.portal_pair.as_ref()).map(|p| p.entry);
+    let views: &[PortalView] = s.map_or(&[], |s| &s.portals);
+    let paired = || {
+        views
+            .iter()
+            .enumerate()
+            .filter_map(|(i, v)| v.pair.map(|p| (i, p)))
+    };
     if c.world.wall_solid {
         let w = crate::physics::ballistics::Wall::from_config(c);
         let on_wall = |m: Mouth| {
             m.normal.dot(w.normal) > 1.0 - 1e-6
                 && (m.center_m - w.center).dot(w.normal).abs() < 1e-6
         };
+        let candidates: Vec<usize> = paired()
+            .filter(|(_, p)| on_wall(p.entry))
+            .map(|(i, _)| i)
+            .collect();
+        // With no portal the wall keeps the entry role (crossing reports inactive); with
+        // portals only elsewhere it is a plain solid.
+        let role = if candidates.is_empty() && paired().next().is_some() {
+            Role::Solid
+        } else {
+            Role::Entry
+        };
         out.push(Plane {
             mouth: Mouth::new(w.center, w.normal, w.up),
             width: w.width,
             height: w.height,
-            role: if entry.is_none_or(on_wall) {
-                Role::Entry
-            } else {
-                Role::Solid
-            },
+            role,
+            candidates,
         });
     }
-    if let Some(m) = entry.filter(|&m| floor_mouth(m)) {
+    for (i, p) in paired().filter(|(_, p)| floor_mouth(p.entry)) {
         out.push(Plane {
-            mouth: m,
+            mouth: p.entry,
             width: c.portal.width_m,
             height: c.portal.height_m,
             role: Role::Entry,
+            candidates: vec![i],
         });
     }
-    if c.network.enabled
-        && let Some(d) = c.network.destinations.get(destination)
-    {
-        out.push(Plane {
-            mouth: crate::network::exit(c, destination),
-            width: d.clearance_width_m,
-            height: d.clearance_height_m,
-            role: Role::Exit,
-        });
+    if c.network.enabled {
+        let mut destinations: Vec<usize> = views.iter().map(|v| v.destination).collect();
+        destinations.push(s.map_or(0, |s| s.destination));
+        destinations.sort_unstable();
+        destinations.dedup();
+        for destination in destinations {
+            let Some(d) = c.network.destinations.get(destination) else {
+                continue;
+            };
+            out.push(Plane {
+                mouth: crate::network::exit(c, destination),
+                width: d.clearance_width_m,
+                height: d.clearance_height_m,
+                role: Role::Exit,
+                candidates: paired()
+                    .filter(|(_, p)| p.destination == destination)
+                    .map(|(i, _)| i)
+                    .collect(),
+            });
+        }
     }
     out
 }
