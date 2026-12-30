@@ -49,7 +49,7 @@ A especificação permanece em [46 pastas MathML](matematica/README.md). A tabel
 | 43 — Energia e fases | [network.rs](../crates/portal-core/src/network.rs), [simulation.rs](../crates/portal-core/src/simulation.rs) | Orçamento fictício, perdas, ledger e ganho gráfico; sem criação de energia ou cálculo de wormhole real |
 | 44 — Corpo e folga | [player.rs](../crates/portal-core/src/player.rs) | Cápsula vertical, caixa/chão e contenção elíptica conservadora |
 | 45 — Locomoção | [player.rs](../crates/portal-core/src/player.rs), [controls.rs](../crates/portal-desktop/src/controls.rs) | Passo fixo, movimento, salto, postura e câmera |
-| 46 — Travessia corporal | [player.rs](../crates/portal-core/src/player.rs), [network.wgsl](../crates/portal-desktop/src/network.wgsl) | Passagem bidirecional e transporte de velocidade/olhar, sem dinâmica relativística |
+| 46 — Travessia corporal | [player.rs](../crates/portal-core/src/player.rs), [mouth.wgsl](../crates/portal-desktop/src/mouth.wgsl) | Passagem bidirecional e transporte de velocidade/olhar, sem dinâmica relativística |
 | 47 — Propulsão por CO₂ | [propulsion.rs](../crates/portal-core/src/propulsion.rs), [simulation.rs](../crates/portal-core/src/simulation.rs) | Vapor saturado (Span–Wagner), regulador, Bernoulli com `C_d`, gás ideal e recuo; isotérmico, não calibrado |
 | 48 — Propulsão por mola | [propulsion.rs](../crates/portal-core/src/propulsion.rs) | Hooke com eficiência configurada e recuo |
 | 49 — Dispositivo na mão | [handheld.rs](../crates/portal-core/src/handheld.rs), [device_display.rs](../crates/portal-render/src/device_display.rs) | Pose de pegada, telêmetro multizona, nivelamento com a saída, Newton em elevação/azimute e rumo; sensor ideal |
@@ -61,6 +61,7 @@ A especificação permanece em [46 pastas MathML](matematica/README.md). A tabel
 | 55 — Portal em qualquer superfície | [opening.rs](../crates/portal-core/src/opening.rs), [player.rs](../crates/portal-core/src/player.rs) | Orientação e encaixe exato da elipse na face, deslize em grade, queda pela boca no chão e subida `v_n² ≥ 2gh` (regra de projeto) |
 | 56 — Som sintetizado | [audio.rs](../crates/portal-render/src/audio.rs) | Velocidade do som pela temperatura, `1/r`, pan de potência constante, atraso `r/c`, passa-baixa da distância, assobio de Strouhal, nível do impacto e síntese dos sons |
 | 57 — Portal moldado | [drape.rs](../crates/portal-core/src/drape.rs), [player.rs](../crates/portal-core/src/player.rs) | Seção do jato pela dose e pela incidência, marca projetada com oclusão, travessia por qualquer face molhada e volta pela linha do jato |
+| 58 — Óptica da boca líquida | [mouth_optics.rs](../crates/portal-render/src/mouth_optics.rs), [mouth.wgsl](../crates/portal-desktop/src/mouth.wgsl) | Película de Airy com Fresnel s/p em RGB, Beer–Lambert, ondas de flexão amortecidas por Herschel–Bulkley, menisco e deflexão de Ellis `2K(1/ρ) − π` em volta das bocas |
 
 ## Extensões que não são resultados físicos
 

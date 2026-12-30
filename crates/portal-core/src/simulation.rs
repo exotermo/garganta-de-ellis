@@ -19,6 +19,7 @@ struct Detached {
     collapse_aperture: f64,
     close_reason: Reason,
     field_j: f64,
+    opened_s: f64,
 }
 
 pub struct Simulation {
@@ -49,6 +50,8 @@ pub struct Simulation {
     detached: Vec<Detached>,
     /// Field energy deposited by the newest shot, released when its portal ends.
     current_field_j: f64,
+    /// When the newest shot's mark landed.
+    opened_s: f64,
 }
 fn aperture_at(c: &Config, stage: State, elapsed: f64, collapse_aperture: f64) -> f64 {
     match stage {
@@ -97,6 +100,7 @@ impl Simulation {
             field_ledger: crate::network::FieldLedger::default(),
             detached: Vec::new(),
             current_field_j: 0.0,
+            opened_s: 0.0,
         };
         sim.refresh_device(0.0);
         Ok(sim)
@@ -199,6 +203,7 @@ impl Simulation {
                 collapse_aperture: self.collapse_aperture,
                 close_reason: self.close_reason,
                 field_j: std::mem::take(&mut self.current_field_j),
+                opened_s: self.opened_s,
             });
         }
     }
@@ -651,6 +656,7 @@ impl Simulation {
                                     self.energy.get() - self.config.device.opening_cost_j,
                                 );
                                 self.enforce_limit(time, &mut events);
+                                self.opened_s = time;
                                 self.transition(State::Opening, time, &mut events);
                                 if self.config.network.enabled {
                                     self.emit(
@@ -781,6 +787,7 @@ impl Simulation {
                     destination: d.destination,
                     stage: d.stage,
                     stage_entered_s: d.entered,
+                    opened_s: d.opened_s,
                     aperture,
                     impact: d.impact,
                     pair: pair(d.id, d.destination, d.impact, aperture),
@@ -797,6 +804,7 @@ impl Simulation {
                 destination: self.destination,
                 stage: self.state,
                 stage_entered_s: self.state_entered,
+                opened_s: self.opened_s,
                 aperture,
                 impact,
                 pair: pair(self.shots_fired, self.destination, impact, aperture),
