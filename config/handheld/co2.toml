@@ -48,6 +48,10 @@ slide_to_fit=true
 anchor_margin_m=0.10
 # The ground and the faces of the boxes accept an opening too (hypothesis).
 surfaces="any"
+# The mark molds to the terrain: it folds over edges and stretches with the incidence (hypothesis).
+drape=true
+# Film of the mark: A = V/h_p = 30 ml / 9.744 µm ≈ 3.079 m² (the 1.40 × 2.80 m ellipse).
+film_thickness_m=9.744e-06
 
 [render]
 width=960

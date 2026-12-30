@@ -1042,6 +1042,15 @@ impl LiquidEffects {
                 c.portal.height_m * 0.5 * scale,
             );
             let before = self.fluid.particles.len();
+            if let Some(drape) = impact.drape {
+                // Molded mark (family 57): the film goes wherever the mark wets the terrain.
+                self.fluid.particles.retain(|p| {
+                    !p.film
+                        .is_some_and(|f| drape.covers(c, p.position, f.normal, view.aperture))
+                });
+                self.fluid.stats.absorbed += (before - self.fluid.particles.len()) as u64;
+                continue;
+            }
             self.fluid.particles.retain(|p| {
                 let q = p.position - impact.opening_center_m;
                 if !p.film.is_some_and(|f| f.surface == impact.surface)

@@ -68,7 +68,7 @@ A pegada padrão passou de `(0,16; −0,15; 0,55)` para `(0,10; −0,14; 0,62)` 
 
 | Bloco | Conteúdo |
 |---|---|
-| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `PORTAL AJUSTADO` (cabe depois de deslizar na face), `CORPO PASSA`. Com `portal.surfaces="any"`: `NAO CABE AQUI` (face aceita, mas a abertura não cabe) e `SUPERFICIE RECUSADA` (fora da parede); com `target_wall`, `NAO E PAREDE` |
+| Telêmetro | Distância e classe da superfície na visada (parede alvo, chão, obstáculo); grade 4×4 de zonas, quente = perto; `PORTAL CABE`, `PORTAL AJUSTADO` (cabe depois de deslizar na face), `CORPO PASSA`. Com `portal.surfaces="any"`: `NAO CABE AQUI` (face aceita, mas a abertura não cabe) e `SUPERFICIE RECUSADA` (fora da parede); com `target_wall`, `NAO E PAREDE`. Com `portal.drape=true` toda face fora da parede externa aceita a marca (família 57) |
 | Ajuste | Retículo com o desvio entre visada e cano; `EL`/`AZ` em graus, tempo de voo, erro residual, `TRAVADO`; `NIVEL SAIDA` quando o alvo foi nivelado |
 | Disparo real | Pressão e massa de CO₂ (ou energia da mola), velocidade, energia cinética, recuo, cargas de gás restantes |
 | Fluido e campo | Fluido restante e carga do campo **fictício**, separados da energia real |

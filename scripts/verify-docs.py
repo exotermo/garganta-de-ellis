@@ -342,6 +342,16 @@ check_rel('jet_whistle_hz',0.2*_v/_d,856.2033094365023)
 check_rel('shot_kinetic_j',0.5*30e-6*1200*_v**2,27.075000000000003)
 check_rel('co2_hiss_s',0.012+0.06+0.0006363388598392375/0.02,0.10381694299196187)
 check_rel('step_rate_hz',1.4/(0.415*1.75),1.927710843373494)
+# 57 — portal molded to the terrain
+_A=_m.pi*1.4*2.8/4;_cb=0.7419094275196515;_ab=_m.sqrt(_A*_cb/(2*_m.pi))
+check_rel('drape_area_m2',_A,3.078760800517997)
+check_rel('drape_film_um',30e-6/_A*1e6,9.744180189299715)
+check_rel('drape_crate_a_m',_ab,0.6029391507313397)
+check_rel('drape_crate_depth_m',2*_ab*(1+_m.sqrt(1-_cb**2)/_cb),2.2956899513027773)
+_cg=1.3/_m.hypot(1.3,3.2);_ag=_m.sqrt(_A*_cg/(2*_m.pi))
+check_rel('drape_grazing_cos',_cg,0.37637704695593804)
+check_rel('drape_grazing_length_m',2*2*_ag/_cg,4.564008726262424)
+check_rel('drape_grazing_area_m2',_m.pi*_ag*2*_ag/_cg,_A)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,
