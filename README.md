@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 55 famílias de equações](#capítulo-8--as-55-famílias-de-equações)
+  - [Capítulo 8 — As 56 famílias de equações](#capítulo-8--as-56-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -78,6 +78,8 @@ bash scripts/run.sh desktop        # abre a janela
 ```
 
 Os scripts usam o Rust de `.tools/` quando ele existe, ou o do sistema. A primeira compilação baixa as dependências. Depois disso, `bash scripts/check.sh --offline` funciona sem rede.
+
+O som da janela usa **cpal** (ALSA no Linux). Para compilar, o sistema precisa dos cabeçalhos do ALSA: `sudo dnf install alsa-lib-devel` (Fedora) ou `sudo apt install libasound2-dev` (Debian/Ubuntu). Sem dispositivo de saída (por exemplo, numa sessão RDP sem áudio), a janela avisa e segue em silêncio.
 
 A janela usa **winit + wgpu**, com Vulkan ou GLES. Os efeitos precisam de alvos `RGBA32Float` renderizáveis. Se o driver recusar, use `--backend vulkan` ou o renderizador de referência na CPU, `--cpu-renderer`.
 
@@ -168,6 +170,7 @@ O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](
 - **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
 - **Portal em qualquer superfície (0.11.0):** com `portal.surfaces="any"` (perfis do aparelho e da rede), o chão e as faces das caixas também aceitam a abertura. No chão, a elipse se alonga na direção do tiro. O corpo cai por ela e sai em pé pela outra boca; para voltar por uma boca no chão, precisa de `v² ≥ 2gh` (`too_slow_to_rise`). Família 55.
+- **Som sintetizado (0.11.0):** arma, líquido, portal e ambiente, gerados no código e espacializados pela câmera. `--volume`, `--mute` e `--audio-out arquivo.wav` nos modos sem janela. Sem dispositivo, a janela segue em silêncio. [Manual](docs/som.md), família 56.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
 
@@ -279,7 +282,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 55 famílias de equações
+## Capítulo 8 — As 56 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -322,6 +325,7 @@ Legenda da natureza: **F** física conhecida · **E** engenharia ou modelo efeti
 | [51](docs/matematica/51-pelicula-molhamento/README.md) | Película, drenagem e parede molhada | Nusselt `u = n/(2n+1)(ρg/K)^{1/n} δ^{(n+1)/n}`; Lekner–Dorf `a_w = a(1−r_e)(1−r_i)/(1−a r_i)` | F/V |
 | [53](docs/matematica/53-jato-respingo/README.md) | Quebra do jato, respingo e mancha | Pilch–Erdman `We_g > 12(1+1,077 Oh^1,6)`; Mundo `K = We^½ Re^¼ > 57,7`; Laan `β`; calota `V = πh(3a²+h²)/6` | F/V |
 | [54](docs/matematica/54-pelicula-escoamento/README.md) | Película com tensão de escoamento | `τ_w = ρgδ ≤ τ_y` parada; `u = u_p(1 − (1−ξ)n/(2n+1))` | F/V + R |
+| [56](docs/matematica/56-som-sintetizado/README.md) | Som sintetizado e espacialização | `c = 331,3√(1+T/273,15)`, `g = r₀/r`, `L = g cos θ`, `R = g sin θ`, `τ = r/c` | F/V |
 
 ### 8.3 Relatividade
 
@@ -652,7 +656,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (55 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (56 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

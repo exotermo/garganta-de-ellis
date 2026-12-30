@@ -61,6 +61,12 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
         vec![args.at]
     };
     let mut frames = vec![];
+    let volume = if args.mute { 0.0 } else { args.volume };
+    let mut track = args
+        .audio_out
+        .as_ref()
+        .map(|_| crate::audio::Track::new(crate::audio::FILE_RATE, volume, true));
+    let listener = crate::audio::Track::scene_listener(&config);
     for (index, time) in times.into_iter().enumerate() {
         let target = (time / h).round() as u64;
         while sim.snapshot().tick < target {
@@ -69,7 +75,12 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
             } else {
                 &[]
             });
-            renderer.observe(&sim.snapshot(), &events)?;
+            let s = sim.snapshot();
+            renderer.observe(&s, &events)?;
+            if let Some(track) = &mut track {
+                let splashed = renderer.liquid.fluid.stats.splashed;
+                track.tick(&config, &s, &events, listener, None, splashed, false, h);
+            }
         }
         let s = sim.snapshot();
         gpu.update_effects(&s, &renderer.liquid.fluid, renderer.view());
@@ -88,7 +99,10 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
         frame.save_png(&output, &serde_json::to_string(&s)?)?;
         frames.push(json!({"index":index,"time_s":s.time_s,"state":s.state,"aperture":s.aperture,"charge":s.charge_fraction,"particles":renderer.liquid.fluid.particles.len(),"output":output,"repeat_matches":true}));
     }
-    let report = json!({"version":env!("CARGO_PKG_VERSION"),"config":config,"commands":[{"tick":0,"command":{"type":"fire"}}],"adapter":gpu.report,"frames":frames,"physics_step_s":h,"width":config.render.width,"height":config.render.height,"window_tested":false,"appliance_tested":false,"particle_solver":"CPU PBF","surface_and_portal":"GPU WGSL","time_basis":"simulation time; repeated readback identical"});
+    if let (Some(track), Some(path)) = (&track, &args.audio_out) {
+        track.save(path)?;
+    }
+    let report = json!({"audio_out":args.audio_out,"version":env!("CARGO_PKG_VERSION"),"config":config,"commands":[{"tick":0,"command":{"type":"fire"}}],"adapter":gpu.report,"frames":frames,"physics_step_s":h,"width":config.render.width,"height":config.render.height,"window_tested":false,"appliance_tested":false,"particle_solver":"CPU PBF","surface_and_portal":"GPU WGSL","time_basis":"simulation time; repeated readback identical"});
     let report_path = if args.gpu_demo {
         args.output.join("report.json")
     } else {

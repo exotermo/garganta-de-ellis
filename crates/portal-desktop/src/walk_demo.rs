@@ -33,6 +33,11 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
     let mut trace = vec![];
     let mut frames = vec![];
     let mut turned = false;
+    let volume = if args.mute { 0.0 } else { args.volume };
+    let mut track = args
+        .audio_out
+        .as_ref()
+        .map(|_| crate::audio::Track::new(crate::audio::FILE_RATE, volume, true));
     // More samples around the two crossings; each timestamp is recorded explicitly.
     let times = [
         0.0, 2.0, 3.8, 4.0, 5.0, 6.0, 7.0, 7.25, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5,
@@ -59,7 +64,29 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
             });
             let snapshot = sim.snapshot();
             renderer.observe(&snapshot, &device_events)?;
-            events.extend(player.step(&config, &snapshot, input, h)?);
+            let crossed = player.step(&config, &snapshot, input, h)?;
+            if let Some(track) = &mut track {
+                let body = portal_render::audio::BodyMotion {
+                    feet_m: player.feet_m,
+                    velocity_m_s: player.velocity_m_s,
+                    grounded: player.grounded,
+                    height_m: player.height(&config),
+                    traversals: crossed.len() as u32,
+                };
+                let listener = crate::audio::Track::listener(player.camera(&config));
+                let splashed = renderer.liquid.fluid.stats.splashed;
+                track.tick(
+                    &config,
+                    &snapshot,
+                    &device_events,
+                    listener,
+                    Some(body),
+                    splashed,
+                    false,
+                    h,
+                );
+            }
+            events.extend(crossed);
             trace.push(json!({"tick":snapshot.tick,"input":input,"turn_yaw_rad":if turned && before.time_s < 9.0 + h * 0.1 { std::f64::consts::PI } else {0.0},"player":player}));
         }
         let s = sim.snapshot();
@@ -86,7 +113,10 @@ pub fn run(args: &Args, config: Config) -> Result<()> {
         && events[1].from_exit
         && player.feet_m.z < config.world.wall_center_m.z
         && player.forward.z < -0.99;
-    let report = json!({"version":env!("CARGO_PKG_VERSION"),"config":config,"touch_controls":args.touch_controls,"adapter":gpu.report,"passed":passed,
+    if let (Some(track), Some(path)) = (&track, &args.audio_out) {
+        track.save(path)?;
+    }
+    let report = json!({"audio_out":args.audio_out,"version":env!("CARGO_PKG_VERSION"),"config":config,"touch_controls":args.touch_controls,"adapter":gpu.report,"passed":passed,
         "events":events,"frames":frames,"final_player":player,"final_device":sim.snapshot(),
         "script":"Fire at tick 0; forward 4..8.5 s; yaw PI at 9 s; forward 9..13 s; stop at 13.5 s",
         "window_tested":false,"appliance_tested":false});

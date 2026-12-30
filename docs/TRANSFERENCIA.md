@@ -73,6 +73,8 @@ bash scripts/run.sh desktop --list-adapters --backend vulkan
 bash scripts/run.sh desktop --config config/network/traversal.toml --mouse-controls --backend vulkan
 ```
 
+O som do desktop (cpal) precisa dos cabeçalhos do ALSA para compilar: `alsa-lib-devel` no Fedora, `libasound2-dev` no Debian/Ubuntu. Instale-os com o gerenciador de pacotes da distribuição. No Windows, o cpal usa o WASAPI e não precisa de pacote extra.
+
 O wrapper usa `.tools/` se encontrar uma instalação local; caso contrário, usa o Cargo do sistema. O bootstrap fornecido só atende Linux x86_64. Se faltar linker, biblioteca gráfica ou loader Vulkan, registre o erro e identifique a distribuição/GPU antes de escolher pacotes. Não instale no novo PC os mesmos drivers da máquina anterior apenas porque aparecem nos relatórios.
 
 ### Windows nativo / PowerShell

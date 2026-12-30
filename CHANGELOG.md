@@ -19,6 +19,13 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
   - Família 55.
 - Travessia pelo chão: o corpo cai pela boca no chão e sai em pé pela outra, com a velocidade girada. Sair por uma boca no chão exige `v_n² ≥ 2gh`, senão `too_slow_to_rise`.
 - Os shaders desenham a boca na base dela (`entry_right/up/normal`), no chão e nas caixas. Teste gráfico novo do portal no piso.
+- Som sintetizado no código, sem gravações (família 56).
+  - `portal_render::audio`: `Director` transforma o snapshot e os eventos em sinais sonoros; `Synth` gera estéreo determinístico.
+  - Arma: gatilho, válvula, chiado do CO₂ pela massa de gás, regulador, mola e bipes. Líquido: assobio de Strouhal em voo, impacto pela energia e respingo granular. Portal: carga, abertura, zumbido, colapso e passagem. Ambiente: sala, vento, chuva, passos e pouso.
+  - Espacialização: velocidade do som pela temperatura, `1/r`, pan de potência constante, atraso `r/c` e passa-baixa da distância.
+  - `--audio-out arquivo.wav` grava o som do `--gpu-demo` e do `--walk-demo` sem placa de som; `--mute` e `--volume`.
+  - Saída ao vivo na janela por `cpal` (dependência nova, só no `portal-desktop`), ouvida da câmera. Sem dispositivo, avisa e segue em silêncio. Na pausa ou fora de foco, o som cai para −12 dB. [Manual](docs/som.md).
+  - Compilar no Linux exige os cabeçalhos do ALSA (`alsa-lib-devel` ou `libasound2-dev`); o CI os instala.
 
 ### Alterado
 - Tela do aparelho: `NAO CABE AQUI` e `SUPERFICIE RECUSADA` com `surfaces="any"`; a parede-alvo sem a boca de entrada vira um sólido comum.
