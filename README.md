@@ -24,7 +24,7 @@
   - [Capítulo 6 — Arquitetura](#capítulo-6--arquitetura)
   - [Capítulo 7 — Configuração e perfis](#capítulo-7--configuração-e-perfis)
 - **Parte III — A matemática**
-  - [Capítulo 8 — As 52 famílias de equações](#capítulo-8--as-52-famílias-de-equações)
+  - [Capítulo 8 — As 54 famílias de equações](#capítulo-8--as-54-famílias-de-equações)
 - **Parte IV — História**
   - [Capítulo 9 — Decisões de projeto](#capítulo-9--decisões-de-projeto)
   - [Capítulo 10 — Linha do tempo das versões](#capítulo-10--linha-do-tempo-das-versões)
@@ -88,7 +88,7 @@ O guia [docs/TRANSFERENCIA.md](docs/TRANSFERENCIA.md) mostra como usar o Cargo d
 ### Conferir a instalação
 
 ```bash
-bash scripts/check.sh                              # formatação, Clippy e 105 testes
+bash scripts/check.sh                              # formatação, Clippy e 108 testes
 bash scripts/run.sh desktop --list-adapters        # adaptadores gráficos encontrados
 bash scripts/run.sh desktop --gpu-probe --backend vulkan --fallback   # teste fora da tela
 ```
@@ -158,13 +158,14 @@ bash scripts/run.sh desktop --config config/handheld/co2.toml --mouse-controls -
 O aparelho segue a câmera e mira no ponto sólido sob a cruz da tela ([manual](docs/dispositivo-mao.md)).
 
 - **Propulsão real e simples:**
-  - **CO₂ regulado** (`co2.toml`): cartucho de 12 g e regulador de 10 bar. Dá 38,8 m/s e 13,5 J por dose, com 36 cargas por cartucho;
+  - **CO₂ regulado** (`co2.toml`): cartucho de 12 g e regulador de 10 bar. Dá 38,8 m/s e 27,1 J por dose de 30 ml, com 20 cargas por cartucho;
   - **mola, estilo airsoft** (`spring.toml`): 40 m/s.
 - **Ajuste automático de tiro:** o método de Newton calcula elevação e azimute para o jato cair no alvo apesar da gravidade, do arrasto e do vento.
 - **Nivelamento com a saída:** o alvo sobe ou desce até a altura do centro da boca de saída, para o piso continuar dos dois lados.
 - **Tela de 300×300:** mostra o telêmetro 4×4, se o portal e o corpo cabem, o ajuste de tiro, a energia **real** do disparo, a carga **fictícia** do campo e o rumo. `H` mostra uma cópia ampliada no canto.
 - **Arma 3D (0.8.1):** cano quadrado, câmara de carga transparente, empunhadura de pistola, guarda-mato e uma **tela inclinada no topo** com a mesma imagem da CLI. `I` liga uma câmera de inspeção.
-- **O fluido na superfície (0.10.0):** o gel molha a face que atinge e se espalha numa película de ~5 cm que escorre devagar (~1,5 cm/s), e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
+- **O fluido na superfície (0.10.0):** o gel molha a face que atinge e escorre como película, e a parede molhada escurece. Na boca do cano, o CO₂ do disparo forma uma nuvem branca curta.
+- **Jato, respingo e mancha (0.11.0):** um gel de ~30 ml com tensão de escoamento sai num jato de ~9 mm. A ~2,8 m o jato se quebra em gotas; no impacto, cerca de um terço respinga, e o resto se espalha numa mancha que fica parada. Uma camada grossa escorre e pinga. Ao abrir, a boca absorve a mancha que estava onde ela cresce.
 - **Portal ajustado perto das bordas (0.10.0):** se a abertura não cabe centrada na marca, ela desliza para dentro da parede, com a marca ainda dentro dela. A tela mostra **PORTAL AJUSTADO**. Numa quina sem espaço, o disparo continua bloqueado.
 
 ![Arma 3D vista pela câmera de inspeção](docs/pesquisa/modelo-arma-2026-10-18/960x640/device-inspect.png)
@@ -277,7 +278,7 @@ Seções sem valor no arquivo usam os padrões e mantêm o comportamento anterio
 
 # Parte III — A matemática
 
-## Capítulo 8 — As 52 famílias de equações
+## Capítulo 8 — As 54 famílias de equações
 
 Cada família é uma pasta `docs/matematica/NN-nome/` com:
 
@@ -318,6 +319,8 @@ Legenda da natureza: **F** física conhecida · **E** engenharia ou modelo efeti
 | [33](docs/matematica/33-superficie-fluido/README.md) | Superfície em espaço de imagem | profundidade + filtro bilateral | V |
 | [34](docs/matematica/34-optica-fluido/README.md) | Reflexão, refração e absorção | Fresnel, Snell, `T = e^(−σL)` | F/V |
 | [51](docs/matematica/51-pelicula-molhamento/README.md) | Película, drenagem e parede molhada | Nusselt `u = n/(2n+1)(ρg/K)^{1/n} δ^{(n+1)/n}`; Lekner–Dorf `a_w = a(1−r_e)(1−r_i)/(1−a r_i)` | F/V |
+| [53](docs/matematica/53-jato-respingo/README.md) | Quebra do jato, respingo e mancha | Pilch–Erdman `We_g > 12(1+1,077 Oh^1,6)`; Mundo `K = We^½ Re^¼ > 57,7`; Laan `β`; calota `V = πh(3a²+h²)/6` | F/V |
+| [54](docs/matematica/54-pelicula-escoamento/README.md) | Película com tensão de escoamento | `τ_w = ρgδ ≤ τ_y` parada; `u = u_p(1 − (1−ξ)n/(2n+1))` | F/V + R |
 
 ### 8.3 Relatividade
 
@@ -452,6 +455,7 @@ O projeto foi desenvolvido **sem controle de versão** até a publicação, em 2
 | 0.9.0 | Página do tecido do espaço-tempo (campo fraco e garganta de Ellis) |
 | 0.9.1 | A Terra como fonte dominante; publicação no GitHub |
 | 0.10.0 | Fluido que molha e escorre na superfície sem travar, nuvem de CO₂ e portal ajustado perto das bordas |
+| 0.11.0 | Jato que se fragmenta, respingo, mancha visível e gel com tensão de escoamento |
 
 ## Capítulo 11 — Complicações e superações
 
@@ -511,6 +515,9 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 15. **A película não aparecia na imagem.**
     - Causa: um gel transparente de 3 mm quase não absorve nem reflete luz. Na vida real também é assim.
     - Solução: o escurecimento de superfície molhada de Lekner e Dorf. Depois, um teste da elipse da boca, para a mancha não aparecer flutuando dentro do portal aberto.
+17. **O gel antigo não respingava, e o novo sumia da imagem (0.11.0).**
+    - Causa: o gel que engrossava (`Oh≈360`) não podia se quebrar nem respingar. Com o gel novo, o spray virava partículas soltas, e uma película real (~0,4 mm) é muito mais fina que uma partícula (3,4 mm), então a mancha saía pontilhada.
+    - Solução: gotas em grupos de 6 partículas; espalhamento de Laan no impacto; e cada partícula na superfície desenhada como uma calota pousada com o próprio volume. O critério de Mundo ganhou o limite `Oh<1`, sem o qual o gel antigo "respingaria".
 16. **Perto das quinas o disparo era recusado.**
     - Causa: a abertura precisava caber centrada no ponto de impacto.
     - Solução: a regra de ancoragem da [família 52](docs/matematica/52-ancoragem-borda/README.md).
@@ -523,12 +530,12 @@ Cada caso está no formato **problema → causa → solução**, com o registro 
 ## Capítulo 12 — Testes e integração contínua
 
 ```bash
-bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 105 testes
+bash scripts/check.sh                                            # formatação, Clippy (avisos = erros), 108 testes
 bash scripts/cargo.sh test -p portal-desktop -- --ignored --test-threads=1   # 6 testes gráficos
 python3 -I scripts/verify-docs.py                                # links, âncoras, MathML e exemplos numéricos
 ```
 
-- **105 testes automáticos**, entre eles:
+- **108 testes automáticos**, entre eles:
   - física e recursos;
   - óptica de Ellis (com convergência);
   - replay e PNG;
@@ -643,7 +650,7 @@ config/                  perfis TOML (network, handheld, visual, adverse)
 scenarios/               comandos por tick para simulate/replay
 calibration/             contrato e observações sintéticas
 scripts/                 bootstrap, cargo, run, check, verify-docs
-docs/                    manuais, decisões, matemática (52 famílias), pesquisa e imagens
+docs/                    manuais, decisões, matemática (54 famílias), pesquisa e imagens
 .github/                 CI, release e modelo de Pull Request
 ```
 

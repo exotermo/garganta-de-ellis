@@ -2,6 +2,8 @@
 
 **Categoria:** modelo visual do fluido na superfície (0.10.0). Usa leis físicas conhecidas com a reologia não calibrada do núcleo. [MathML](equacoes.mml) · [visualizar](../index.xhtml#51-pelicula-molhamento).
 
+> **Desde a 0.11.0**, os perfis do aparelho usam um gel com tensão de escoamento. A drenagem e a película desses perfis estão na [família 54](../54-pelicula-escoamento/README.md); a quebra do jato, o respingo e a mancha, na [família 53](../53-jato-respingo/README.md). As fórmulas desta família continuam valendo para `τ_y=0`, o padrão do `Config`. O exemplo abaixo é o perfil da 0.10.0.
+
 O fluido é um gel que engrossa com a deformação, descrito pela lei de potência da [família 09](../09-reologia-lei-potencia/README.md): `K=0,8 Pa·sⁿ`, `n=1,6`, `ρ=1200 kg/m³`. Até a 0.9.1, a partícula que tocava a parede perdia a componente normal da velocidade e quicava; quase todo o líquido escorregava e caía no chão. Agora ela **molha** a face que toca e passa a escorrer como uma película fina.
 
 ## Símbolos e unidades

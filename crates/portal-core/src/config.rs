@@ -52,6 +52,10 @@ pub struct FluidConfig {
     pub drag_coefficient: f64,
     pub consistency_pa_sn: f64,
     pub flow_index: f64,
+    /// Herschel–Bulkley yield stress; 0 keeps the plain power law. Visual liquid only.
+    pub yield_stress_pa: f64,
+    /// Liquid–air surface tension for the jet breakup and splash criteria. Visual only.
+    pub surface_tension_n_m: f64,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -141,6 +145,8 @@ impl Default for FluidConfig {
             drag_coefficient: 0.47,
             consistency_pa_sn: 0.8,
             flow_index: 1.6,
+            yield_stress_pa: 0.0,
+            surface_tension_n_m: 0.072,
         }
     }
 }
@@ -285,6 +291,13 @@ impl Config {
         range(f.drag_coefficient, 0.0, 100.0, "fluid.drag_coefficient")?;
         range(f.consistency_pa_sn, 1e-12, 1e12, "fluid.consistency_pa_sn")?;
         range(f.flow_index, 0.1, 5.0, "fluid.flow_index")?;
+        range(f.yield_stress_pa, 0.0, 1e4, "fluid.yield_stress_pa")?;
+        range(
+            f.surface_tension_n_m,
+            1e-3,
+            1.0,
+            "fluid.surface_tension_n_m",
+        )?;
         let d = &self.device;
         range(d.capacity_j, 1.0, 1e18, "device.capacity_j")?;
         range(

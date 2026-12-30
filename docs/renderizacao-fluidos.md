@@ -58,6 +58,17 @@ Equações e limites: [31 — kernels](matematica/31-particulas-kernels/README.m
 
 Detalhes e números: [família 51](matematica/51-pelicula-molhamento/README.md) e [registro da entrega](pesquisa/fluido-portal-borda-2026-12-29/README.md).
 
+### Jato, respingo e gel com tensão de escoamento (0.11.0)
+
+- **Gel.** `fluid.yield_stress_pa` (padrão 0) torna o fluido Herschel–Bulkley; `fluid.surface_tension_n_m` entra nos critérios de quebra e de respingo. Os perfis do aparelho usam `τ_y=60 Pa`, `K=6`, `n=0,45`; o CO₂ dispara 30 ml em 12 ms.
+- **Quebra do jato.** O jato se quebra quando o Weber do ar passa do crítico de Pilch–Erdman. O núcleo intacto vai até ~2,8 m; depois, gotas de 6 partículas abrem um cone de ~1,6°.
+- **Respingo.** Pelo número de Mundo, válido só com `Oh<1`, até 35 % das gotas ricocheteiam baixo; o resto molha a superfície.
+- **Mancha.** Cada gota se espalha pelo fator de Laan. A partícula na superfície é desenhada como uma calota pousada, com o próprio volume, cortada pela superfície (na GPU e no renderer de referência).
+- **Película.** Ela fica parada abaixo de `δ_c=τ_y/(ρg)≈5 mm`, escorre acima disso e se empilha até 3 partículas. Na boca aberta, é absorvida dentro da fenda ou da elipse.
+- **Vida e limite.** `lifetime_s=8` nos perfis do aparelho. No limite de partículas, a mais antiga já assentada dá lugar à nova.
+
+Equações: [família 53](matematica/53-jato-respingo/README.md) e [família 54](matematica/54-pelicula-escoamento/README.md).
+
 ## Superfície e iluminação
 
 A renderização usa profundidade frontal de splats esféricos, espessura ponderada pelo volume nominal, filtro bilateral e normais reconstruídas. Essa organização é descrita por [Simon Green, NVIDIA, 2010](https://developer.download.nvidia.com/presentations/2010/gdc/Direct3D_Effects.pdf). A implementação atual é isotrópica e não reconstrói uma malha volumétrica.

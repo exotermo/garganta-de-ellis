@@ -51,7 +51,7 @@ Os valores são os do perfil [co2.toml](../../../config/handheld/co2.toml): `T=2
 - **Consumo:** `m_gás=1101325·17·10⁻⁶/(188,924·293,15)=0,33806 g` por disparo.
 - **Recuo:** `J=0,69810 N·s` e `v_r=0,58175 m/s`.
 - **Autonomia:** o cartucho de 12 g dá **36 cargas** até `p_min=0,1 MPa`. O reservatório de 120 ml de fluido acaba antes, em 8 doses.
-- **Nuvem de descarga:** `V=0,33806·10⁻³·188,9·293,15/101325=184,75 ml`, `r₀=3,5332 cm`. Com `γ=1,29`, a expansão isentrópica de 1,101325 MPa a 101325 Pa dá `T₂=171,45 K`.
+- **Nuvem de descarga:** `V=0,33806·10⁻³·188,9·293,15/101325=184,75 ml`, `r₀=3,5332 cm`. Na dose de 30 ml do perfil de CO₂ desde a 0.11.0 (0,63634 g de gás por disparo, 27,07 J, 20 cargas), `V=347,77 ml` e `r₀=4,3625 cm`. Com `γ=1,29`, a expansão isentrópica de 1,101325 MPa a 101325 Pa dá `T₂=171,45 K`.
 - **Cartucho sem líquido:** com 0,5 g, a pressão equalizada é `0,5·10⁻³·188,924·293,15/33·10⁻⁶=0,83914 MPa`, abaixo do regulador. A velocidade cai para 33,3136 m/s.
 
 ## Código e testes
