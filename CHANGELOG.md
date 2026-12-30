@@ -6,6 +6,8 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
+## [0.11.0] — 2026-12-30
+
 ### Adicionado
 - Gel com tensão de escoamento (Herschel–Bulkley): `fluid.yield_stress_pa` e `fluid.surface_tension_n_m`. Nos perfis do aparelho, a película fica parada até ~5 mm de espessura e, acima disso, escorre e pinga. Família 54.
 - Quebra do jato pelo Weber do ar (Pilch–Erdman), com núcleo de Reitz e cone de Reitz–Bracco. Respingo no impacto pelo número de Mundo, válido só com `Oh<1`. Família 53.
@@ -31,7 +33,10 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 - Tela do aparelho: `NAO CABE AQUI` e `SUPERFICIE RECUSADA` com `surfaces="any"`; a parede-alvo sem a boca de entrada vira um sólido comum.
 - Perfil de CO₂: dose de 30 ml em 12 ms (jato de ~9 mm), reservatório de 240 ml, 768 partículas por disparo e vida de 8 s. Isso dá 27,1 J por dose e 20 cargas por cartucho.
 - No limite de partículas, a mais antiga já assentada dá lugar à nova, em vez de o disparo novo ser descartado.
-- Raios de colisão do fluido dispensados longe dos sólidos, e espessura da película assentada atualizada a cada 8 subpassos. No disparo de CO₂ sem janela, a média ficou em 1,75 ms por quadro.
+- Raios de colisão do fluido dispensados longe dos sólidos, e espessura da película assentada atualizada a cada 8 subpassos. No disparo de CO₂ sem janela, com o dobro de partículas, a média ficou em ~1,8 ms por quadro e o pior quadro entre 19,5 e 22,3 ms.
+- O replay exige a versão nova: os manifestos da 0.10.0 não são compatíveis.
+
+Registro: [liquido-superficie-som-2026-12-29](docs/pesquisa/liquido-superficie-som-2026-12-29/README.md).
 
 ## [0.10.0] — 2026-12-29
 
