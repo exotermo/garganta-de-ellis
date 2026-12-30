@@ -5,6 +5,8 @@ height = 640
 fps = 30
 [render.rift]
 enabled = true
+# The phase screen of family 40 (artistic); the default since 0.12.0 is the Ellis lens.
+lens = "artistic"
 strength = 0.28
 core_radius = 0.28
 falloff_radius = 2.4

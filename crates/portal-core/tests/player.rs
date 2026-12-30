@@ -185,7 +185,10 @@ fn inactive_small_blocked_and_tilted_portals_reject_the_whole_body() {
         let mut c = config();
         let mut s = opened(&c);
         match mode {
-            0 => s.state = State::Opening,
+            0 => {
+                s.state = State::Opening;
+                s.portals[0].stage = State::Opening;
+            }
             1 => {
                 c.portal.width_m = 0.4;
             }
@@ -197,10 +200,14 @@ fn inactive_small_blocked_and_tilted_portals_reject_the_whole_body() {
                 });
             }
             3 => {
-                let pair = s.portal_pair.as_mut().unwrap();
+                let pair = s.portals[0].pair.as_mut().unwrap();
                 pair.exit = Mouth::new(pair.exit.center_m, Vec3::Y, Vec3::Z);
+                s.portal_pair = Some(*pair);
             }
-            _ => s.state = State::Collapsing,
+            _ => {
+                s.state = State::Collapsing;
+                s.portals[0].stage = State::Collapsing;
+            }
         }
         let mut p = Player::new(&c).unwrap();
         walk(
@@ -234,6 +241,7 @@ fn closing_a_straddled_portal_ejects_to_a_free_side() {
     let mut p = Player::new(&c).unwrap();
     p.feet_m = Vec3::new(0.0, 0.0, 3.95);
     s.state = State::Collapsing;
+    s.portals[0].stage = State::Collapsing;
     p.step(&c, &s, MovementInput::default(), c.simulation.step_s)
         .unwrap();
     assert!(p.feet_m.z < 4.0 - c.player.radius_m);

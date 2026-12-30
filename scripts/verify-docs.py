@@ -342,6 +342,42 @@ check_rel('jet_whistle_hz',0.2*_v/_d,856.2033094365023)
 check_rel('shot_kinetic_j',0.5*30e-6*1200*_v**2,27.075000000000003)
 check_rel('co2_hiss_s',0.012+0.06+0.0006363388598392375/0.02,0.10381694299196187)
 check_rel('step_rate_hz',1.4/(0.415*1.75),1.927710843373494)
+# 57 — portal molded to the terrain
+_A=_m.pi*1.4*2.8/4;_cb=0.7419094275196515;_ab=_m.sqrt(_A*_cb/(2*_m.pi))
+check_rel('drape_area_m2',_A,3.078760800517997)
+check_rel('drape_film_um',30e-6/_A*1e6,9.744180189299715)
+check_rel('drape_crate_a_m',_ab,0.6029391507313397)
+check_rel('drape_crate_depth_m',2*_ab*(1+_m.sqrt(1-_cb**2)/_cb),2.2956899513027773)
+_cg=1.3/_m.hypot(1.3,3.2);_ag=_m.sqrt(_A*_cg/(2*_m.pi))
+check_rel('drape_grazing_cos',_cg,0.37637704695593804)
+check_rel('drape_grazing_length_m',2*2*_ag/_cg,4.564008726262424)
+check_rel('drape_grazing_area_m2',_m.pi*_ag*2*_ag/_cg,_A)
+# 58 — optics of the liquid mouth
+def _K(k):
+    a,b=1.0,_m.sqrt(1-k*k)
+    for _ in range(40): a,b=(a+b)/2,_m.sqrt(a*b)
+    return _m.pi/(2*a)
+_al=lambda r:2*_K(1/r)-_m.pi
+def _film(ci,h,l,n=1.333):
+    ct=_m.sqrt(max(1-(1-ci*ci)/n**2,0));s=_m.sin(2*_m.pi*n*h*ct/l)**2
+    f=lambda r:4*r*r*s/((1-r*r)**2+4*r*r*s)
+    return .5*(f((ci-n*ct)/(ci+n*ct))+f((n*ci-ct)/(n*ci+ct)))
+_h=30e-6/_A;_R1=(0.333/2.333)**2;_c=_m.sqrt(2*0.06/(1200*_h))
+_w=_c*2*_m.pi/0.3;_mu=60/_w+6*_w**(0.45-1)
+check_rel('film_one_face_R',_R1,0.020373187841971414)
+check_rel('film_mean_R',2*_R1/(1+_R1),0.03993281690409661)
+check_rel('film_normal_550nm',_film(1,_h,550e-9),0.03647180449049934)
+check_rel('film_grazing_550nm',_film(0.1,_h,550e-9),0.8969587818242787)
+check_rel('film_wave_speed_m_s',_c,3.2035193150231915)
+check_rel('film_viscosity_30cm_pa_s',_mu,1.4878358304295483)
+check_rel('film_damping_30cm_s',2*_mu/1200*(2*_m.pi/0.3)**2,1.0877297081559933)
+check_rel('meniscus_capillary_mm',_m.sqrt(0.06/(1200*9.80665))*1e3,2.2580037787589378)
+check_rel('ellis_alpha_1_5',_al(1.5),0.47774233738338356)
+check_rel('ellis_alpha_2',_al(2),0.229908056035399)
+check_rel('ellis_alpha_3',_al(3),0.09318081765967179)
+check_rel('ellis_alpha_10',_al(10),0.007898469444918899)
+check_rel('ellis_far_10',_m.pi/400,0.007853981633974483)
+check_rel('ellis_shift_10m',_al(2)*(10+_m.sqrt(100+0.49))/2,2.301893492409502)
 
 summary = {'markdown_files': len(mds), 'calculation_folders': len(folders), 'viewer_sections': len(sections),
            'equation_rows_including_cases': rows, 'local_links_checked': links,

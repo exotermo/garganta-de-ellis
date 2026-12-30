@@ -281,23 +281,30 @@ impl Director {
                     }
                 }
                 EventKind::CommandRejected { .. } => cues.push(Cue::at(Sound::Blocked, None)),
-                EventKind::StateChanged { to, .. } => {
+                EventKind::StateChanged {
+                    to: State::Opening, ..
+                } => {
                     let center = s.last_impact.map(|i| i.opening_center_m);
-                    match to {
-                        State::Opening => cues.push(Cue::at(
-                            Sound::Opening {
-                                duration_s: c.portal.opening_s,
-                            },
-                            center,
-                        )),
-                        State::Collapsing => cues.push(Cue::at(
-                            Sound::Collapse {
-                                duration_s: c.portal.collapse_s,
-                            },
-                            center,
-                        )),
-                        _ => {}
-                    }
+                    cues.push(Cue::at(
+                        Sound::Opening {
+                            duration_s: c.portal.opening_s,
+                        },
+                        center,
+                    ));
+                }
+                // Any portal, the newest or an earlier one, collapses at its own mouth.
+                EventKind::PortalClosing { id, .. } => {
+                    let center = s
+                        .portals
+                        .iter()
+                        .find(|v| v.id == *id)
+                        .map(|v| v.impact.opening_center_m);
+                    cues.push(Cue::at(
+                        Sound::Collapse {
+                            duration_s: c.portal.collapse_s,
+                        },
+                        center,
+                    ));
                 }
                 _ => {}
             }
@@ -393,9 +400,15 @@ impl Director {
             },
             rain_mm_h: env.precipitation_mm_h,
             charge: (s.state == State::Charging).then_some(s.charge_fraction),
-            hum: matches!(s.state, State::Opening | State::Stable | State::Collapsing)
-                .then(|| s.last_impact.map(|i| (i.opening_center_m, s.aperture)))
-                .flatten(),
+            // The hum of the open portal nearest to the listener.
+            hum: s
+                .portals
+                .iter()
+                .map(|v| (v.impact.opening_center_m, v.aperture))
+                .min_by(|a, b| {
+                    let d = |p: Vec3| (p - listener.position_m).length();
+                    d(a.0).total_cmp(&d(b.0))
+                }),
             flight,
             ducked,
             room_tone: 1.0,

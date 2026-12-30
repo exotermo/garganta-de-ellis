@@ -38,7 +38,9 @@ pub const SEARCH_STEP_M: f64 = 0.02;
 pub fn accepts(c: &Config, surface: Surface) -> bool {
     match surface {
         Surface::TargetWall => true,
-        Surface::Ground | Surface::Obstacle { .. } => c.portal.surfaces == PortalSurfaces::Any,
+        Surface::Ground | Surface::Obstacle { .. } => {
+            c.portal.drape || c.portal.surfaces == PortalSurfaces::Any
+        }
         Surface::OutsideWall => false,
     }
 }
@@ -82,6 +84,17 @@ pub fn frame(c: &Config, surface: Surface, point: Vec3, heading: Vec3) -> Option
 pub fn opening(c: &Config, surface: Surface, point: Vec3, heading: Vec3) -> Option<Opening> {
     if !accepts(c, surface) || !point.is_finite() {
         return None;
+    }
+    if c.portal.drape {
+        // Molded mark (family 57): it always fits; centered on the mark, in the local frame.
+        let normal = crate::drape::surface_normal(c, surface, point)?;
+        let drape = crate::drape::Drape::new(c, point, normal, heading)?;
+        let local = drape.local_mouth(point, normal);
+        return Some(Opening {
+            center_m: point,
+            normal,
+            up: local.up,
+        });
     }
     let (normal, up) = frame(c, surface, point, heading)?;
     if surface == Surface::TargetWall {

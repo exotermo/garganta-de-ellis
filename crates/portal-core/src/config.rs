@@ -87,6 +87,19 @@ pub struct PortalConfig {
     /// Project rule (hypothesis): which faces accept an opening; `any` adds the ground and
     /// the faces of the solid boxes to the target wall.
     pub surfaces: crate::opening::PortalSurfaces,
+    /// Project rule: how many portals may be open at once. A new shot does not close the
+    /// open ones; past this count the oldest starts collapsing (`portal_limit`).
+    pub max_open: usize,
+    /// Project rule (hypothesis, family 57): the mark is the jet's cross-section cast along
+    /// the shot onto the scene, so it folds over edges and stretches with the incidence.
+    /// Any face but the outside of the wall accepts it, and the body crosses any wet face.
+    pub drape: bool,
+    /// Floor of `cos θ` in the stretch `1/cos θ` (grazing shots).
+    pub min_incidence_cos: f64,
+    /// Film thickness `h_p` of the mark, `A = V/h_p`; 0 keeps the area `π·W·H/4`.
+    pub film_thickness_m: f64,
+    /// How far along the shot the mark reaches from the impact; 0 uses `b·(1 + tan θ)`.
+    pub drape_depth_m: f64,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -180,6 +193,11 @@ impl Default for PortalConfig {
             slide_to_fit: false,
             anchor_margin_m: 0.10,
             surfaces: crate::opening::PortalSurfaces::TargetWall,
+            max_open: 8,
+            drape: false,
+            min_incidence_cos: 0.2,
+            film_thickness_m: 0.0,
+            drape_depth_m: 0.0,
         }
     }
 }
@@ -347,6 +365,16 @@ impl Config {
             0.0,
             0.5 * p.width_m.min(p.height_m),
             "portal.anchor_margin_m",
+        )?;
+        check((1..=8).contains(&p.max_open), "portal.max_open in 1..=8")?;
+        range(p.min_incidence_cos, 0.05, 1.0, "portal.min_incidence_cos")?;
+        check(
+            p.film_thickness_m == 0.0 || (1e-7..=1e-2).contains(&p.film_thickness_m),
+            "portal.film_thickness_m is 0 or in [1e-7, 1e-2] m",
+        )?;
+        check(
+            p.drape_depth_m == 0.0 || (0.01..=10.0).contains(&p.drape_depth_m),
+            "portal.drape_depth_m is 0 or in [0.01, 10] m",
         )?;
         check(
             !p.destinations.is_empty() && p.destinations.len() <= 16,

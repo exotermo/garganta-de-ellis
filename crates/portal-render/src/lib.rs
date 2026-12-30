@@ -5,6 +5,7 @@ pub mod frame;
 pub mod hud;
 pub mod liquid;
 pub mod liquid_surface;
+pub mod mouth_optics;
 pub mod optics;
 pub mod rift;
 pub mod spacetime_page;

@@ -1,6 +1,6 @@
 # Contexto para continuar o portal-sim
 
-Atualizado em **2026-12-30**. Versão do motor: **0.11.0**, conforme [Cargo.toml](../Cargo.toml). Este documento resume decisões e estado do trabalho para uma nova sessão; não é uma transcrição completa da conversa.
+Atualizado em **2026-12-30**. Versão do motor: **0.12.0**, conforme [Cargo.toml](../Cargo.toml). Este documento resume decisões e estado do trabalho para uma nova sessão; não é uma transcrição completa da conversa.
 
 ## O que o usuário quer construir
 
@@ -12,7 +12,7 @@ A criação física de um wormhole não foi demonstrada nem implementada. A inte
 
 ## Estado atual e continuidade imediata
 
-O motor já está implementado. **Não reiniciar a implementação do zero.** O último recurso é **líquido realista, portal em qualquer superfície e som (0.11.0)**. Depois da 0.10.0, o usuário relatou que os travamentos pararam, mas que o líquido não parecia real (impacto sem respingo, pouca quantidade, jato fino), que não dava para atirar no chão e que não havia som. Agora o jato se fragmenta, respinga e deixa mancha; o gel para na parede até ~5 mm e escorre acima disso; a dose de CO₂ é de 30 ml. Com `portal.surfaces="any"`, o chão e as caixas aceitam a abertura, e o corpo cai pela boca no chão. Todo o som é sintetizado no código e espacializado pela câmera ([registro](pesquisa/liquido-superficie-som-2026-12-29/README.md)). Antes veio **fluido na superfície e portal perto das bordas (0.10.0)**. O usuário gravou a tela e relatou que a abertura do portal travava com Vulkan, que a animação do fluido devia melhorar e que perto de quinas o disparo era bloqueado. A causa do travamento era o fluido na CPU. O fluido agora molha a superfície e escorre como película; a parede molhada escurece; o CO₂ deixa uma nuvem na boca; e a abertura desliza para dentro da parede ([registro](pesquisa/fluido-portal-borda-2026-12-29/README.md)). Antes veio a **Terra no tecido do espaço-tempo (0.9.1)**. O usuário apontou que a 0.9.0 desconsiderava a deformação do próprio planeta. Agora a página tem o poço da Terra, a curvatura da esfera sob a cena, relógios contra o infinito com rotação, as correções pós-newtonianas do disparo e a diferença de potencial entre as bocas ([registro](pesquisa/terra-espaco-tempo-2026-10-19/README.md)). Antes veio a página do **tecido do espaço-tempo (0.9.0)**. `--spacetime-web` serve uma página ao vivo que mostra o campo fraco das massas reais (corpo, arma, dose, com E/c²), os relógios e a garganta de Ellis exigida pelas equações de Einstein ([manual](tecido-espaco-tempo.md), [registro](pesquisa/tecido-espaco-tempo-2026-10-19/README.md)). Antes veio o **modelo 3D da arma (0.8.1)**: empunhadura de pistola, corpo quadrado e tela inclinada no topo com a mesma tela da CLI, mais a câmera de inspeção `I` ([registro](pesquisa/modelo-arma-2026-10-18/README.md)). Antes dele veio o **dispositivo na mão (0.8.0)**: o aparelho segue a câmera, mira na cruz e mostra uma tela de 300×300 com telêmetro, ajuste, energia real do disparo (CO₂ ou mola), campo fictício e rumo; a CLI tem `aim`. [Manual](dispositivo-mao.md) e [registro](pesquisa/dispositivo-mao-2026-10-18/README.md). Antes disso vieram mouse no desktop (0.7.2) e bocas unilaterais (0.7.3). Na retomada de 2026-10-18, o usuário abriu a janela no PC e forneceu uma gravação de BETA, relatando imagem invertida ao olhar o verso. Foi reproduzida e corrigida uma deformação indevida do interior da passagem; a distorção externa agora preserva a perspectiva interna. Em seguida o verso foi fechado (0.7.3, bocas unilaterais). O próximo passo é reabrir o desktop e conferir as duas mudanças na sessão real. [Registro, comparação e testes](pesquisa/verso-portal-2026-10-18/README.md).
+O motor já está implementado. **Não reiniciar a implementação do zero.** O último recurso é **vários portais, portal moldado ao terreno e boca líquida (0.12.0)**. O usuário compilou a 0.11.0 e mandou capturas: de perto o portal parecia irreal, não parecia líquido nem interagia com o terreno, a caixa de teste recusava o tiro, e só dava para ter um portal por vez. Nas respostas, escolheu vários portais juntos, travessia por qualquer parte, tamanho pelo ângulo e pelo volume, e os quatro itens de luz (Fresnel, refração e absorção; ondas capilares; lente da garganta por raio; anel neon atenuado). Agora cada tiro abre um portal novo, até 8 ou até acabar o fluido. Com `portal.drape=true`, a marca é a seção do jato projetada sobre a cena: dobra da caixa para o chão, se alonga com a incidência e mantém a área da dose, e o corpo atravessa por qualquer face molhada. A boca é uma película fina do gel (Fresnel e Airy em RGB, ondas de película livre, menisco), e a luz em volta é desviada pela deflexão de Ellis ([registro](pesquisa/portal-liquido-moldado-2026-12-30/README.md)). Antes veio **líquido realista, portal em qualquer superfície e som (0.11.0)**. Depois da 0.10.0, o usuário relatou que os travamentos pararam, mas que o líquido não parecia real (impacto sem respingo, pouca quantidade, jato fino), que não dava para atirar no chão e que não havia som. Agora o jato se fragmenta, respinga e deixa mancha; o gel para na parede até ~5 mm e escorre acima disso; a dose de CO₂ é de 30 ml. Com `portal.surfaces="any"`, o chão e as caixas aceitam a abertura, e o corpo cai pela boca no chão. Todo o som é sintetizado no código e espacializado pela câmera ([registro](pesquisa/liquido-superficie-som-2026-12-29/README.md)). Antes veio **fluido na superfície e portal perto das bordas (0.10.0)**. O usuário gravou a tela e relatou que a abertura do portal travava com Vulkan, que a animação do fluido devia melhorar e que perto de quinas o disparo era bloqueado. A causa do travamento era o fluido na CPU. O fluido agora molha a superfície e escorre como película; a parede molhada escurece; o CO₂ deixa uma nuvem na boca; e a abertura desliza para dentro da parede ([registro](pesquisa/fluido-portal-borda-2026-12-29/README.md)). Antes veio a **Terra no tecido do espaço-tempo (0.9.1)**. O usuário apontou que a 0.9.0 desconsiderava a deformação do próprio planeta. Agora a página tem o poço da Terra, a curvatura da esfera sob a cena, relógios contra o infinito com rotação, as correções pós-newtonianas do disparo e a diferença de potencial entre as bocas ([registro](pesquisa/terra-espaco-tempo-2026-10-19/README.md)). Antes veio a página do **tecido do espaço-tempo (0.9.0)**. `--spacetime-web` serve uma página ao vivo que mostra o campo fraco das massas reais (corpo, arma, dose, com E/c²), os relógios e a garganta de Ellis exigida pelas equações de Einstein ([manual](tecido-espaco-tempo.md), [registro](pesquisa/tecido-espaco-tempo-2026-10-19/README.md)). Antes veio o **modelo 3D da arma (0.8.1)**: empunhadura de pistola, corpo quadrado e tela inclinada no topo com a mesma tela da CLI, mais a câmera de inspeção `I` ([registro](pesquisa/modelo-arma-2026-10-18/README.md)). Antes dele veio o **dispositivo na mão (0.8.0)**: o aparelho segue a câmera, mira na cruz e mostra uma tela de 300×300 com telêmetro, ajuste, energia real do disparo (CO₂ ou mola), campo fictício e rumo; a CLI tem `aim`. [Manual](dispositivo-mao.md) e [registro](pesquisa/dispositivo-mao-2026-10-18/README.md). Antes disso vieram mouse no desktop (0.7.2) e bocas unilaterais (0.7.3). Na retomada de 2026-10-18, o usuário abriu a janela no PC e forneceu uma gravação de BETA, relatando imagem invertida ao olhar o verso. Foi reproduzida e corrigida uma deformação indevida do interior da passagem; a distorção externa agora preserva a perspectiva interna. Em seguida o verso foi fechado (0.7.3, bocas unilaterais). O próximo passo é reabrir o desktop e conferir as duas mudanças na sessão real. [Registro, comparação e testes](pesquisa/verso-portal-2026-10-18/README.md).
 
 O usuário acessou o ambiente por RDP no celular: WASD não funcionava nesse acesso, motivando botões clicáveis. Depois passou a acessar pelo PC e pediu movimentação com mouse. A causa específica da falha de teclado no cliente RDP não foi medida. Foi adicionado fallback para eventos sem código físico, além de controles independentes do teclado.
 
@@ -41,23 +41,24 @@ Na retomada de **2026-10-18**, foram identificados Fedora 44/KDE, x86_64, sessã
 | 0.9.0 | Tecido do espaço-tempo: `spacetime::view` (campo fraco linearizado, relógios, Ellis ρc²/pressões/energia, embedding), página HTML sem dependências, servidor SSE `--spacetime-web`, CLI `spacetime` | [Tecido do espaço-tempo](tecido-espaco-tempo.md) |
 | 0.9.1 | Terra no tecido: `earth_potential` com centro (0,−R,0) igual ao da balística central, `earth_potential_difference` estável, rotação, relógios contra o infinito, ε_PN e queda da luz, `MouthGravity` (ΔΦ, deriva, m·ΔΦ) e camada azul na página | [Tecido do espaço-tempo](tecido-espaco-tempo.md) |
 | 0.10.0 | Fluido: vizinhança uma vez por subpasso em hash espacial, 1/240 s, película com molhamento/drenagem/assentamento, parede molhada e nuvem de CO₂. Portal: `slide_to_fit`/`anchor_margin_m`, `opening_center` no impacto, `PORTAL AJUSTADO` | [Fluidos](renderizacao-fluidos.md), [aparelho](dispositivo-mao.md) |
+| 0.12.0 | Vários portais (`portal.max_open`, `Detached`, orçamento por passo, `Snapshot.portals`/`PortalView`). Marca moldada (`drape.rs`, `portal.drape`, `film_thickness_m`, `min_incidence_cos`, `drape_depth_m`) e travessia por qualquer face molhada. Boca líquida (`mouth_optics.rs`, `mouth.wgsl`, `render.rift.lens`/`throat_ratio`) | [Travessia](movimentacao-e-travessia.md), [fenda](fenda-espaco-tempo.md), famílias 57 e 58 |
 | 0.11.0 | Líquido: quebra do jato, respingo, mancha (calota pousada), Herschel–Bulkley, dose de 30 ml, absorção pela boca. Portal: `portal.surfaces`, `opening.rs`, travessia pelo chão, `too_slow_to_rise`, base da boca nos shaders. Som: `portal_render::audio`, cpal no desktop, `--audio-out`/`--mute`/`--volume` | [Fluidos](renderizacao-fluidos.md), [travessia](movimentacao-e-travessia.md), [som](som.md) |
 
-A calibração offline está disponível, mas foi validada com observações **sintéticas**, sem demonstrar precisão experimental. O catálogo tem **49 famílias MathML**, com [índice](matematica/README.md), [visualizador XHTML](matematica/index.xhtml) e [mapeamento para o código](calculos-implementados.md).
+A calibração offline está disponível, mas foi validada com observações **sintéticas**, sem demonstrar precisão experimental. O catálogo tem **58 famílias MathML**, com [índice](matematica/README.md), [visualizador XHTML](matematica/index.xhtml) e [mapeamento para o código](calculos-implementados.md).
 
 ## Arquitetura e arquivos para localizar mudanças
 
 | Pacote | Responsabilidade e arquivos principais |
 |---|---|
 | `portal-core` | `config.rs`, `simulation.rs`, `domain.rs`, `physics/`, `calibration/`, `environment.rs`, `scene.rs`, `firing.rs` |
-| `portal-core` — rede/corpo | `geodesy.rs` converte WGS84; `network.rs` define poses, transformação e orçamento; `player.rs` move a cápsula |
+| `portal-core` — rede/corpo | `geodesy.rs` converte WGS84; `network.rs` define poses, transformação e orçamento; `player.rs` move a cápsula; `drape.rs` define a marca moldada |
 | `portal-core` — aparelho | `handheld.rs` (pose, scan, ajuste, rumo) e `propulsion.rs` (fixa, CO₂, mola); `Simulation::refresh_device` aplica pose e velocidade à configuração efetiva |
-| `portal-render` | `liquid.rs` faz PBF; `liquid_surface.rs` é a referência CPU; `hud.rs` e `frame.rs` compõem imagens/texto; `rift.rs` é a referência `f64` da distorção |
+| `portal-render` | `liquid.rs` faz PBF; `liquid_surface.rs` é a referência CPU; `hud.rs` e `frame.rs` compõem imagens/texto; `rift.rs` é a referência `f64` da distorção artística; `mouth_optics.rs` é a referência da boca líquida e da lente de Ellis |
 | `portal-render` — mobile | `touch.rs` compartilha layout, desenho e geometria de clique |
 | `portal-render` — aparelho | `device_display.rs` desenha a tela de 300×300; `Renderer::observe` copia a pose do snapshot |
 | `portal-cli` | `main.rs`, comandos de diagnóstico, execução, exportação e replay; `calibration.rs` e `fluid_demo.rs` |
 | `portal-desktop` | `main.rs` liga janela/entrada; `controls.rs` trata teclas e toque; `mouse_navigation.rs` trata navegação desktop |
-| `portal-desktop` — GPU | `effects.rs`, `gpu.rs`, shaders `scene.wgsl`, `fluid.wgsl`, `rift.wgsl`, `network.wgsl`, `composite.wgsl`, filtros e pós-processamento |
+| `portal-desktop` — GPU | `effects.rs`, `gpu.rs`, shaders `scene.wgsl`, `fluid.wgsl`, `rift.wgsl`, `mouth.wgsl` (bocas, película, vista do par e lente de Ellis; absorveu o `network.wgsl` na 0.12.0), `composite.wgsl`, filtros e pós-processamento |
 
 O núcleo físico não depende de janela/GPU nem de relógio real. Usa `f64`, SI e passo fixo padrão de 1/240 s. A dose balística efetiva e o fluido PBF visual são modelos separados; partículas não modificam silenciosamente a predição calibrável ou debitam outra dose.
 
@@ -97,6 +98,30 @@ O renderer recebe todos os ticks/eventos por `Renderer::observe`. O desktop envi
 - O núcleo: `Wall::opening_center` decide o centro da abertura. `Impact.opening_center_m` e `EventKind::Impact.opening_center` levam esse centro à rede, ao snapshot, ao `firing::assess`, ao `handheld` e ao `spacetime`. Com `slide_to_fit=false` (padrão de `Config`), o comportamento antigo é idêntico. Os perfis do aparelho e da rede ligam a regra.
 - **Decisões:** o jato continua contínuo, porque `Oh≈360`. Não há passo adaptativo nem orçamento por relógio de parede, para manter o determinismo. A abertura exige a marca dentro da elipse, porque a película (~2,7 cm de raio) é pequena demais para ancorar a borda nela.
 
+### Vários portais, marca moldada e boca líquida (0.12.0)
+
+- **Vários portais** (`simulation.rs`):
+  - `Detached` guarda o ciclo de cada portal antigo; a máquina de estados principal serve o tiro mais novo;
+  - `enforce_limit` fecha o mais antigo além de `portal.max_open` (`portal_limit`);
+  - `advance_detached` faz o orçamento por passo: sem energia para todos, fecham os mais antigos (`energy_depleted`);
+  - `PortalView` tem `id`, `stage`, `opened_s`, `aperture`, `impact` e `pair`; os eventos são ordenados por tempo e renumerados.
+- **Marca moldada** (`drape.rs`, família 57):
+  - `Drape::new` calcula a seção do jato pela dose e pela incidência, e `covers` aplica a elipse, `n·d < 0`, a profundidade `D` e a oclusão;
+  - em `player.rs`, `face_open`, `drape_entry` (desliza para o centro da saída por bissecção) e `drape_return` (linha do jato);
+  - `opening.rs` aceita qualquer face, menos a externa da parede.
+- **Boca líquida** (família 58):
+  - `effects.rs::mouth_uniforms` envia até 8 bocas, com 9 vetores cada, mais 2 de cabeçalho (`UNIFORM_VECTORS = 29 + 64 + 2 + 72`);
+  - `scene.wgsl` separa `world_hit` (sem o aparelho), usado na oclusão da marca;
+  - `mouth.wgsl` tem `mouth_wets`, `mouth_membrane` (Airy, Beer–Lambert, ondas, menisco, brilho fraco), `mouth_connected_view`, `mouth_exit_view` e `ellis_ray`;
+  - `composite.wgsl::scene_color` desenha a boca mais nova por cima em parede, chão e caixas;
+  - `RiftRay` ganhou `origin`.
+- **Decisões:**
+  - ondas de película livre `c = √(2σ/(ρh))` no lugar da dispersão de águas profundas do plano: a boca não tem volume embaixo;
+  - o raio da garganta é livre (`throat_ratio = 2`); com a garganta do tamanho da boca, a imagem se dobrava em cópias;
+  - α é emendado ao interior rígido entre `r = 1` e `1,6`, para a imagem concordar com a travessia;
+  - o `Config` padrão e o perfil `traversal` continuam planos; `rift.toml` fica na lente artística;
+  - o replay da 0.11.0 deixa de valer (versão exata).
+
 ### Líquido, superfícies e som (0.11.0)
 
 - **Líquido** (`portal-render/src/liquid.rs`):
@@ -115,7 +140,7 @@ O renderer recebe todos os ticks/eventos por `Renderer::observe`. O desktop envi
   - `Role::Solid` torna a parede comum quando a entrada está fora dela;
   - `TooSlowToRise` aplica `v_n² < 2gh` no `gate`, só para quem se move para dentro da boca.
   - Uma boca na face de uma caixa não é atravessável (a caixa continua sólida).
-- **Shaders:** `entry_right`, `entry_up` e `entry_normal` (`UNIFORM_VECTORS = 29 + 64`). `right` segue a convenção da parede (`−Mouth::right`); `network.wgsl` usa `-entry_right`.
+- **Shaders (até a 0.11.0; ver 0.12.0 abaixo):** `entry_right`, `entry_up` e `entry_normal` (`UNIFORM_VECTORS = 29 + 64`). `right` segue a convenção da parede (`−Mouth::right`); `network.wgsl` usa `-entry_right`.
 - **Som:**
   - `portal_render::audio` tem `Director` (cues e ambiência), `Synth` (estéreo determinístico) e `wav_bytes`;
   - `portal-desktop/src/audio.rs` tem `Track` (ticks → amostras) e `Speaker` (cpal, fila com 50 ms de preparo e no máximo 250 ms);
@@ -157,6 +182,15 @@ No modo mouse: segurar esquerdo caminha, soltar para, arrastar com direito olha,
 
 ## Verificações e limites das evidências
 
+- **0.12.0, PC pessoal, 2026-12-30:**
+  - A checagem completa passou, com **139 testes**.
+  - Passaram os **8 gráficos** (Vulkan de fallback) e o teste de dispositivo de som.
+  - O verificador deu `errors: []`, com 58 famílias e 180 exemplos.
+  - **Quadro da GPU na RX 580 (RADV), 960×640, com leitura:** 0 bocas em 3,9 ms, 1 boca em 5,6 ms e 8 bocas em 7,2 ms de média (pior quadro de 7,8 ms).
+  - **Quadros da RX 580 sem janela:** a marca dobrada na caixa durante a abertura e estável, com a lente de Ellis.
+  - O `alsa-lib-devel` agora está instalado (1.2.16.1), e o desktop compila sem o arquivo provisório.
+  - Nada foi ouvido, e a janela não foi aberta.
+  - [Registro](pesquisa/portal-liquido-moldado-2026-12-30/README.md).
 - **0.11.0, PC pessoal, 2026-12-29/30:**
   - A checagem completa passou, com **123 testes** e 9 ignorados.
   - Passaram os **7 gráficos** e o teste de dispositivo de som (saída padrão a 48 kHz, volume zero).
@@ -186,17 +220,22 @@ Os diretórios `docs/pesquisa/` incluem logs e resumos por entrega, e `docs/imag
 
 ## Pendências para a próxima sessão
 
-1. Pedir ao usuário que instale `alsa-lib-devel` (`sudo dnf install alsa-lib-devel`), para compilar o som sem o arquivo provisório, e que abra a 0.11.0 na janela real (`config/handheld/co2.toml`, Vulkan). Conferir:
-   - o som do disparo, do impacto, do portal e dos passos, com o volume e a redução na pausa ou fora de foco;
-   - o respingo e a mancha na parede;
-   - um tiro no chão e a queda pela boca;
-   - a recusa `too_slow_to_rise` ao voltar andando;
-   - pelo RDP, a mensagem de "sem som".
+1. Pedir ao usuário que abra a 0.12.0 na janela real (`config/handheld/co2.toml`, Vulkan). Conferir:
+   - vários tiros seguidos, com vários portais abertos, até acabar o fluido;
+   - um tiro na caixa de teste, com a marca dobrando para o chão, e a travessia pela face molhada e de volta;
+   - a película: reflexo fraco de frente, espelho de lado, ondas após o impacto e o menisco;
+   - a lente de Ellis em volta (ajustar `render.rift.throat_ratio` se ficar forte ou fraca demais).
+   - Da 0.11.0, conferir ainda:
+     - o som do disparo, do impacto, do portal e dos passos, com o volume e a redução na pausa ou fora de foco;
+     - o respingo e a mancha na parede;
+     - um tiro no chão e a queda pela boca;
+     - a recusa `too_slow_to_rise` ao voltar andando;
+     - pelo RDP, a mensagem de "sem som".
 2. Pedir ao usuário para repetir a gravação da 0.10.0 na janela real (`config/handheld/co2.toml`, Vulkan): conferir se o travamento na abertura sumiu, a película na parede, a nuvem de CO₂ e um disparo perto de uma borda (`PORTAL AJUSTADO`). Registrar o adaptador selecionado na janela; em 2026-12-29 a enumeração sem janela já encontrou a RX 580 (RADV).
 3. Abrir `bash scripts/run.sh desktop --config config/handheld/co2.toml --mouse-controls --backend vulkan --spacetime-web` e `http://127.0.0.1:8787/` lado a lado. Conferir a página ao vivo durante carga, voo, abertura e travessia. Conferir na janela real a mira pela cruz, a arma 3D com a tela no topo, a câmera `I`, a cópia da tela (`H`), o disparo da mão, o nivelamento e a travessia. Ajustar `grip_offset_m` se a arma ficar grande, pequena ou cortada. Conferir também a regra unilateral da 0.7.3.
 4. Completar a conferência interativa de mouse/teclado, colisões, ida/volta, pausa/perda de foco, seguindo o [roteiro do PC](pesquisa/retomada-pc-2026-10-18/README.md). A gravação inicial não cobre todos esses critérios. A preparação Rust e os 72 testes automáticos já foram concluídos nesta máquina.
 5. Se houver incompatibilidade, corrigir o problema concreto preservando os modos existentes e os contratos do núcleo. Não trocar de linguagem ou refazer o renderer sem necessidade demonstrada.
-6. Depois da retomada, escolher a próxima evolução com o usuário. Continuam fora do escopo entregue: portal dobrado numa quina, em face inclinada ou no teto, travessia por boca em face de caixa, reverberação/oclusão/Doppler/HRTF no som e comparação dos timbres com gravações, película com espessura variável e filetes, tensão superficial medida do gel, ruído/resolução de sensor, resfriamento do CO₂, animação de recuo, mão/braço segurando a arma, cobrança de m·ΔΦ na travessia entre bocas, Terra achatada/marés, ondas gravitacionais/propagação retardada e solução conjunta campo fraco + garganta, corpo humano articulado, escadas/rampas gerais, cena recursiva, importação da trilha corporal pelo CLI, GPS real, firmware, medições físicas e formação física de wormhole.
+6. Depois da retomada, escolher a próxima evolução com o usuário. Continuam fora do escopo entregue: portal em face inclinada ou no teto, marca com a curva da queda entre faces, anel de Einstein completo e imagens de ordem superior na lente, polarização e cáusticas na boca, reverberação/oclusão/Doppler/HRTF no som e comparação dos timbres com gravações, película com espessura variável e filetes, tensão superficial medida do gel, ruído/resolução de sensor, resfriamento do CO₂, animação de recuo, mão/braço segurando a arma, cobrança de m·ΔΦ na travessia entre bocas, Terra achatada/marés, ondas gravitacionais/propagação retardada e solução conjunta campo fraco + garganta, corpo humano articulado, escadas/rampas gerais, cena recursiva, importação da trilha corporal pelo CLI, GPS real, firmware, medições físicas e formação física de wormhole.
 
 ## Repositório público (desde 2026-12-04)
 

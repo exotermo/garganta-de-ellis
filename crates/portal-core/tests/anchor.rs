@@ -9,7 +9,10 @@ fn co2() -> Config {
         env!("CARGO_MANIFEST_DIR"),
         "/../../config/handheld/co2.toml"
     );
-    Config::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap()
+    let mut c = Config::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap();
+    // These tests cover the flat opening (families 52 and 55); the molded mark is in drape.rs.
+    c.portal.drape = false;
+    c
 }
 #[test]
 fn near_an_edge_the_opening_slides_in_and_keeps_the_mark_inside() {

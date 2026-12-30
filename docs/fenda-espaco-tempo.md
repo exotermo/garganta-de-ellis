@@ -30,6 +30,23 @@ Se um sólido está antes do plano, o raio permanece original. Um raio desviado 
 
 No par conectado, a visão interna preserva a perspectiva da transformação usada pela travessia. A correção de 2026-10-18 mantém o raio original quando ele, ou seu candidato deformado, toca a abertura com margem normalizada de 1,1, incluindo a ondulação da borda. Assim, o campo externo não dobra nem inverte trechos da imagem do destino. O efeito continua no exterior, e o modo óptico sem par mantém seu comportamento. A regra e o exemplo estão na família [39](matematica/39-campo-distorcao/README.md).
 
+## Lente de Ellis e boca líquida (0.12.0)
+
+Desde a 0.12.0, o padrão é `lens = "ellis"`. A luz em volta de cada boca aberta é desviada pela deflexão das geodésicas nulas de Ellis, `α = 2K(1/ρ) − π`, e não mais pela tela de fase artística descrita abaixo. A boca é desenhada como uma película fina do gel, com:
+
+- reflexão de Fresnel e interferência de Airy em RGB;
+- absorção na espessura da película;
+- ondas do impacto;
+- menisco na borda;
+- um brilho fraco do campo no lugar do anel neon.
+
+Toda boca aberta é desenhada, até 8. A marca moldada aparece em qualquer face molhada.
+
+- **`throat_ratio`** (padrão 2, faixa 1,05–8) é quantas vezes o semieixo da boca excede o raio da garganta. Valores perto de 1 dobram a imagem em várias cópias.
+- **`lens = "artistic"`** volta à tela de fase e usa `strength`, `core_radius`, `falloff_radius`, `twist` e `ripple`.
+
+A regra e o exemplo estão na família [58](matematica/58-optica-liquida/README.md).
+
 ## Como a fenda se abre
 
 O fator horizontal começa em `slit_width_ratio` e tende a 1 com `smoothstep(0,04;0,85;A)`. Assim, a abertura começa como um corte fino, com pequenas irregularidades no eixo, antes de alcançar a elipse final. O tamanho geral continua seguindo `sqrt(A)`.
@@ -43,6 +60,8 @@ O interior consulta o atlas óptico existente com uma compressão radial control
 | Campo | Padrão | Faixa | Efeito |
 |---|---:|---:|---|
 | `enabled` | true | booleano | Desativa todo o efeito novo quando false |
+| `lens` | `"ellis"` | `"ellis"` ou `"artistic"` | Deflexão de Ellis (família 58) ou tela de fase (abaixo) |
+| `throat_ratio` | 2,0 | 1,05–8 | Semieixo da boca ÷ raio da garganta, só para `ellis` |
 | `strength` | 0,18 | 0–0,4 | Amplitude do potencial |
 | `core_radius` | 0,28 | 0,1–1 | Regularização central |
 | `falloff_radius` | 2,4 | 1,2–4 | Extensão do campo em coordenadas da abertura |
@@ -53,7 +72,7 @@ O interior consulta o atlas óptico existente com uma compressão radial control
 
 `strength=0` desativa apenas o potencial: torção, ondulações e formato ainda podem atuar. Para desligar tudo, use `enabled=false`; para isolar o potencial, use `twist=0` e `ripple=0`. O perfil [rift.toml](../config/visual/rift.toml) aumenta a intensidade para inspeção.
 
-Todos esses controles são adimensionais e artísticos. O tempo usa segundos simulados módulo 4096, como nos efeitos anteriores; pode haver mudança de fase nessa fronteira. Não há aleatoriedade por quadro. O campo é congelado ao pausar.
+Os controles da tela de fase são adimensionais e artísticos. O tempo usa segundos simulados módulo 4096, como nos efeitos anteriores; pode haver mudança de fase nessa fronteira. Não há aleatoriedade por quadro. O campo é congelado ao pausar.
 
 ## Relação com a física
 

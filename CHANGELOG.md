@@ -6,6 +6,45 @@ As versões de 0.1.0 a 0.9.1 são **anteriores ao repositório Git**. O projeto 
 
 ## [Não lançado]
 
+## [0.12.0] — 2026-12-30
+
+Replays gravados na 0.11.0 deixam de valer: o replay exige a versão exata do motor. Registro dos testes em [docs/pesquisa/portal-liquido-moldado-2026-12-30](docs/pesquisa/portal-liquido-moldado-2026-12-30/README.md).
+
+### Adicionado
+- Vários portais abertos ao mesmo tempo: um tiro novo não fecha os portais abertos, e dá para disparar até acabar o fluido.
+  - `portal.max_open` (padrão 8, de 1 a 8): além desse número, o mais antigo colapsa com `portal_limit`.
+  - Com a energia insuficiente para manter todos durante o passo, os mais antigos fecham primeiro (`energy_depleted`).
+  - `Cancel` fecha todos. Cada portal devolve como calor o próprio campo depositado.
+  - O snapshot traz `portals` (do mais antigo ao mais novo, com `id`, `stage`, `aperture`, `impact` e o par); `PortalOpened`, `PortalClosing` e `PortalClosed` trazem o `id` do disparo.
+  - O corpo atravessa qualquer portal aberto e estável; na volta por uma saída compartilhada, vale o mais novo.
+  - A película é absorvida em todas as bocas, e o som do colapso sai de cada uma.
+
+- Portal moldado ao terreno (família 57), com `portal.drape = true` nos perfis do aparelho e `mobile`.
+  - A marca é a seção elíptica do jato projetada ao longo do tiro: dobra da caixa para o chão, some atrás de sólidos e se alonga `1/cos θ` com a incidência, mantendo a área `A = V/h_p` (`portal.film_thickness_m`).
+  - Toda face aceita, menos a face externa da parede. A caixa de teste, menor que a elipse, deixa de recusar com `surface_too_small`.
+  - `portal.min_incidence_cos` (0,2) limita o alongamento rasante; `portal.drape_depth_m` (0 = `b·(1 + tan θ)`) limita o alcance ao longo do tiro.
+  - Travessia por qualquer face molhada: o corpo entra onde a pegada inteira está molhada e sai pelo ponto correspondente da seção do jato, deslizando para o centro da saída se não couber. Na volta, a linha do jato acha a face de saída.
+  - `impact.drape` traz a seção; a película é absorvida onde a marca molha.
+  - O perfil `traversal` e o `Config` padrão continuam com a abertura plana.
+
+- Óptica da boca líquida (família 58). A boca é desenhada como uma película livre do gel.
+  - Reflexão de Fresnel s/p com interferência de Airy em 650, 550 e 450 nm, e absorção de Beer–Lambert na espessura atravessada: a boca reflete pouco de frente (~4 %) e vira espelho de lado (~90 % com `cos θ = 0,1`).
+  - Ondas de flexão da película livre a partir do impacto, `c = √(2σ/(ρh))` (3,2 m/s no perfil co2), amortecidas pela viscosidade de Herschel–Bulkley.
+  - Menisco na borda, com a largura do comprimento capilar.
+  - Toda boca aberta (até 8) é desenhada, e a marca moldada aparece em qualquer face molhada, recortada pelos sólidos.
+  - Referência na CPU em `portal_render::mouth_optics`.
+- Lente da garganta de Ellis: em volta de cada boca, a luz é desviada por `α = 2K(1/ρ) − π`, das geodésicas nulas de Ellis.
+  - `render.rift.lens = "ellis" | "artistic"` (padrão `ellis`).
+  - `render.rift.throat_ratio` (padrão 2): semieixo da boca ÷ raio da garganta.
+- `PortalView.opened_s`: o instante em que a marca de cada portal pousou.
+- Medição da GPU `frame_time_with_eight_mouths` (`--ignored`): tempo do quadro com 0, 1 e 8 bocas. Na RX 580, 8 bocas a 960×640 levam ~7,2 ms com a leitura.
+
+### Alterado
+- Um disparo só é recusado com `busy` enquanto outro carrega, dispara ou voa.
+- O anel neon da boca virou um brilho fraco do campo sobre o menisco, e a luz verde lançada nas superfícies em volta ficou 4× mais fraca.
+- Versão 0.12.0.
+- `network.wgsl` foi incorporado a `mouth.wgsl`. O tempo-limite da leitura de quadros da GPU subiu de 20 para 120 s, por causa do Vulkan em software.
+
 ## [0.11.0] — 2026-12-30
 
 ### Adicionado
