@@ -104,3 +104,96 @@ fn shot_near_the_edge_opens_an_adjusted_portal_instead_of_missing() {
     assert!((impact.opening_center_m.x - 1.3).abs() < 1e-9);
     assert_eq!(opening, Some(Some(impact.opening_center_m)));
 }
+
+// Portal on any face (`portal.surfaces = "any"`, project rule).
+use portal_core::{opening, opening::PortalSurfaces, scene::Surface};
+
+#[test]
+fn by_default_only_the_target_wall_accepts_an_opening() {
+    let c = Config::default();
+    assert_eq!(c.portal.surfaces, PortalSurfaces::TargetWall);
+    let p = Vec3::new(0.0, 0.0, 2.0);
+    assert!(opening::opening(&c, Surface::Ground, p, Vec3::Z).is_none());
+    assert!(!opening::accepts(&c, Surface::Obstacle { index: 0 }));
+    assert!(!opening::accepts(&c, Surface::OutsideWall));
+    assert_eq!(co2().portal.surfaces, PortalSurfaces::Any);
+}
+#[test]
+fn on_the_ground_the_long_axis_follows_the_shot_and_slides_clear_of_solids() {
+    let c = co2();
+    let heading = Vec3::new(1.0, -0.4, 1.0);
+    let open = |p: Vec3| opening::opening(&c, Surface::Ground, p, heading);
+    let o = open(Vec3::new(0.0, 0.0, 1.0)).unwrap();
+    assert_eq!(o.normal, Vec3::Y);
+    let flat = Vec3::new(1.0, 0.0, 1.0).normalized().unwrap();
+    assert!((o.up - flat).length() < 1e-12, "{o:?}");
+    assert_eq!(o.center_m, Vec3::new(0.0, 0.0, 1.0));
+    // Near the wall base (z = 4) the ellipse slides back, keeping the mark inside it.
+    let heading = Vec3::Z;
+    let mark = Vec3::new(0.0, 0.0, 3.0);
+    let o = opening::opening(&c, Surface::Ground, mark, heading).unwrap();
+    assert!(
+        o.center_m.z <= 4.0 - 1.4 + 1e-9 && o.center_m.z > 2.5,
+        "{o:?}"
+    );
+    let d = o.center_m - mark;
+    assert!((d.z / 1.3).powi(2) + (d.x / 0.6).powi(2) <= 1.0);
+    // Too deep under the wall or a box, it does not fit at all.
+    assert!(opening::opening(&c, Surface::Ground, Vec3::new(0.0, 0.0, 3.95), heading).is_none());
+}
+#[test]
+fn box_faces_take_the_face_normal_and_refuse_openings_larger_than_the_face() {
+    let mut c = co2();
+    c.world.obstacles.push(portal_core::scene::SolidBox {
+        id: "slab".into(),
+        min_m: Vec3::new(-3.0, 0.0, 6.0),
+        max_m: Vec3::new(3.0, 4.0, 6.5),
+    });
+    let index = c.world.obstacles.len() - 1;
+    let face = Surface::Obstacle { index };
+    let o = opening::opening(&c, face, Vec3::new(2.5, 1.5, 6.0), Vec3::Z).unwrap();
+    assert_eq!((o.normal, o.up), (-Vec3::Z, Vec3::Y));
+    // 6 m wide face: slides 0.2 m inward so the 0.7 m half width stays on it.
+    assert!(
+        (o.center_m - Vec3::new(2.3, 1.5, 6.0)).length() < 1e-9,
+        "{o:?}"
+    );
+    // The 0.5 m thick top does not hold a 1.4 m wide opening.
+    assert!(opening::opening(&c, face, Vec3::new(0.0, 4.0, 6.2), Vec3::Z).is_none());
+}
+#[test]
+fn a_shot_into_the_floor_opens_a_portal_there() {
+    let mut c = co2();
+    c.network.enabled = false;
+    c.player.enabled = false;
+    c.device.initial_energy_j = c.device.fire_threshold_j;
+    let mut sim = Simulation::new(c).unwrap();
+    let from = Vec3::new(0.2, 1.4, 0.4);
+    let mark = Vec3::new(0.2, 0.0, 2.2);
+    sim.step(&[Command::Aim {
+        emitter_m: from,
+        sight: mark - from,
+    }]);
+    let scan = sim.snapshot().scan.unwrap();
+    assert!(scan.portal_fits, "{scan:?}");
+    let mut surface = None;
+    for tick in 0..2000 {
+        for e in sim.step(if tick == 0 { &[Command::Fire] } else { &[] }) {
+            match e.kind {
+                EventKind::Impact { surface: s, .. } => surface = Some(s),
+                EventKind::ShotMissed { reason } => panic!("missed: {reason:?}"),
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(surface, Some(Surface::Ground));
+    let s = sim.snapshot();
+    assert!(matches!(s.state, State::Opening | State::Stable));
+    let impact = s.last_impact.unwrap();
+    assert!(
+        (impact.position - mark).length() < 0.05,
+        "{:?}",
+        impact.position
+    );
+    assert_eq!(impact.opening_normal, Vec3::Y);
+}

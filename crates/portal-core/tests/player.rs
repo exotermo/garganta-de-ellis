@@ -348,3 +348,96 @@ fn repeatable_movement_does_not_consume_fluid_or_energy_and_invalid_inputs_fail(
     invalid.player.spawn_feet_m.y = -1.0;
     assert!(Player::new(&invalid).is_err());
 }
+/// Fires at the floor ahead of the spawn with `portal.surfaces = "any"`.
+fn floor_portal(c: &mut Config) -> Snapshot {
+    let target = Vec3::new(0.0, 0.0, 1.6);
+    c.world.aim = (target - c.world.emitter_m).normalized().unwrap();
+    let s = opened(c);
+    let impact = s.last_impact.unwrap();
+    assert_eq!(impact.surface, portal_core::scene::Surface::Ground);
+    assert!(impact.opening_normal.y > 1.0 - 1e-12);
+    s
+}
+#[test]
+fn a_floor_portal_lets_the_body_fall_through_and_exit_upright() {
+    let mut c = config();
+    let s = floor_portal(&mut c);
+    let entry = s.portal_pair.as_ref().unwrap().entry;
+    assert!(entry.normal.y > 1.0 - 1e-12 && entry.up.y.abs() < 1e-12);
+    // Away from the hole the floor still holds the body.
+    let mut beside = Player::new(&c).unwrap();
+    walk(&c, &s, &mut beside, MovementInput::default(), 1.0);
+    assert!(beside.grounded && beside.feet_m.y >= 0.0 && beside.traversals == 0);
+    // Step onto the hole: the floor gives way and the body falls through.
+    let mut p = Player::new(&c).unwrap();
+    p.feet_m = Vec3::new(entry.center_m.x, 0.0, entry.center_m.z);
+    let events = walk(&c, &s, &mut p, MovementInput::default(), 1.5);
+    assert_eq!(events.len(), 1, "{p:?}");
+    let t = &events[0];
+    assert!(!t.from_exit);
+    // Downward speed becomes speed out of the ALPHA mouth (+z), same magnitude.
+    assert!(t.velocity_before_m_s.y < -3.0, "{t:?}");
+    assert!(t.velocity_after_m_s.z > 3.0 && t.velocity_after_m_s.y.abs() < 1e-9);
+    assert!((t.velocity_before_m_s.length() - t.velocity_after_m_s.length()).abs() < 1e-12);
+    assert!(p.feet_m.z > 20.0 && p.feet_m.y >= 0.0, "{p:?}");
+    assert!(p.forward.y == 0.0 && p.forward.z > 0.99);
+    assert_eq!(p.traversals, 1);
+}
+#[test]
+fn climbing_out_of_a_floor_portal_needs_enough_speed_for_the_body_height() {
+    let mut c = config();
+    let s = floor_portal(&mut c);
+    let exit = s.portal_pair.as_ref().unwrap().exit;
+    let into = |speed: f64| {
+        let mut c = c.clone();
+        c.player.run_speed_m_s = speed;
+        let mut p = Player::new(&c).unwrap();
+        p.feet_m = Vec3::new(exit.center_m.x, 0.0, exit.center_m.z + 1.0);
+        p.look(std::f64::consts::PI, 0.0);
+        p.velocity_m_s = -Vec3::Z * speed;
+        let run = MovementInput {
+            forward: 1.0,
+            run: true,
+            ..Default::default()
+        };
+        let (mut events, mut blocks) = (vec![], vec![]);
+        for _ in 0..(1.0 / c.simulation.step_s) as usize {
+            events.extend(p.step(&c, &s, run, c.simulation.step_s).unwrap());
+            blocks.extend(p.blocked);
+        }
+        (p, events, blocks)
+    };
+    // Walking speed lifts the body far less than its 1.75 m height: refused at the
+    // mouth, named, without entering it.
+    let (slow, events, blocks) = into(3.0);
+    assert!(events.is_empty());
+    assert_eq!(blocks.first(), Some(&MovementBlock::TooSlowToRise));
+    assert!(
+        slow.feet_m.z > exit.center_m.z + c.player.radius_m - 0.001,
+        "{slow:?}"
+    );
+    // √(2 g h) ≈ 5.86 m/s; 7 m/s climbs out of the floor, rising.
+    let (fast, events, _) = into(7.0);
+    assert_eq!(events.len(), 1, "{fast:?}");
+    assert!(events[0].from_exit && events[0].velocity_after_m_s.y > 6.9);
+    assert!(fast.feet_m.z < 3.0);
+}
+#[test]
+fn the_anchor_wall_is_solid_while_the_entry_mouth_is_in_the_floor() {
+    let mut c = config();
+    let s = floor_portal(&mut c);
+    let mut p = Player::new(&c).unwrap();
+    p.feet_m = Vec3::new(1.0, 0.0, 3.0);
+    let events = walk(
+        &c,
+        &s,
+        &mut p,
+        MovementInput {
+            forward: 1.0,
+            ..Default::default()
+        },
+        3.0,
+    );
+    assert!(events.is_empty() && p.feet_m.z < 4.0, "{p:?}");
+    assert_eq!(p.blocked, Some(MovementBlock::Solid));
+}

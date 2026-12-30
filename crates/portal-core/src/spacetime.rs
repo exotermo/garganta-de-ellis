@@ -387,9 +387,10 @@ pub fn view(c: &Config, s: &Snapshot, player: Option<&Player>) -> SpacetimeView 
         let mut mouths = vec![(
             "entrada",
             entry_center,
-            s.portal_pair
-                .as_ref()
-                .map_or(wall.normal, |p| p.entry.normal),
+            s.portal_pair.as_ref().map_or(
+                s.last_impact.map_or(wall.normal, |i| i.opening_normal),
+                |p| p.entry.normal,
+            ),
         )];
         if let Some(pair) = &s.portal_pair {
             mouths.push(("saida", pair.exit.center_m, pair.exit.normal));

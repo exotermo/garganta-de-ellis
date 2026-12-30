@@ -6,11 +6,11 @@
 
 fn portal_color(p: vec3<f32>, base: vec3<f32>, view_direction: vec3<f32>, from_exit: bool) -> vec3<f32> {
     if u.portal.z<=.00001 {return base;}
-    let portal_normal=select(u.wall_normal.xyz,u.exit_normal.xyz,from_exit);
+    let portal_normal=select(u.entry_normal.xyz,u.exit_normal.xyz,from_exit);
     if dot(view_direction,portal_normal)>=0. {return base;}
     let delta=p-select(u.portal_center.xyz,u.exit_center.xyz,from_exit);
-    let portal_right=select(u.wall_right.xyz,u.exit_right.xyz,from_exit);
-    let portal_up=select(u.wall_up.xyz,u.exit_up.xyz,from_exit);
+    let portal_right=select(u.entry_right.xyz,u.exit_right.xyz,from_exit);
+    let portal_up=select(u.entry_up.xyz,u.exit_up.xyz,from_exit);
     let scale=sqrt(max(u.portal.z,.00001));
     let plane_q=vec2(dot(delta,portal_right)/u.portal.x,dot(delta,portal_up)/u.portal.y)/scale;
     let q=rupture_coordinates(plane_q);
@@ -105,8 +105,11 @@ fn surface_color(o: vec3<f32>, d: vec3<f32>, hit: Hit) -> vec3<f32> {
 }
 fn scene_color(o: vec3<f32>, d: vec3<f32>, hit: Hit) -> vec3<f32> {
     let base=surface_color(o,d,hit);
-    if hit.material==2. || (hit.material==6. && u.network_phase.x>.5) {
-        return portal_color(o+d*hit.distance,base,d,hit.material==6.);
+    let p=o+d*hit.distance;
+    // The entry mouth lies on the face the mark hit: wall, ground or a box face.
+    let on_entry=(hit.material==1. || hit.material==2. || hit.material==3.) && abs(dot(p-u.portal_center.xyz,u.entry_normal.xyz))<.003;
+    if on_entry || (hit.material==6. && u.network_phase.x>.5) {
+        return portal_color(p,base,d,hit.material==6.);
     }
     return base;
 }
@@ -168,8 +171,8 @@ fn co2_cloud(d: vec3<f32>, scene_distance: f32, color: vec3<f32>) -> vec3<f32> {
         // Lekner and Dorf 1988, a_w=a(1-r_e)(1-r_i)/(1-a r_i), r_i=1-(1-r_e)/n^2.
         // Not where the open mouth replaces the wall: there the view passes through.
         let mouth=p-u.portal_center.xyz;
-        let q=vec2(dot(mouth,u.wall_right.xyz),dot(mouth,u.wall_up.xyz))/max(u.portal.xy*sqrt(u.portal.z),vec2(1e-5));
-        let through=u.portal.z>.00001 && u.wall_right.w>.5 && dot(q,q)<1.;
+        let q=vec2(dot(mouth,u.entry_right.xyz),dot(mouth,u.entry_up.xyz))/max(u.portal.xy*sqrt(u.portal.z),vec2(1e-5));
+        let through=u.portal.z>.00001 && u.entry_normal.w>.5 && abs(dot(mouth,u.entry_normal.xyz))<.02 && dot(q,q)<1.;
         if !through && dot(d,u.forward_charge.xyz)*hit.distance-data.x<.02 {
             let re=.06;let ri=1.-(1.-re)/(ior*ior);let a=clamp(background,vec3(0.),vec3(1.));
             background=background*(1.-re)*(1.-ri)/(1.-a*ri);

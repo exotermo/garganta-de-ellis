@@ -4,7 +4,7 @@ use portal_render::{liquid::Fluid, optics::OpticalMap};
 
 const HDR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
 const DEPTH: wgpu::TextureFormat = wgpu::TextureFormat::Rgba32Float;
-const UNIFORM_VECTORS: usize = 26 + 64;
+const UNIFORM_VECTORS: usize = 29 + 64;
 
 pub struct Effects {
     pub touch_controls: bool,
@@ -657,6 +657,17 @@ impl Effects {
             (self.device_screen.mip_level_count() - 1) as f32,
             0.0,
         ]);
+        // Entry mouth basis: the wall, the ground or a box face. `right` keeps the wall
+        // convention (normal × vertical), opposite to `Mouth::right`.
+        let entry = s
+            .portal_pair
+            .as_ref()
+            .map(|p| p.entry)
+            .or(s.last_impact.map(|i| i.mouth()));
+        let (en, eu, er) = entry.map_or((normal, wu, wr), |m| (m.normal, m.up, -m.right));
+        uniforms.push(v(er, 0.0));
+        uniforms.push(v(eu, 0.0));
+        uniforms.push(v(en, f64::from(entry.is_some() || c.world.wall_solid)));
         for i in 0..32 {
             if let Some(b) = c.world.obstacles.get(i) {
                 uniforms.push(v(b.min_m, 0.));

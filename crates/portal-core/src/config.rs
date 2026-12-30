@@ -84,6 +84,9 @@ pub struct PortalConfig {
     /// Off keeps the opening centered on the mark (behaviour before 0.10.0).
     pub slide_to_fit: bool,
     pub anchor_margin_m: f64,
+    /// Project rule (hypothesis): which faces accept an opening; `any` adds the ground and
+    /// the faces of the solid boxes to the target wall.
+    pub surfaces: crate::opening::PortalSurfaces,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -176,6 +179,7 @@ impl Default for PortalConfig {
             destinations: vec!["ALPHA".into(), "BETA".into(), "GAMMA".into()],
             slide_to_fit: false,
             anchor_margin_m: 0.10,
+            surfaces: crate::opening::PortalSurfaces::TargetWall,
         }
     }
 }

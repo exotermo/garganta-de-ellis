@@ -29,7 +29,7 @@ fn rupture_coordinates(q: vec2<f32>) -> vec2<f32> {
 struct RiftRay { direction: vec3<f32>, hit: Hit };
 fn rift_at(o: vec3<f32>, d: vec3<f32>, original: Hit, center: vec3<f32>, normal: vec3<f32>, right: vec3<f32>, up: vec3<f32>) -> RiftRay {
     let straight=RiftRay(d,original);
-    if u.rift_lens.x<.5 || u.portal.z<=.00001 || u.wall_right.w<.5 {return straight;}
+    if u.rift_lens.x<.5 || u.portal.z<=.00001 || u.entry_normal.w<.5 {return straight;}
     let denominator=dot(d,normal);
     // A mouth is active only from the side its normal points toward.
     if denominator>=-.00001 {return straight;}
@@ -54,9 +54,9 @@ fn rift_at(o: vec3<f32>, d: vec3<f32>, original: Hit, center: vec3<f32>, normal:
 }
 fn rift_ray(o: vec3<f32>, d: vec3<f32>, original: Hit) -> RiftRay {
     if u.network_phase.x>.5 {
-        let a=dot(u.portal_center.xyz-o,u.wall_normal.xyz)/dot(d,u.wall_normal.xyz);
+        let a=dot(u.portal_center.xyz-o,u.entry_normal.xyz)/dot(d,u.entry_normal.xyz);
         let b=dot(u.exit_center.xyz-o,u.exit_normal.xyz)/dot(d,u.exit_normal.xyz);
         if b>.001 && (a<=.001 || b<a) {return rift_at(o,d,original,u.exit_center.xyz,u.exit_normal.xyz,u.exit_right.xyz,u.exit_up.xyz);}
     }
-    return rift_at(o,d,original,u.portal_center.xyz,u.wall_normal.xyz,u.wall_right.xyz,u.wall_up.xyz);
+    return rift_at(o,d,original,u.portal_center.xyz,u.entry_normal.xyz,u.entry_right.xyz,u.entry_up.xyz);
 }

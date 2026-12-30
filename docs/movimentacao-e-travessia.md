@@ -49,12 +49,27 @@ O deslocamento é subdividido em segmentos de até 20% do raio. Contatos com cai
 ## Condições de passagem
 
 1. O par precisa existir, estar em `STABLE` e ter abertura completa. Abertura e colapso continuam visíveis, mas bloqueiam a passagem.
-2. As duas bocas precisam preservar +Y como vertical do corpo. Portais inclinados, no teto ou no chão são rejeitados com `unsupported_orientation` nesta versão.
+2. Cada boca precisa ser vertical (+Y como vertical do corpo) ou estar no chão, virada para cima (0.11.0). Portais inclinados, no teto ou num plano horizontal fora do chão são rejeitados com `unsupported_orientation`.
 3. A distância entre bocas precisa ser pelo menos quatro raios do corpo, evitando pares sobrepostos no controlador.
 4. Um retângulo que contém a projeção da cápsula, acrescido de 2 mm de margem, precisa caber na elipse dos dois lados. É conservador: pode rejeitar uma posição muito próxima da borda que uma cápsula exata conseguiria ocupar.
 5. O volume mapeado e a região imediatamente além da saída precisam estar livres de chão e caixas. Um piso elevado em relação à boca é um obstáculo, sem ajuste automático da altura.
 
-As causas aparecem no HUD: `portal_inactive`, `body_does_not_fit`, `exit_blocked`, `unsupported_orientation`, `overlapping_mouths` ou contato sólido. As ondas da borda são artísticas; a elipse nominal é a geometria usada para passagem.
+6. Sair por uma boca no chão é subir: o corpo só passa se a velocidade para dentro da boca de entrada satisfaz `v_n² ≥ 2gh` (5,86 m/s para 1,75 m). Senão a passagem é recusada com `too_slow_to_rise`, antes de entrar.
+
+### Boca no chão (0.11.0)
+
+Com `portal.surfaces="any"`, um tiro no chão abre a boca de entrada no piso, com o eixo longo na direção do tiro. Com o par estável, o chão deixa de segurar o corpo cuja pegada cabe na elipse:
+
+- o corpo cai e cruza quando o centro passa pelo plano do chão, depois de cair `h/2`, a ~4,14 m/s;
+- sai em pé pela outra boca, com a velocidade girada e o mesmo módulo;
+- saindo de uma boca vertical, os pés ficam no chão;
+- o olhar passa a seguir o novo movimento.
+
+Enquanto a boca de entrada está fora da parede-alvo, a parede é um sólido comum.
+
+Uma boca na face de uma caixa abre e absorve a película, mas o corpo não atravessa a caixa. A matemática está na [família 55](matematica/55-portal-superficies/README.md).
+
+As causas aparecem no HUD: `portal_inactive`, `body_does_not_fit`, `exit_blocked`, `unsupported_orientation`, `overlapping_mouths`, `too_slow_to_rise` ou contato sólido. As ondas da borda são artísticas; a elipse nominal é a geometria usada para passagem.
 
 O cenário [traversal.toml](../config/network/traversal.toml) usa uma abertura de **1,40 × 2,80 m**, parede de 3,60 m e âncoras maiores. O centro vertical remoto foi alinhado ao impacto previsto desse disparo (`y ≈ 1,24939212427 m`), permitindo a volta sobre o mesmo chão. Se mudar balística, emissor ou mira, reavalie a altura das âncoras. A elipse de 0,90 × 1,90 m do perfil anterior fica elevada e não comporta esse corpo em pé junto ao chão; `--walk` não ignora essa restrição.
 

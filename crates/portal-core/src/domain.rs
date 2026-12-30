@@ -94,8 +94,13 @@ pub enum EventKind {
     Impact {
         position: Vec3,
         flight_s: f64,
-        /// Center of the opening; differs from `position` when it slid to fit the wall.
+        /// Face the mark landed on.
+        surface: crate::scene::Surface,
+        /// Center of the opening; differs from `position` when it slid to fit the face.
         opening_center: Option<Vec3>,
+        /// Outward normal and long axis of the opening, when it fits.
+        opening_normal: Option<Vec3>,
+        opening_up: Option<Vec3>,
     },
     ShotMissed {
         reason: Reason,
@@ -152,6 +157,16 @@ pub struct Impact {
     pub flight_s: f64,
     /// Center of the opening anchored at the mark (`portal.slide_to_fit`).
     pub opening_center_m: Vec3,
+    /// Face the mark landed on, and the outward normal and long axis of the opening.
+    pub surface: crate::scene::Surface,
+    pub opening_normal: Vec3,
+    pub opening_up: Vec3,
+}
+impl Impact {
+    /// The entry mouth anchored at this impact.
+    pub fn mouth(&self) -> crate::network::Mouth {
+        crate::network::Mouth::new(self.opening_center_m, self.opening_normal, self.opening_up)
+    }
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct Snapshot {

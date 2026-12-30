@@ -46,6 +46,8 @@ height_m=2.8
 # Near an edge the opening slides into the wall; the fluid mark stays inside it (hypothesis).
 slide_to_fit=true
 anchor_margin_m=0.10
+# The ground and the faces of the boxes accept an opening too (hypothesis).
+surfaces="any"
 
 [render]
 width=960
