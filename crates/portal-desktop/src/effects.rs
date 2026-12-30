@@ -673,14 +673,16 @@ impl Effects {
         } else {
             0
         };
-        let radius = fluid.spacing_m * l.surface_radius_factor;
+        // A wetting parcel is drawn as a sessile cap; a negative age marks it for the shader.
         let data = bytes(
             fluid
                 .particles
                 .iter()
                 .take(self.count as usize)
                 .flat_map(|p| {
-                    [v(p.position, radius), v(p.velocity, p.age_s)]
+                    let (center, radius, cap) = fluid.splat(p);
+                    let age = if cap { -1.0 - p.age_s } else { p.age_s };
+                    [v(center, radius), v(p.velocity, age)]
                         .into_iter()
                         .flatten()
                 }),

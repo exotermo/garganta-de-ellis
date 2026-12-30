@@ -29,13 +29,14 @@ fn sphere_sample(in: ParticleOut) -> vec4<f32> {
 struct DepthOut { @location(0) color: vec4<f32>, @builtin(frag_depth) depth: f32 };
 @fragment fn particle_depth(in: ParticleOut) -> DepthOut {
     let s=sphere_sample(in);var out: DepthOut;
-    out.color=vec4(s.x,length(in.velocity_age.xyz),in.velocity_age.w,1.);out.depth=s.x/1000.;return out;
+    out.color=vec4(s.x,length(in.velocity_age.xyz),abs(in.velocity_age.w),1.);out.depth=s.x/1000.;return out;
 }
 @fragment fn particle_thickness(in: ParticleOut) -> @location(0) vec4<f32> {
     let s=sphere_sample(in);let ray=world_ray(in.position.xy*u.screen.zw);
     let background=scene_hit(u.camera_time.xyz,ray).distance;
     // Clip rear portions at solids. Normalize overlap by represented volume.
     let path=clamp(background-s.z,0.,s.y);
-    let radius=in.center_radius.w;let volume_weight=pow(u.material.z,3.)/(4.1887902*radius*radius*radius);
+    // A sessile cap (negative age) is exactly the parcel volume once the solid clips it.
+    let radius=in.center_radius.w;let volume_weight=select(pow(u.material.z,3.)/(4.1887902*radius*radius*radius),1.,in.velocity_age.w<0.);
     return vec4(path*volume_weight,0.,0.,0.);
 }
